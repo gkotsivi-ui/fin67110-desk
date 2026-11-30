@@ -174,7 +174,9 @@ that every metric, period, or conclusion is correct, and does not change the aut
 ```
 
 The page launches this repo's `desk.py`, using the same environment. Both double-click launchers
-select `.venv-desk`. The page shows the final report only after a successful run. It does not serve
+select `.venv-desk`. The page shows the final report only after a successful run. Its **Download report**
+link saves the original Markdown file, including verification marks, for the displayed completed report.
+It does not serve
 another repo's files. Offline replay checks saved evidence without another model call or SEC fetch.
 Failed runs remain failed during replay. Review reports can be appended without changing the saved
 research outputs or their timestamps.

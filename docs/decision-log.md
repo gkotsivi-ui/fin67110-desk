@@ -1,5 +1,28 @@
 # Decision log
 
+## 2026-11-30: download completed reports from the page
+
+- The user requested a download button for the report displayed after a successful run. Added
+  Download report beside the final-report heading. Selecting an eligible saved report enables the same link.
+- The new /report/download route reuses safe_report, so it serves only reports already eligible for
+  viewing. Group runs must be complete and name their final report; intermediate team reports and
+  failed/running finals are not downloadable. Existing commands and review downloads are unchanged.
+- Downloads preserve the exact saved Markdown bytes and verification marks. The attachment header
+  supports UTF-8 filenames. Loading another report, failed loading, and starting a new run clear the
+  previous link. Out-of-order report responses cannot replace the latest selected report or link.
+- Six HTTP tests use made-up reports and temporary folders. Before the route existed, the success and
+  unreadable-file cases failed. After implementation, all six passed, including unchanged file bytes
+  and timestamp, incomplete-run rejection, arbitrary-path rejection, and Unicode filenames.
+- A local Node harness exercised the page's actual download/display functions with mock responses:
+  success, failure, out-of-order selection, and reset while loading passed. This is a JavaScript state
+  check, not a full browser end-to-end test. No research run or provider call was used for this change.
+- Required check_all.py ran 997 tests (two skipped). The six new download tests and the UTF-8 checks
+  passed, as did hooks, both skills, both seeded checks, the offline record check, and the public scan.
+  The main suite still has the two previously observed page-test issues: the Windows-only ntpath helper
+  on macOS and the deeply nested JSON error-message expectation. Neither was changed in this task.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
+
 ## 2026-11-21: independent LSEG environments for Mac and Windows
 
 - The user requested shared setup, local provisioning, readiness checks, and Windows teammate instructions.

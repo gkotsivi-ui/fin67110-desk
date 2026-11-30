@@ -24,7 +24,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, quote
 
 import markdown
 
@@ -369,7 +369,7 @@ class Page(BaseHTTPRequestHandler):
         if not self.from_here():
             return
         url = urlparse(self.path)
-        routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/runs": self.route_runs, "/setup": self.route_setup,
+        routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/report/download": self.route_report_download, "/runs": self.route_runs, "/setup": self.route_setup,
                   "/review/status": self.route_review_status, "/review/download": self.route_review_download}
         handler = routes.get(url.path)
         if handler is None:
@@ -541,6 +541,25 @@ class Page(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             return
 
+    def route_report_download(self, query: dict[str, list[str]]) -> None:
+        # Use the same eligibility check as viewing: only published final/legacy verified reports.
+        path = safe_report(query.get("path", [""])[0])
+        try:
+            if path is None:
+                raise FileNotFoundError
+            body = path.read_bytes()
+        except OSError:
+            self.send_json({"error": "That report is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/markdown; charset=utf-8")
+        self.send_header("Content-Disposition", "attachment; filename=\"report.md\"; filename*=UTF-8''" + quote(path.name, safe=""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
     def route_report(self, query: dict[str, list[str]]) -> None:
         path = safe_report(query.get("path", [""])[0])
         if path is None:
@@ -635,6 +654,7 @@ ol.timeline li time { color: var(--muted); font-size: 12px; margin-left: 8px; }
 details summary { cursor: pointer; color: var(--accent); }
 pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 .report-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.report-head a { padding: 6px 10px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-weight: 600; text-decoration: none; }
 .report-head select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; max-width: 100%; }
 #report { overflow-x: auto; }
 #report table { border-collapse: collapse; font-size: 13px; margin: 8px 0 16px; }
@@ -681,7 +701,7 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 </section>
 
 <section class="card">
-<div class="report-head"><h2>Final report</h2><select id="saved"><option value="">Open a saved report</option></select></div>
+<div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><select id="saved"><option value="">Open a saved report</option></select></div>
 <div id="report"><p class="empty">The verified team report and worksheet view appear here after the final output check passes.</p></div>
 </section>
 <section class="card">
@@ -708,6 +728,7 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 const NODES = __NODES__;
 const $ = (s) => document.querySelector(s);
 let source = null;
+let reportRequest = 0;
 
 function say(text, kind) { const m = $('#message'); m.textContent = text; m.className = 'message ' + kind; m.hidden = !text; }
 
@@ -754,14 +775,34 @@ function listen() {
   });
 }
 
+function clearReportDownload() {
+  reportRequest++;
+  const link = $('#download-report');
+  link.hidden = true;
+  link.removeAttribute('href');
+}
+
 async function showReport(path) {
-  const r = await fetch('/report?path=' + encodeURIComponent(path));
-  if (!r.ok) { $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>'; return; }
-  $('#report').innerHTML = await r.text();  // The server escapes the report's text before it renders the Markdown.
+  clearReportDownload();
+  const request = reportRequest;
+  let text;
+  try {
+    const r = await fetch('/report?path=' + encodeURIComponent(path));
+    if (!r.ok) throw new Error('Report unavailable');
+    text = await r.text();
+  } catch {
+    if (request === reportRequest) $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>';
+    return;
+  }
+  if (request !== reportRequest) return;
+  $('#report').innerHTML = text;  // The server escapes the report's text before it renders the Markdown.
   const marks = { 'correct': 'mark-correct', 'wrong': 'mark-wrong', 'unsupported': 'mark-unsupported', 'not checked': 'mark-not-checked' };
   document.querySelectorAll('#report strong').forEach((s) => { const c = marks[s.textContent.trim()]; if (c) s.classList.add(c); });
   document.querySelectorAll('#report p').forEach((p) => { if (p.textContent.startsWith('Insight:')) p.classList.add('insight'); });
   $('#saved').value = path;
+  const link = $('#download-report');
+  link.href = '/report/download?path=' + encodeURIComponent(path);
+  link.hidden = false;
 }
 
 async function saved() {
@@ -793,6 +834,7 @@ $('#form').addEventListener('submit', async (e) => {
   if (!r.ok) { say(answer.error, 'bad'); return; }
   graph(); $('#timeline').innerHTML = ''; $('#log').textContent = '';
   $('#command').textContent = 'python ' + answer.command;
+  clearReportDownload();
   $('#report').innerHTML = '<p class="empty">The verified report appears here when the run ends.</p>';
   listen();
 });

@@ -75,7 +75,9 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    first line, and the worksheet's view under the report.
 
    **Without a terminal:** double-click `start_page.bat` (Windows) or `start_page.command` (Mac), open
-   http://127.0.0.1:8765, type a ticker and press Run.
+   http://127.0.0.1:8765, type a ticker and press Run. After a successful run, use **Download report**
+   to save the original Markdown report with its verification marks. The same button is available when
+   you open a completed saved report. Human and AI error reports retain their separate review downloads.
 
 **When something stops.** A part that fails stops the command, prints which part and the error, and keeps
 the run folder. A claim the Verifier does not mark correct does not stop it: that line is left out of the
