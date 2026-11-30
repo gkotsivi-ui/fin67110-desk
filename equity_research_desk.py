@@ -48,7 +48,10 @@ CONCEPTS: dict[str, dict[str, Any]] = {
     "revenue": {"tags": ["Revenues", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "RevenueFromContractWithCustomerIncludingAssessedTax"], "kind": "duration", "unit": "USD"},
     "operating_income": {"tags": ["OperatingIncomeLoss"], "kind": "duration", "unit": "USD"},
     "net_income": {"tags": ["ProfitLoss", "NetIncomeLoss"], "kind": "duration", "unit": "USD"},
-    "noncontrolling_interest_income": {"tags": ["NetIncomeLossAttributableToNonredeemableNoncontrollingInterest", "NetIncomeLossAttributableToRedeemableNoncontrollingInterest"], "kind": "duration", "unit": "USD"},
+    # The plain tag is the one most filers use for the minority's whole share; Bloom Energy's 10-K for 2025 files only
+    # it. Until 2026-11-30 the desk did not read it, took Bloom's consolidated loss for its shareholders' loss, and the
+    # hook stopped the run. A tie between tags goes to the first one listed (select_fact).
+    "noncontrolling_interest_income": {"tags": ["NetIncomeLossAttributableToNoncontrollingInterest", "NetIncomeLossAttributableToNonredeemableNoncontrollingInterest", "NetIncomeLossAttributableToRedeemableNoncontrollingInterest"], "kind": "duration", "unit": "USD"},
     "net_income_attributable_to_parent": {"tags": ["NetIncomeLossAttributableToParent", "NetIncomeLoss"], "kind": "duration", "unit": "USD"},
     "diluted_eps": {"tags": ["EarningsPerShareDiluted"], "kind": "duration", "unit": "USD/shares"},
     "stockholders_equity": {"tags": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], "kind": "instant", "unit": "USD"},
@@ -438,6 +441,14 @@ def filings_line(filings: dict[str, Any], cik: str) -> str:
     return "Filings read: " + "; ".join(entries)
 
 
+def fact_input(item: dict[str, Any], sign: int, prior: bool = False) -> dict[str, Any]:
+    """One filed fact that a computed fact is made from, with its sign in the sum: its XBRL tag, period end, filing
+    and value, this year's or (prior) last year's. desk_hook.check_facts finds each one in SEC's saved facts."""
+    key = "prior_" if prior else ""
+    return {"tag": item["tag"], "period_end": item[key + "period_end"], "filing": item[key + "filing"],
+            "value": item[key + "value"], "sign": sign}
+
+
 class Desk:
     def __init__(self, ticker: str, peers: list[str], price: float | None = None, filed: str | None = None):
         load_dotenv(Path(__file__).with_name(".env"))
@@ -718,6 +729,10 @@ class Desk:
             facts, target_end, target_fy, output["long_term_debt"], output["current_portion_of_long_term_debt"])
         parent = output["net_income_attributable_to_parent"]
         if parent["value"] is None:
+            # The parent's figure here is not one filed fact, so its tag describes it, and "inputs" (and
+            # "prior_inputs") name the filed facts it comes from, each with its sign. The hook (desk_hook.check_facts)
+            # checks each input against SEC's saved company facts and the value against their signed sum. Until
+            # 2026-11-30 it had no inputs to check, looked the descriptive tag up as an XBRL tag, and stopped the run.
             consolidated = output["net_income"]
             nci = output["noncontrolling_interest_income"]
             if consolidated["value"] is not None and nci["value"] is not None:
@@ -726,16 +741,21 @@ class Desk:
                 parent["period_end"] = consolidated["period_end"]
                 accessions = list(dict.fromkeys(x for x in (consolidated["filing"], nci["filing"]) if x))
                 parent["filing"] = ", ".join(accessions) or None
+                parent["inputs"] = [fact_input(consolidated, 1), fact_input(nci, -1)]
                 if consolidated["prior_value"] is not None and nci["prior_value"] is not None and consolidated["prior_period_end"] == nci["prior_period_end"]:
                     parent["prior_value"] = consolidated["prior_value"] - nci["prior_value"]
                     parent["prior_period_end"] = consolidated["prior_period_end"]
                     prior_accessions = list(dict.fromkeys(x for x in (consolidated["prior_filing"], nci["prior_filing"]) if x))
                     parent["prior_filing"] = ", ".join(prior_accessions) or None
+                    parent["prior_inputs"] = [fact_input(consolidated, 1, prior=True), fact_input(nci, -1, prior=True)]
                     parent["tag"] += f"; prior computed from {consolidated['tag']} less {nci['tag']}"
             elif consolidated["value"] is not None:
                 # No noncontrolling-interest income fact was reported, so use
                 # consolidated net income as parent-attributable net income.
-                parent.update({"value": consolidated["value"], "tag": f"{consolidated['tag']} (no NCI income fact reported)", "period_end": consolidated["period_end"], "filing": consolidated["filing"], "prior_value": consolidated["prior_value"], "prior_period_end": consolidated["prior_period_end"], "prior_filing": consolidated["prior_filing"]})
+                parent.update({"value": consolidated["value"], "tag": f"{consolidated['tag']} (no NCI income fact reported)", "period_end": consolidated["period_end"], "filing": consolidated["filing"], "prior_value": consolidated["prior_value"], "prior_period_end": consolidated["prior_period_end"], "prior_filing": consolidated["prior_filing"],
+                               "inputs": [fact_input(consolidated, 1)]})
+                if consolidated["prior_value"] is not None:
+                    parent["prior_inputs"] = [fact_input(consolidated, 1, prior=True)]
         return output, target_end, target_fy
 
     def debt_pair(self, facts: dict[str, Any], target_end: str, target_fy: int,

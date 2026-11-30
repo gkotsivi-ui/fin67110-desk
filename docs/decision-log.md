@@ -997,6 +997,41 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   sheet's lines include them (2.964). None of these was changed.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-11-30: a practice run on Bloom Energy stopped on its shareholders' net income
+
+- **What happened.** On 2026-11-29 a first-time user ran the desk from the README, on a Mac, on Bloom Energy
+  (BE). The run stopped in the agent team's data steps, before the team's first model call:
+  `facts.json: net_income_attributable_to_parent.value does not match saved SEC XBRL evidence`. It stops the same
+  way on the `main` of 2026-11-30 (`00dd8f8`).
+- **What the code shows.** Bloom's 10-K for 2025 (0001628280-26-006516) files its consolidated net income
+  (`ProfitLoss`, -87,140,000) and the minority's share of it (`NetIncomeLossAttributableToNoncontrollingInterest`,
+  1,294,000), and no figure for its own shareholders: its `NetIncomeLoss` facts end with 2023. The desk read the
+  minority's share only under the tags for its redeemable and nonredeemable parts, found neither, and took the
+  consolidated loss for the shareholders' (`equity_research_desk.py`, since the overhaul of 2026-11-19). It tagged
+  that figure "ProfitLoss (no NCI income fact reported)", and the hook (`desk_hook.check_facts`) looked that text up
+  as an XBRL tag, found nothing and stopped the run. A figure computed as consolidated less the minority's share,
+  tagged "computed from ...", would have stopped it the same way. The stop kept a wrong number out of the report:
+  Bloom's filed diluted EPS, -0.37 on 240,402,000 diluted shares, fits its loss less the minority's share
+  (-88,434,000, or -0.368 a share), not the consolidated loss (-0.362).
+- **What changed.** The desk reads the plain tag first. A shareholders' figure that the desk computes now names the
+  filed facts it comes from, each with its sign (`inputs`, and `prior_inputs` for last year's). The hook finds each
+  one in SEC's saved company facts, at the fact's own period end and in a filing the fact cites, and checks the
+  value against their signed sum, exactly. A fact with no inputs is checked as before, and the tags that reports
+  print are unchanged. A row of the README's troubleshooting table explains the message.
+- **How we checked.** Eleven new tests on made-up facts (`tests/test_group_formulas.py`): the plain tag is read,
+  and return on equity uses the result; the hook passes the computed figure and the consolidated one, and refuses
+  a sum that is off by one, a wrong prior-year value, an input that SEC does not hold, an input of another year or
+  from a filing that the fact does not cite, a sign that is not plus or minus one, and a descriptive tag with no
+  inputs. The tests that read the tag and pass the two figures fail on the code before the change. Bloom's seven
+  data steps, run again with no model: the hook's fact and calculation checks pass, the shareholders' loss is
+  -88,434,000 (last year -29,227,000), and return on average equity is -13.29% (-13.09% with the consolidated
+  loss). `python check_all.py`: 1008 tests, eleven of them new, no failure, four skipped (Windows 11, 2026-11-30).
+- **Not done.** A filer that files the minority's share only in its redeemable and nonredeemable parts, with no
+  total: the desk reads one of the parts. The whole run, with its models, was not repeated on Bloom. On Bloom, step
+  6 states no quarter claim (the release reader found no table row), and the worksheet's statement reader finds
+  no earnings row in the 10-K, so the worksheet states no owner cash flow; neither was looked into.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
