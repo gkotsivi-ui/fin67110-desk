@@ -12,12 +12,16 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import desk_hook
 import equity_research_desk
+from desk_hook import HookFailure
 from equity_research_desk import Desk
 
 END, PRIOR_END, START, PRIOR_START = "2026-01-31", "2025-01-31", "2025-02-01", "2024-02-01"
@@ -119,6 +123,78 @@ class GroupDeskFormulas(unittest.TestCase):
         nci = year(10, 10)
         facts, _, _ = Desk.__new__(Desk).compile_facts(company(NetIncomeLoss=None, NetIncomeLossAttributableToNonredeemableNoncontrollingInterest=nci))
         self.assertEqual(facts["net_income_attributable_to_parent"]["value"], 90)   # 100 - 10
+
+    def test_the_minoritys_share_under_its_plain_tag_is_read(self):
+        # Bloom Energy's 10-K for 2025 files no parent figure and the minority's share only under the plain tag. Until
+        # 2026-11-30 the desk did not read that tag and took the consolidated loss for the parent's (a practice run on BE).
+        payload = bloom_like()
+        facts, _, _ = Desk.__new__(Desk).compile_facts(payload)
+        parent = facts["net_income_attributable_to_parent"]
+        self.assertEqual((parent["value"], parent["prior_value"]), (90, 60))   # 100 - 10 and 70 - 10
+        self.assertEqual([(x["tag"], x["sign"], x["value"]) for x in parent["inputs"]],
+                         [("ProfitLoss", 1, 100), ("NetIncomeLossAttributableToNoncontrollingInterest", -1, 10)])
+        self.assertAlmostEqual(metrics(payload)["return_on_average_equity"], 20.0)  # 90 / ((500 + 400) / 2)
+
+
+def bloom_like():
+    """A filer like Bloom Energy in 2025: consolidated net income and the minority's share, no parent figure."""
+    return company(NetIncomeLoss=None, NetIncomeLossAttributableToNoncontrollingInterest=year(10, 10))
+
+
+class ParentIncomeHookCheck(unittest.TestCase):
+    """The hook's check of facts.json against SEC's saved company facts (desk_hook.check_facts), when the parent's net
+    income is no filed fact of its own. Until 2026-11-30 such a figure stopped the run: the hook looked its descriptive
+    tag ("computed from ..." or "... (no NCI income fact reported)") up as an XBRL tag."""
+
+    def check(self, payload, change=None):
+        facts, _, _ = Desk.__new__(Desk).compile_facts(payload)
+        if change:
+            change(facts["net_income_attributable_to_parent"])
+        with tempfile.TemporaryDirectory() as folder:
+            run = Path(folder)
+            (run / "sources/http").mkdir(parents=True)
+            (run / "sources/http/facts.bin").write_text(json.dumps(payload), encoding="utf-8")
+            (run / "facts.json").write_text(json.dumps({"facts": facts, "peers": {}}), encoding="utf-8")
+            saved = {"https://data.sec.gov/api/xbrl/companyfacts/CIK0000000000.json": {"path": "sources/http/facts.bin"}}
+            desk_hook.check_facts(run, types.SimpleNamespace(data={"responses": saved}))
+
+    def refused(self, change, which="value"):
+        with self.assertRaisesRegex(HookFailure, rf"net_income_attributable_to_parent\.{which} does not match"):
+            self.check(bloom_like(), change)
+
+    def test_consolidated_less_the_minoritys_share_passes(self):
+        self.check(bloom_like())
+
+    def test_consolidated_income_with_no_minority_share_filed_passes(self):
+        self.check(company(NetIncomeLoss=None))   # tag "ProfitLoss (no NCI income fact reported)"
+
+    def test_a_filed_parent_figure_is_checked_as_before(self):
+        self.check(company())                     # NetIncomeLoss, no inputs
+
+    def test_a_value_that_is_not_the_sum_of_its_inputs_is_refused(self):
+        self.refused(lambda p: p.update(value=91))
+
+    def test_last_years_value_is_checked_too(self):
+        self.refused(lambda p: p.update(prior_value=61), "prior_value")
+
+    def test_an_input_sec_does_not_hold_is_refused(self):
+        def change(p):                            # a sum that adds up, of a share SEC does not hold
+            p["inputs"][1]["value"], p["value"] = 11, 89
+        self.refused(change)
+
+    def test_an_input_of_another_year_is_refused(self):
+        # Last year's share stands in this filing too, and the sum still adds up; it is not this year's.
+        self.refused(lambda p: p["inputs"][1].update(period_end=PRIOR_END))
+
+    def test_an_input_from_a_filing_the_fact_does_not_cite_is_refused(self):
+        self.refused(lambda p: p.update(filing=PRIOR_ACCN))
+
+    def test_a_sign_that_is_not_plus_or_minus_one_is_refused(self):
+        # JSON's true is Python's True, which equals 1: the sum still adds up to 90, and only the sign's type refuses it.
+        self.refused(lambda p: p["inputs"][0].update(sign=True))
+
+    def test_a_descriptive_tag_with_no_inputs_is_refused_as_before(self):
+        self.refused(lambda p: p.pop("inputs"))
 
 
 if __name__ == "__main__":

@@ -113,6 +113,35 @@ def report_errors(run,path,text=None):
     return errors
 
 
+def in_evidence(company,tag,period_end,filing,value):
+    """Whether SEC's saved company facts hold this value for this XBRL tag, period end and filing."""
+    for data in company:
+        for taxonomy in data.get('facts',{}).values():
+            for observations in taxonomy.get(tag,{}).get('units',{}).values():
+                if any(x.get('end')==period_end and x.get('accn')==filing and x.get('val')==value for x in observations):return True
+    return False
+
+
+def is_amount(value):return isinstance(value,(int,float)) and not isinstance(value,bool)
+
+
+def computed_from_inputs(company,fact,prefix,value):
+    """A fact the desk computed (the parent's net income: consolidated net income less the minority's share) names the
+    filed facts it comes from (equity_research_desk.fact_input). Each input must be a saved SEC fact of the fact's own
+    period end, in a filing the fact cites, and the value must be their signed sum exactly. Until 2026-11-30 such a
+    fact's descriptive tag was looked up as an XBRL tag, and a Bloom Energy practice run stopped here."""
+    inputs=fact.get(prefix+'inputs')
+    if not isinstance(inputs,list) or not inputs or not is_amount(value):return False
+    filings={x.strip() for x in str(fact.get(prefix+'filing') or '').split(',')}
+    total=Decimal(0)
+    for x in inputs:
+        if not isinstance(x,dict) or type(x.get('sign')) is not int or x['sign'] not in (1,-1) or not is_amount(x.get('value')):return False
+        if x.get('period_end')!=fact.get(prefix+'period_end') or x.get('filing') not in filings:return False
+        if not in_evidence(company,x.get('tag'),x['period_end'],x['filing'],x['value']):return False
+        total+=x['sign']*Decimal(str(x['value']))
+    return Decimal(str(value))==total
+
+
 def check_facts(run,sources):
     path=run/'facts.json'
     if not path.exists():return
@@ -126,12 +155,8 @@ def check_facts(run,sources):
             for prefix in ('','prior_'):
                 value=fact.get(prefix+'value')
                 if value is None:continue
-                valid=False
-                for data in company:
-                    for taxonomy in data.get('facts',{}).values():
-                        concept=taxonomy.get(fact.get('tag'),{})
-                        for observations in concept.get('units',{}).values():
-                            valid |= any(x.get('end')==fact.get(prefix+'period_end') and x.get('accn')==fact.get(prefix+'filing') and x.get('val')==value for x in observations)
+                if prefix+'inputs' in fact:valid=computed_from_inputs(company,fact,prefix,value)
+                else:valid=in_evidence(company,fact.get('tag'),fact.get(prefix+'period_end'),fact.get(prefix+'filing'),value)
                 if not valid:raise HookFailure(f'{path}: {name}.{prefix}value does not match saved SEC XBRL evidence')
 
 
