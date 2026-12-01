@@ -20,6 +20,8 @@ from worksheet_numbers import NUMBER, NUM, amount, rounded_equal, within
 N = '('+NUMBER+')'
 DATE = r'\d{4}-\d{2}-\d{2}'
 HEADER = re.compile(r'^(?:(?:PRO FORMA|UNAUDITED|CONDENSED)\s+)*(?:CONSOLIDATED|COMBINED)\s+STATEMENTS?\s+OF\s+(?:INCOME|OPERATIONS|EARNINGS|CASH FLOWS)\s*$', re.I)
+# Where the worksheet's reader ends a statement (statements.parse): the next statement or balance-sheet heading, or the notes.
+STATEMENT_END = re.compile(r'^(?:CONSOLIDATED|COMBINED)\s+(?:STATEMENTS|BALANCE SHEETS)|^NOTES TO (?:CONSOLIDATED|COMBINED)', re.I)
 MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december']
 NUMERIC_DATE = re.compile(r'\b(\d{1,2})/(\d{1,2})/(\d{4})\b')
 COUNT_LINE = re.compile(r'\d{1,3}(?:,\d{3})+')
@@ -187,8 +189,12 @@ class WorksheetFormat:
         if not headings:raise ValueError('Statement header not established for cited row')
         h=headings[-1]
         if lines[h].strip()!=m['section'].strip():raise ValueError('Cited statement section does not match')
-        next_header=next((j for j in range(h+1,len(lines)) if HEADER.fullmatch(lines[j].strip())),len(lines))
-        statement='\n'.join(lines[h:next_header])
+        # The statement ends at the next income or cash-flow heading, or earlier where the reader ends it. Until
+        # 2026-12-01 the last statement ran on to the end of the filing, through the notes: a note that priced an
+        # acquisition in euros refused every cash-flow row of a 10-K as another currency (audit finding S3-01).
+        end=next((j for j in range(h+1,len(lines)) if HEADER.fullmatch(lines[j].strip()) or STATEMENT_END.match(lines[j])),len(lines))
+        if idx>=end:raise ValueError('Cited row is outside its statement')
+        statement='\n'.join(lines[h:end])
         if re.search(r'\b(?:CAD|AUD|HKD|EUR|GBP)\b|C\$|A\$|HK\$|€|£',statement,re.I):
             raise ValueError('Filing statement currency is incompatible with the printed USD inputs')
         if '$' not in statement and not re.search(r'USD|U[.]S[.] dollars',statement,re.I):
