@@ -1,5 +1,34 @@
 # Decision log
 
+## 2026-12-01: Google AQ. and original AIza key formats
+
+- The user requested support for AQ. Google authorization keys while retaining original AIza keys on
+  Mac and Windows. The earlier local prefix check rejected the new format before contacting Google,
+  even though a direct Google model-metadata lookup accepted the same credential.
+- Added dependency-free api_keys.py as the shared source of provider prefixes and key-shape checks.
+  lab02_desk still exports provider_of for existing callers. The group startup check, legacy provider
+  routing, check_env.py, and the interactive set_keys helper now recognize both Google formats.
+  Bare prefixes, whitespace inside a key, and key/model provider mismatches remain rejected.
+- Updated the public-file scan for long AQ. credentials, including dotted payloads. Both formats are
+  checked in UTF-8 and UTF-16 fixtures without echoing full keys. No credential format is treated as
+  proof of live API access or generation quota.
+- Ten new synthetic tests failed before the change and now pass. They exercise provider recognition,
+  startup validation, helper save/read behavior, Mac LF and Windows CRLF files, legacy Windows UTF-16
+  conversion, Gemini request headers, mocked online metadata checks, and public-file scanning.
+- Actual check_env.py was retested with the user's previously authorized updated Analyst configuration
+  copied temporarily into the group. SEC and Google model-metadata checks passed, with no generation
+  request. The original group configuration was restored exactly. Credentials and identity were not
+  displayed. Its separate legacy LSEG warning remains because it checks the main Python rather than
+  the isolated LSEG environment; this task does not change that behavior.
+- Required check_all.py ran 1007 tests, with two skipped. The same two earlier page-test issues remain:
+  the Windows-only ntpath helper used on macOS and the deeply nested JSON error-message expectation.
+  Hooks, both skills, both seeded checks, offline record checks, and the public-file scan passed.
+  Windows file-format behavior was tested on this Mac; no native Windows execution is claimed.
+- No saved research run, view, historical error report, authored method, persona, or factor was changed.
+- Reference: https://aistudio.google.com/docs/api-key (standard and authorization keys).
+- AI assistance: OpenAI Codex. No human verification is claimed.
+
+
 ## 2026-11-30: download completed reports from the page
 
 - The user requested a download button for the report displayed after a successful run. Added

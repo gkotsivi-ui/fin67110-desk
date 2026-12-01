@@ -26,7 +26,7 @@ KEYS = {
     "an Anthropic key": re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}"),
     # Not inside a word: "risk-factors-and-forward-looking-statements-of-2026" holds "sk-" and is no key.
     "an OpenAI key": re.compile(r"(?<![A-Za-z0-9])sk-(?!ant-)(?:proj-)?[A-Za-z0-9_-]{32,}"),
-    "a Google key": re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
+    "a Google key": re.compile(r"(?:AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{30,})"),
     "a private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 }
 # A home folder on Windows, macOS or Linux. The pattern is written in pieces so that this file does not hold one.

@@ -31,7 +31,7 @@ from prices import last_close_before
 DEFAULT_MODEL = "claude-opus-5-5"
 # Models that accept the server-side fallback, which re-runs a declined request on another model.
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1"}
-# With a Google AI Studio key (it starts with AIza), the roles run on Gemini instead; MODEL can name another Gemini model.
+# With a Google AI Studio key (it starts with AIza or AQ.), the roles run on Gemini instead; MODEL can name another Gemini model.
 GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
 GEMINI_STOPS = {"STOP": "end_turn", "MAX_TOKENS": "max_tokens"}

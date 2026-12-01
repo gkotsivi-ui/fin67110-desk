@@ -20,6 +20,8 @@ from desk_rules import EXHIBIT_99, SAME_YEAR_END_DAYS, annual_problem, release_a
 
 import requests
 
+from api_keys import provider_of, has_key_payload
+
 from release import has_income_statement, numbers_in, read_quarter  # noqa: F401  (numbers_in: tests and other code import it from here)
 
 SEC = "https://www.sec.gov"
@@ -89,31 +91,20 @@ def user_agent_problem(agent: str, where: Path | None) -> str | None:
             "as in SEC_USER_AGENT=Your Name your.email@purdue.edu. SEC EDGAR refuses requests without them.")
 
 
-def provider_of(key: str) -> str:
-    """The model provider an API key belongs to, from the key's prefix."""
-    if key.startswith("sk-ant-"):
-        return "anthropic"
-    if key.startswith("AIza"):
-        return "google"
-    if key.startswith("sk-"):
-        return "openai"
-    return ""
-
-
 def api_key_problem(key: str, where: Path | None) -> str | None:
     """Why API_KEY cannot run the roles; None for an Anthropic key or a Google AI Studio key."""
     provider = provider_of(key)
-    if provider in ("anthropic", "google"):
+    if provider in ("anthropic", "google") and has_key_payload(key):
         return None
     if where is None and not key:
         return no_env_message()
     place = where or "the environment"
     if is_placeholder(key):
         return (f"API_KEY in {place} is empty or still the example. Paste your Anthropic key (it starts with sk-ant-) "
-                "or your Google AI Studio key (it starts with AIza), or run python set_keys.py.")
+                "or your Google AI Studio key (it starts with AIza or AQ.), or run python set_keys.py.")
     kind = "an OpenAI key" if provider == "openai" else "not a key this desk can use"
     return (f"API_KEY in {place} is {kind}. The roles and the Verifier run on Anthropic's API (a key that starts with sk-ant-, "
-            "from platform.claude.com) or on Google's Gemini API (a key that starts with AIza, from aistudio.google.com). "
+            "from platform.claude.com) or on Google's Gemini API (a key that starts with AIza or AQ., from aistudio.google.com). "
             "The seven steps alone (lab02_desk.py) need no model key.")
 
 

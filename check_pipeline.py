@@ -9,10 +9,12 @@ import re
 from pathlib import Path
 import sys
 
+from api_keys import KEY_PREFIXES
+
 ROOT = Path(__file__).resolve().parent
 REQUIRED = ("SEC_USER_AGENT", "API_KEY", "MODEL")
 # The start of a model's name, and the start of a key of that provider.
-PROVIDERS = {"anthropic/": "sk-ant-", "gemini/": "AIza", "openai/": "sk-"}
+PROVIDERS = {"anthropic/": KEY_PREFIXES["anthropic"], "gemini/": KEY_PREFIXES["google"], "openai/": KEY_PREFIXES["openai"]}
 # The examples that README.md and .env.example print, as whole phrases. A setting that still holds one was never
 # filled in. The first form of this list (2026-11-22) held short words, "fill" and "paste", and looked for them
 # anywhere in a value: a member named Fillmore or Pasternak was told to write a name and email, on every run.
@@ -57,7 +59,7 @@ def settings_problems(settings: dict) -> list[str]:
     own_server = bool(value("LLM_BASE_URL"))  # a server of your own: its model names and keys follow no provider's form
     prefix = next((start for start in PROVIDERS if model.startswith(start)), None)
     # A real key holds no space, and is more than the letters every key of its provider starts with.
-    no_key = not key or example(key) or " " in key or (not own_server and key in PROVIDERS.values())
+    no_key = not key or example(key) or any(char.isspace() for char in key) or (not own_server and any(key in prefixes for prefixes in PROVIDERS.values()))
     if no_key:
         problems.append("API_KEY in .env is empty, only the start of a key, or still the example. Paste your model key.")
     if not model:
@@ -69,7 +71,7 @@ def settings_problems(settings: dict) -> list[str]:
     elif model[len(prefix):].strip().lower() in ("", MODEL_PLACEHOLDER):
         problems.append("MODEL in .env names a provider and no model: after " + prefix + " write a model ID your account can use.")
     elif not no_key and (not key.startswith(PROVIDERS[prefix]) or (prefix == "openai/" and key.startswith("sk-ant-"))):
-        problems.append(f"API_KEY and MODEL in .env are of two providers: MODEL starts with {prefix}, and that provider's keys start with {PROVIDERS[prefix]}.")
+        problems.append(f"API_KEY and MODEL in .env are of two providers: MODEL starts with {prefix}, and that provider's keys start with {' or '.join(PROVIDERS[prefix])}.")
     return problems
 
 

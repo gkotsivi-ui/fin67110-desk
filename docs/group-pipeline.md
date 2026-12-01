@@ -7,6 +7,10 @@ Personal credentials, saved runs, registry results, market exports, and the pers
 
 ## Setup
 
+Gemini credentials may use `AQ.` or original `AIza` keys. Both work with `MODEL=gemini/MODEL_ID`
+(replace `MODEL_ID` with your actual model) in the same code on Mac and Windows. The offline setup
+check recognizes formats; an online provider request is needed to verify access.
+
 CrewAI 1.15.34 requires Python below 3.14. Keep the old `.venv` intact and create the pipeline environment:
 
 ```bash

@@ -6,6 +6,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
+from api_keys import provider_of, has_key_payload
+
 HERE = Path(__file__).resolve().parent
 ENV = HERE / ".env"
 EXAMPLE = HERE / ".env.example"
@@ -13,8 +15,8 @@ EXAMPLE = HERE / ".env.example"
 KEYS: list[tuple[str, str, Callable[[str], str | None] | None]] = [
     ("SEC_USER_AGENT", "name and email for SEC EDGAR, as in Your Name your.email@purdue.edu",
      lambda v: None if "@" in v else "it has no email"),
-    ("API_KEY", "Anthropic API key (it starts with sk-ant-) or Google AI Studio key (it starts with AIza)",
-     lambda v: None if v.startswith(("sk-ant-", "AIza")) else "it does not start with sk-ant- or AIza"),
+    ("API_KEY", "Anthropic API key (it starts with sk-ant-) or Google AI Studio key (it starts with AIza or AQ.)",
+     lambda v: None if provider_of(v) in ("anthropic", "google") and has_key_payload(v) else "use a complete key starting with sk-ant-, AIza or AQ., with no whitespace"),
     ("FINANCIAL_DATASETS_API_KEY", "class financialdatasets.ai key", None),
 ]
 

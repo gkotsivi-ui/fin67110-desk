@@ -58,6 +58,14 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    MODEL=anthropic/claude-opus-5-5
    ```
 
+   For Gemini, use your Google key in `API_KEY` and `MODEL=gemini/MODEL_ID`, replacing `MODEL_ID`
+   with the actual model ID your account can use. Both `AQ.` and original `AIza` key formats work
+   on Mac and Windows. A recognized format does not verify the key or generation quota.
+
+   To test the key and model metadata online, run `check_env.py` with your local environment's Python.
+   This legacy checker also checks SEC connectivity and its older LSEG setup; use `check_lseg.py`
+   for the independent LSEG environment. No generation request is made by the metadata check.
+
    Then check the setup. No line may say `FIX`; a `note` line is information (on a Mac, type `.venv-desk/bin/python`):
 
    ```
@@ -250,7 +258,7 @@ and Week 5 live reports, kept to reproduce them. To run the desk, use the [quick
 - A computer with Python 3.11 or newer, and git.
 - Your name and your email. SEC EDGAR asks every program for them. You need no account.
 - One model key: an Anthropic key (it starts with `sk-ant-`) or a Google AI Studio key (it starts with
-  `AIza`). An OpenAI key does not work yet.
+  `AQ.` or `AIza`). An OpenAI key does not work yet.
 - About five minutes for each run, and a small charge on your model key. One run on a large company
   took 290 seconds and used about 102,000 input tokens and 38,000 output tokens (claude-opus-5-5,
   2026-11-11).
@@ -412,7 +420,7 @@ checks SEC EDGAR and the model key.
 | What you see | What to do |
 |---|---|
 | `There is no .env file` | Do step 3 of the setup, and run the commands from the repository folder. If Windows saved the file as `.env.txt`, rename it to `.env`. |
-| `API_KEY ... is an OpenAI key` (the legacy desk) | The legacy desk's roles run on Anthropic or Google. Use a key that starts with `sk-ant-` or `AIza`. |
+| `API_KEY ... is an OpenAI key` (the legacy desk) | The legacy desk's roles run on Anthropic or Google. Use an Anthropic key starting with `sk-ant-`, or a Google key starting with `AQ.` or `AIza`. |
 | `Could not install packages due to an OSError`, with a hint about Windows Long Path support | The folder's path is too long for Windows. Move the folder to a short path, for example `C:\fin67110-desk`, and do step 2 of the setup again. |
 | `ModuleNotFoundError` | The command did not use the virtual environment. Start the command with `.venv\Scripts\python` (Windows) or `.venv/bin/python` (Mac). |
 | `python` is not found, or the Microsoft Store opens | On Windows, type `py`. On a Mac, type `python3`. |
