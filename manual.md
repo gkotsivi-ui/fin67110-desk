@@ -70,7 +70,7 @@ are in [runs/live](runs/live).
 
 | Report | Errors (wrong + unsupported) | Missing | Audited by |
 |---|---|---|---|
-| Week 4, Cisco (ours) | 0 [draft] | 0 [draft] | [member] |
+| Week 4, Cisco (ours) | 0 | 0 | Elliot Lee |
 | Week 5, NVIDIA (ours) | 0 [draft] | 0 [draft] | [member] |
 | [Other team], [company 1] | [ ] | [ ] | us, at the exchange |
 | [Other team], [company 2] | [ ] | [ ] | us, at the exchange |
