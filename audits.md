@@ -68,8 +68,8 @@ run folder. Amounts in $ millions, except per share.
 | - | The release's EPS growth (L115) | 58% | "Diluted Earnings per Share (EPS) \| $1.14 \| $0.72 \| 58%" | Correct | Release L35 |
 | - | Quarter operating margin, GAAP and non-GAAP (L118) | 30.2%; 37.8% | "GAAP: 30.2%; Non-GAAP: 37.8%" | Correct | Release L17 |
 | - | Non-GAAP EPS, labelled (L119) | $1.40 | $1.40 | Correct | Release L18 |
-| - | P/E (L133) | 30.6 | 102.01 / 3.33 = 30.6; EPS from the 10-K | Correct* | 10-K L1099; the price is item 1 of the box |
-| - | Price (L136) | $102.01, the close of 2026-11-12 | not a filing number | Correct* | The exchange's official close decides |
+| - | P/E (L133) | 30.6 | 102.01 / 3.33 = 30.6; EPS from the 10-K | Correct | 10-K L1099; the price is item 1 of the box |
+| - | Price (L136) | $102.01, the close of 2026-11-12 | not a filing number | Correct | The exchange's official close decides |
 | Template | the five parts present | Overview (L9); Market Positioning and Growth Outlook (L40); Valuation Insights (L131); Future Developments and Strategic Recommendations (L158); Investment Recommendation (L180) | - | Correct | - |
 | Recommendation | Hold, on free cash flow growth of −3.92% (L182 to L184) | The thesis (L186) uses numbers marked correct above, the release's Networking 43% (L48) and $9B (L13), the 10-K's inventory 80% and commitments 126% (L824), and the release's product gross margin 61.8% from 64.5% (L49) | - | Correct | - |
 
