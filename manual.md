@@ -115,7 +115,7 @@ What we would not delegate again: [the team writes this].
 
 - gkotsivi-ui: [ ]
 - jcleeper65: [ ]
-- lee4276: [ ]
+- lee4276: Test how our desk worked with OpenAI. I ran Walmart and the desk produced a verified report, but the worksheet stopped because OpenAI rejected the setting we used to limit the response length. I tested the worksheet again on the same Walmart filings after that setting changed. It produced a judgment and passed our checks.
 
 This is a learning exercise, not financial advice.
 
