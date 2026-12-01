@@ -238,7 +238,7 @@ Checked on 2026-11-19 to 2026-11-21, on Windows 11.
 | The live record | three reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below, and Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`. Its worksheet stopped on a hook refusal and was finished with `desk.py --resume`; the run folder keeps the failed attempt |
 | The hit-rate table | runs; the Cisco and NVIDIA reports predate the worksheet, and Workday's view is "not computed" (its 10-K cover gives no exact share count), so it scores none yet |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1008 tests in four folders, no failure, four symlink tests skipped (Windows 11, 2026-11-30). The macOS run is to be redone |
+| Tests | `check_all.py`: 1033 tests in four folders, no failure, four symlink tests skipped (Windows 11, 2026-11-30). The macOS run is to be redone |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
@@ -434,7 +434,10 @@ Known limits, as of 2026-11-22. The details are in [docs/decision-log.md](docs/d
    statement by rules. When the rules cannot read a claim, the report says "not found" or "not computed",
    with the reason. The figures are not yet checked against XBRL, so check them against the release.
 2. Debt to equity says "not computed" when the 10-K does not tag both parts of its long-term debt in
-   the way the desk reads. That is a missing claim, not an error.
+   the way the desk reads. That is a missing claim, not an error. Since 2026-11-30 it is also stated from a
+   pair of convertible-note lines, from a current line filed as zero, and as zero when the 10-K files its total
+   long-term debt as zero. It is still not stated for a company that files no line of debt at all, or one line
+   of convertible notes with no current line: the facts do not show that the rest is zero.
 3. When SEC EDGAR's company facts are not yet the facts of the 10-K the desk read, the report states no
    annual figure and says why. The quarter's claims and the rest of the report are still written.
 4. The desk needs all three filings. A company with no 10-K yet, or one that files 20-F and 6-K, stops the run.
@@ -466,7 +469,7 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-11-30 it ran 1008 tests with no failure. Four tests that create a symlink were
+On Windows 11 on 2026-11-30 it ran 1033 tests with no failure. Four tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 

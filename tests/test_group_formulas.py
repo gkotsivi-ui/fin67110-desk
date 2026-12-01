@@ -70,7 +70,8 @@ def company(**changes):
     return {"facts": {"us-gaap": gaap}}
 
 
-def metrics(payload, price=50.0):
+def step5(payload, price=50.0):
+    """What step 5 saves for this payload: each metric with its formula, value and any note."""
     desk = Desk.__new__(Desk)
     desk.ticker, desk.company, desk.cik = "EXMP", "Example Co", "0000000000"
     desk.facts, desk.report_period, _ = desk.compile_facts(payload)
@@ -82,7 +83,11 @@ def metrics(payload, price=50.0):
             contextlib.redirect_stdout(io.StringIO()):
         desk.output_dir = Path(folder)
         desk.step5()
-    return {name: item["value"] for name, item in desk.computed_metrics.items()}
+    return desk.computed_metrics
+
+
+def metrics(payload, price=50.0):
+    return {name: item["value"] for name, item in step5(payload, price).items()}
 
 
 class GroupDeskFormulas(unittest.TestCase):
@@ -106,6 +111,25 @@ class GroupDeskFormulas(unittest.TestCase):
 
     def test_noncurrent_debt_alone_gives_no_ratio(self):
         self.assertIsNone(metrics(company(LongTermDebtCurrent=None))["debt_to_equity"])
+
+    def test_a_ratio_over_negative_equity_keeps_its_figure_and_says_what_its_sign_means(self):
+        # Rubrik's 10-K for fiscal 2026: a loss over a stockholders' deficit gave +65.00%, which reads as a return.
+        saved = step5(company(NetIncomeLoss=year(-90, -60), StockholdersEquity=instant(-500, -400)))
+        roe, debt = saved["return_on_average_equity"], saved["debt_to_equity"]
+        self.assertAlmostEqual(roe["value"], 20.0)                                   # -90 / ((-500 + -400) / 2)
+        self.assertAlmostEqual(debt["value"], -0.5)                                  # (200 + 50) / -500
+        self.assertEqual((roe["note"], debt["note"]), (equity_research_desk.NEGATIVE_EQUITY_ROE, equity_research_desk.NEGATIVE_EQUITY_DEBT))
+        self.assertIn("a loss gives a positive figure", roe["note"])
+        # Positive equity: no note. Equity that turns negative only at year end: the average decides for the return.
+        self.assertFalse({"note"} & (set(step5(company())["return_on_average_equity"]) | set(step5(company())["debt_to_equity"])))
+        mixed = step5(company(StockholdersEquity=instant(-100, 400)))
+        self.assertNotIn("note", mixed["return_on_average_equity"])                  # average 150
+        self.assertEqual(mixed["debt_to_equity"]["note"], equity_research_desk.NEGATIVE_EQUITY_DEBT)
+
+    def test_a_debt_total_filed_as_zero_gives_a_ratio_of_zero(self):
+        # American Eagle's 10-K for fiscal 2025 files LongTermDebt as zero and no line of debt (2026-11-30).
+        computed = metrics(company(LongTermDebtNoncurrent=None, LongTermDebtCurrent=None, LongTermDebt=instant(0, 0)))
+        self.assertEqual((computed["debt_to_equity"], computed["long_term_debt_with_current_portion"]), (0, 0))
 
     def test_a_pair_from_two_filings_gives_no_ratio(self):
         other = {"units": {"USD": [row(50, accn="0000000000-26-000009")]}}
@@ -170,6 +194,14 @@ class ParentIncomeHookCheck(unittest.TestCase):
 
     def test_a_filed_parent_figure_is_checked_as_before(self):
         self.check(company())                     # NetIncomeLoss, no inputs
+
+    def test_the_debt_proofs_of_2026_11_30_pass_too(self):
+        # The debt facts these proofs save are filed facts as they stand, so the hook finds each one.
+        for changes in ({"LongTermDebtNoncurrent": None, "LongTermDebtCurrent": None, "LongTermDebt": instant(0, 0)},
+                        {"LongTermDebtNoncurrent": None, "LongTermDebtCurrent": None,
+                         "ConvertibleDebtNoncurrent": instant(0, 0), "ConvertibleDebtCurrent": instant(350, 0)}):
+            with self.subTest(changes=sorted(changes)):
+                self.check(company(**changes))
 
     def test_a_value_that_is_not_the_sum_of_its_inputs_is_refused(self):
         self.refused(lambda p: p.update(value=91))

@@ -99,5 +99,78 @@ class DebtPairs(unittest.TestCase):
         self.assertNotIn("note", noncurrent)
 
 
+class ProofsFromTheSweepOf20261130(unittest.TestCase):
+    """On 2026-11-30 the data steps ran, with no model, on the 34 U.S. companies reporting that week, and claim 7 was
+    not stated for 22 of them. Each proof here comes from the same 10-K at the same date, as the pairs above do, and
+    none reads a missing line as zero. The amounts are the ones the companies filed (SEC company facts, read
+    2026-11-30)."""
+
+    def test_marvells_short_term_debt_line_is_its_current_portion_because_it_adds_up_to_the_total(self):
+        noncurrent, current = debt(company(LongTermDebt=(4_470_600_000, None), LongTermDebtNoncurrent=(3_970_800_000, None),
+                                           ShortTermBorrowings=(499_800_000, None)))
+        self.assertEqual((noncurrent["tag"], current["tag"], noncurrent["debt_basis"]), ("LongTermDebtNoncurrent", "ShortTermBorrowings", "pair"))
+        self.assertEqual(noncurrent["value"] + current["value"], 4_470_600_000)
+        self.assertIn(DEBT_TOTAL, noncurrent["note"])
+
+    def test_short_term_borrowings_that_do_not_add_up_to_the_total_stay_out(self):
+        noncurrent, _ = debt(company(LongTermDebt=(4_470_600_000, None), LongTermDebtNoncurrent=(3_970_800_000, None),
+                                     ShortTermBorrowings=(600_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_oktas_convertible_notes_are_read_as_a_pair(self):
+        noncurrent, current = debt(company(ConvertibleDebtNoncurrent=(0, None), ConvertibleDebtCurrent=(350_000_000, None)))
+        self.assertEqual((noncurrent["tag"], current["tag"], noncurrent["debt_basis"]),
+                         ("ConvertibleDebtNoncurrent", "ConvertibleDebtCurrent", "pair"))
+        self.assertEqual(noncurrent["value"] + current["value"], 350_000_000)
+        self.assertIn("convertible", noncurrent["note"])
+
+    def test_convertible_notes_beside_another_line_of_debt_are_not_read(self):
+        # Term loans on one line and convertible notes on another: the pair alone would understate the debt.
+        for other in ({"LongTermDebtNoncurrent": (2_000_000_000, None)}, {"SeniorLongTermNotes": (500_000_000, None)},
+                      {"DebtCurrent": (40_000_000, None)}):
+            with self.subTest(other=other):
+                noncurrent, _ = debt(company(ConvertibleDebtNoncurrent=(1_000_000_000, None), ConvertibleDebtCurrent=(0, None), **other))
+                self.assertNotIn("debt_basis", noncurrent)
+
+    def test_convertible_notes_that_disagree_with_the_total_are_not_read(self):
+        noncurrent, _ = debt(company(ConvertibleDebtNoncurrent=(1_000_000_000, None), ConvertibleDebtCurrent=(0, None),
+                                     LongTermDebt=(1_300_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_one_line_of_convertible_notes_proves_no_current_portion(self):
+        # Rubrik's 10-K for fiscal 2026 files ConvertibleLongTermNotesPayable alone. Its balance sheet has no current
+        # line of debt, but its facts do not say so: claim 7 stays unstated.
+        noncurrent, _ = debt(company(ConvertibleLongTermNotesPayable=(1_130_721_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+        self.assertIsNone(noncurrent["value"])
+
+    def test_macys_debt_line_stands_alone_when_debtcurrent_is_filed_as_zero(self):
+        noncurrent, current = debt(company(LongTermDebtAndCapitalLeaseObligations=(2_432_000_000, None), DebtCurrent=(0, None)))
+        self.assertEqual((noncurrent["tag"], noncurrent["debt_basis"], noncurrent["value"], current["value"]),
+                         ("LongTermDebtAndCapitalLeaseObligations", "no current portion", 2_432_000_000, None))
+        self.assertIn(DEBT_CURRENT_LINE, noncurrent["note"])
+
+    def test_a_zero_current_line_beside_another_line_of_debt_proves_nothing(self):
+        noncurrent, _ = debt(company(LongTermDebtAndCapitalLeaseObligations=(2_432_000_000, None), DebtCurrent=(0, None),
+                                     ConvertibleNotesPayable=(500_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_a_total_filed_as_zero_is_no_long_term_debt(self):
+        # American Eagle's and ServiceTitan's 10-Ks for fiscal 2025 file LongTermDebt as zero.
+        noncurrent, current = debt(company(LongTermDebt=(0, None), ShortTermBorrowings=(0, None)))
+        self.assertEqual((noncurrent["tag"], noncurrent["value"], noncurrent["debt_basis"], current["value"]),
+                         (DEBT_TOTAL, 0, "no current portion", None))
+
+    def test_a_zero_total_beside_a_line_of_debt_proves_nothing(self):
+        noncurrent, _ = debt(company(LongTermDebt=(0, None), SeniorLongTermNotes=(678_094_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_no_line_at_all_is_still_not_zero(self):
+        # Eleven of the 22 companies file no line of debt at all; a missing line is never read as zero.
+        noncurrent, _ = debt(company())
+        self.assertNotIn("debt_basis", noncurrent)
+        self.assertIsNone(noncurrent["value"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,9 @@ import io
 from types import SimpleNamespace
 import unittest
 
-from equity_research_desk import Desk, Filing, read_quarter_table, read_quarter_token_table, row_amounts
+from datetime import date
+
+from equity_research_desk import Desk, Filing, cell_period, read_quarter_table, read_quarter_token_table, row_amounts, span_date
 
 
 def t(rows):
@@ -193,14 +195,20 @@ class TheUnitIsTheStatements(unittest.TestCase):
 class NoFigureFromTextTheDeskCannotPlace(unittest.TestCase):
     """A table no reader can read gives no claim. The text fallback stated the first amount after the label."""
     def test_the_first_amount_after_a_label_is_not_the_quarters(self):
-        older_first = [["", "Three Months Ended September 30,"], ["", "2025", "", "2026", ""], ["Total sales", "$", "900", "", "$", "1,000", ""],
-                       ["Diluted net income per common share", "$", "0.75", "", "$", "0.98", ""]]
-        nine_first = [["", "Nine Months Ended September 30,", "Three Months Ended September 30,"], ["", "2026", "", "2025", "", "2026", "", "2025", ""],
-                      money4("Total sales", "2,900", "2,600", "1,000", "900"), money4("Diluted net income per common share", "2.90", "2.30", "0.98", "0.75")]
-        for rows in (older_first, nine_first):
+        # The revenue label is one no reader knows. Until 2026-11-30 it was "Total sales"; since then that label is
+        # read (Kroger prints "Sales"), and the same tables give the quarter's own column, below.
+        def tables(label):
+            older_first = [["", "Three Months Ended September 30,"], ["", "2025", "", "2026", ""], [label, "$", "900", "", "$", "1,000", ""],
+                           ["Diluted net income per common share", "$", "0.75", "", "$", "0.98", ""]]
+            nine_first = [["", "Nine Months Ended September 30,", "Three Months Ended September 30,"], ["", "2026", "", "2025", "", "2026", "", "2025", ""],
+                          money4(label, "2,900", "2,600", "1,000", "900"), money4("Diluted net income per common share", "2.90", "2.30", "0.98", "0.75")]
+            return older_first, nine_first
+        for rows in tables("Total turnover"):
             q = quarter(CONTACT + TITLE + t(rows))
             self.assertIsNone(q["diluted_eps"])
             self.assertFalse(any("(quarterly" in line for line in q["results"]), q["results"])
+        for rows in tables("Total sales"):
+            self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
 
 
 class WhenInDoubtNothing(unittest.TestCase):
@@ -353,6 +361,118 @@ class LayoutsFromASweepOfNewCompanies(unittest.TestCase):
         self.assertEqual(figures(CONTACT + TITLE + t(rows)), (1000.0, 900.0, 0.48))
         self.assertEqual(row_amounts(["Diluted", "$", "(.23", ")", "$", ".48", ""]), ["-.23", ".48"])
         self.assertEqual(row_amounts(["A row", ".", "1,000", "..", "2.5."]), ["1,000"])     # a dot alone is not an amount
+
+
+class LayoutsFromTheSweepOf20261130(unittest.TestCase):
+    """On 2026-11-30 the data steps ran, with no model, on the 34 U.S. companies reporting that week. The three
+    quarter claims were lost for eleven; nine of the releases had a layout the reader did not know, each one here as
+    the company printed it (the other two 8-Ks held no income statement). Every company, table and amount here is
+    made up."""
+
+    def test_a_total_of_revenues_and_sales_beside_change_columns(self):
+        # Copart: "Total service revenues and vehicle sales", a "% Change" column after each group's two years.
+        rows = [["", "Three Months Ended July 31,", "Year Ended July 31,"], ["", "2026", "2025", "% Change", "2026", "2025", "% Change"],
+                ["Service revenues and vehicle sales:"],
+                ["Service revenues", "$", "800", "$", "750", "6.7", "%", "$", "3,000", "$", "2,900", "3.4", "%"],
+                ["Vehicle sales", "200", "150", "33.3", "%", "700", "600", "16.7", "%"],
+                ["Total service revenues and vehicle sales", "1,000", "900", "11.1", "%", "3,700", "3,500", "5.7", "%"],
+                ["Diluted net income per common share", "$", "0.98", "$", "0.75", "30.7", "%", "$", "2.90", "$", "2.30", "26.1", "%"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_an_earlier_tier_still_wins(self):
+        # Brown-Forman prints "Sales", then excise taxes, then "Net sales", its revenue. A total of revenues comes first.
+        sales = THREE + [["Sales", "$", "1,100", "", "$", "990", ""], ["Excise taxes", "100", "", "90", ""],
+                         ["Net sales", "1,000", "", "900", ""], EPS]
+        totals = THREE + [["Total product revenues and service sales", "$", "800", "", "$", "700", ""],
+                          ["Other revenue", "200", "", "200", ""], ["Total revenues", "1,000", "", "900", ""], EPS]
+        for rows in (sales, totals):
+            with self.subTest(first=rows[2][0]):
+                self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_basic_and_diluted_under_a_per_share_heading(self):
+        # Asana: "Net loss per share:" then "Basic and diluted"; the shares are counted under a heading of their own.
+        shares = [["Weighted-average shares used in calculating net loss per share:"], ["Basic and diluted", "150", "", "148", ""]]
+        rows = THREE + [REVENUE, ["Net loss", "$", "(24", ")", "$", "(14", ")"], ["Net loss per share:"],
+                        ["Basic and diluted", "$", "(0.17", ")", "$", "(0.07", ")"]] + shares
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), (1000.0, 900.0, -0.17))
+        self.assertEqual(figures(CONTACT + TITLE + t(THREE + [REVENUE] + shares)), NOTHING)
+
+    def test_dates_inside_the_header_cells(self):
+        # Macy's: "13 Weeks Ended August 1, 2026" heads each column, and a second row names the shares of sales.
+        rows = [["", "13 Weeks Ended August 1, 2026", "13 Weeks Ended August 2, 2025"],
+                ["", "$", "% to Net sales", "% to Total revenue", "$", "% to Net sales", "% to Total revenue"],
+                ["Net sales", "$", "960", "", "", "$", "870", "", ""],
+                ["Other revenue", "40", "4.2", "%", "", "30", "3.4", "%", ""],
+                ["Total revenue", "1,000", "", "", "900", "", ""],
+                ["Cost of sales", "(560", ")", "58.3", "%", "56.0", "%", "(520", ")", "59.8", "%", "57.8", "%"],
+                ["Diluted earnings per share", "$", "0.98", "", "", "$", "0.75", "", ""]]
+        q = quarter(CONTACT + TITLE + t(rows))
+        self.assertEqual((q["total_revenue"], q["prior_year_total_revenue"], q["diluted_eps"]), RIGHT)
+        self.assertIn("August 1, 2026", " ".join(q["results"]))
+        self.assertEqual(span_date("13 Weeks Ended August 1, 2026"), "August 1, 2026")
+        self.assertIsNone(span_date("Three Months Ended"))
+        self.assertIsNone(span_date("13 Weeks Ended 2026"))
+
+    def test_eps_named_with_its_letters(self):
+        # Donaldson: "Net EPS – diluted".
+        for label in ("Net EPS – diluted", "Net EPS - diluted", "Diluted EPS", "EPS (diluted)"):
+            with self.subTest(label=label):
+                rows = THREE + [["Net sales", "$", "1,000", "$", "900", "11.1", "%"], [label, "$", "0.98", "$", "0.75", "30.7", "%"]]
+                self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+        rows = THREE + [["Net sales", "$", "1,000", "$", "900"], ["Adjusted EPS – diluted", "$", "1.10", "$", "0.80"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), NOTHING)
+
+    def test_an_ordinal_quarter_and_the_year_to_date(self):
+        # Kroger: "SECOND QUARTER" and "YEAR-TO-DATE", no "Ended"; "SALES" with its share; EPS "per diluted common share".
+        rows = [["", "SECOND QUARTER", "YEAR-TO-DATE"], ["", "2026", "2025", "2026", "2025"],
+                ["SALES", "$", "1,000", "100.0", "%", "$", "900", "100.0", "%", "$", "2,300", "100.0", "%", "$", "2,100", "100.0", "%"],
+                ["OPERATING EXPENSES"], ["MERCHANDISE COSTS", "780", "78.0", "700", "77.8", "1,800", "78.3", "1,640", "78.1"],
+                ["NET EARNINGS ATTRIBUTABLE TO MADE UP CO. PER BASIC COMMON SHARE", "$", "1.00", "$", "0.77", "$", "2.40", "$", "2.10"],
+                ["NET EARNINGS ATTRIBUTABLE TO MADE UP CO. PER DILUTED COMMON SHARE", "$", "0.98", "$", "0.75", "$", "2.36", "$", "2.06"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+        # The year to date first: the quarter is still the second group.
+        swapped = [["", "YEAR-TO-DATE", "SECOND QUARTER"], ["", "2026", "2025", "2026", "2025"],
+                   ["SALES", "$", "2,300", "$", "2,100", "$", "1,000", "$", "900"],
+                   ["NET EARNINGS PER DILUTED COMMON SHARE", "$", "2.36", "$", "2.06", "$", "0.98", "$", "0.75"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(swapped)), RIGHT)
+
+    def test_a_share_of_sales_beside_each_amount_with_one_percent_sign(self):
+        # Dollar General: "100.00 %" beside the first period's net sales, "100.00" beside the second's.
+        rows = [["", "For the Quarter Ended"], ["", "July 31,", "% of Net", "August 1,", "% of Net"], ["", "2026", "Sales", "2025", "Sales"],
+                ["Net sales", "$", "1,000", "100.00", "%", "$", "900", "100.00"], ["Cost of goods sold", "670", "67.00", "610", "67.78"],
+                ["Earnings per share:"], ["Basic", "$", "1.00", "$", "0.77"], ["Diluted", "$", "0.98", "$", "0.75"],
+                ["Weighted average shares outstanding:"], ["Basic", "220", "219"], ["Diluted", "221", "220"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_eps_per_diluted_share_attributable_to_the_company(self):
+        # Victoria's Secret: "Net Income Per Diluted Share Attributable to ..." under "THIRTEEN WEEKS ENDED".
+        rows = [["", "THIRTEEN WEEKS ENDED"], ["", "2026", "", "2025", ""], ["Net Sales", "$", "1,000", "", "$", "900", ""],
+                ["Net Income Per Basic Share Attributable to Made Up Co.", "$", "1.00", "", "$", "0.77", ""],
+                ["Net Income Per Diluted Share Attributable to Made Up Co.", "$", "0.98", "", "$", "0.75", ""]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_columns_dated_in_figures(self):
+        # PVH: "8/2/26" and "8/3/25", and its EPS row "Diluted net (loss) income per common share (1)" for a loss.
+        rows = [["", "Quarter Ended", "Six Months Ended"], ["", "8/2/26", "8/3/25", "8/2/26", "8/3/25"],
+                ["Total revenue", "$", "1,000", "$", "900", "$", "2,000", "$", "1,800"],
+                ["Diluted net (loss) income per common share (1)", "$", "(0.98", ")", "$", "0.75", "$", "(0.10", ")", "$", "1.60"]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), (1000.0, 900.0, -0.98))
+        self.assertEqual(cell_period("8/2/26"), (2026, date(2026, 8, 2)))
+        self.assertEqual(cell_period("8/2/2026"), (2026, date(2026, 8, 2)))
+        self.assertIsNone(cell_period("13/2/26"))
+
+    def test_the_span_in_the_title_above_a_table_of_years(self):
+        # Brown-Forman: "For the Three Months Ended July 31, 2025 and 2026" above a table that holds only the years.
+        def body(span, years):
+            title = p("MADE UP CORP", "Unaudited Consolidated Statements of Operations", span, "(Dollars in millions, except per share amounts)")
+            cells = [cell for year in years for cell in ("$", {"2025": "900", "2026": "1,000"}[year])]
+            eps = [cell for year in years for cell in ("$", {"2025": "0.75", "2026": "0.98"}[year])]
+            return CONTACT + title + t([[""] + years + ["Change"], ["Net sales"] + cells + ["11%"], ["Earnings per share:"],
+                                        ["Diluted"] + eps + ["31%"]])
+        self.assertEqual(figures(body("For the Three Months Ended July 31, 2025 and 2026", ["2025", "2026"])), RIGHT)
+        # A title that names two groups, or none, is not read for the columns.
+        self.assertEqual(figures(body("For the Three and Six Months Ended July 31, 2025 and 2026", ["2025", "2026"])), NOTHING)
+        self.assertEqual(figures(body("For the Periods Ended July 31, 2025 and 2026", ["2025", "2026"])), NOTHING)
 
 
 if __name__ == "__main__":
