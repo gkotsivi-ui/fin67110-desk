@@ -1032,6 +1032,59 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   no earnings row in the 10-K, so the worksheet states no owner cash flow; neither was looked into.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-11-30: a dry run on the 34 U.S. companies reporting in the week of November 30
+
+- **What happened.** To choose the Week 7 live record, the desk's seven data steps were run with no model and no
+  price on every company on Nasdaq's earnings calendar for November 30 to December 4 (read 2026-11-30) that is
+  worth more than $5 billion and files a 10-K: 34 companies. The banks of Canada and Descartes (40-F) and BHP,
+  Trip.com, NIO, VinFast and KT (20-F) were left out; the desk does not read those forms. No run stopped, and the
+  hook's checks of facts and of calculations passed for all 34. But the quarter's three claims were not stated
+  for 11 companies, debt to equity for 22, and free cash flow for one. Rubrik's return on average equity was
+  +65.00% for a loss of $348.8 million, and Netskope's +466.84%.
+- **What the code shows.** Nine of the eleven releases print their income statement in a layout the reader did
+  not know: a revenue row named "Total service revenues and vehicle sales" (Copart) or "Sales" (Kroger); an EPS
+  row named "Basic and diluted" under "Net loss per share:" (Asana), "Net EPS – diluted" (Donaldson), "... per
+  diluted common share" after "attributable to" (Kroger, Victoria's Secret), or "Diluted net (loss) income per
+  common share" (PVH); headers "SECOND QUARTER" and "YEAR-TO-DATE" with no "Ended" (Kroger); the date inside each
+  header cell, "13 Weeks Ended August 1, 2026" (Macy's); dates in figures, "8/2/26" (PVH); a share of sales
+  beside each amount with one percent sign for two columns (Dollar General); and the span only in the title above
+  a table of years (Brown-Forman). The other two newest Item 2.02 8-Ks hold no income statement (Marvell's of
+  November 2, Veeva's investor day of November 5). For claim 7: Okta's convertible notes stand on two lines of
+  their own; Marvell's current line is tagged ShortTermBorrowings, and with its noncurrent line it adds up to
+  LongTermDebt; Macy's files DebtCurrent as zero beside one noncurrent line; American Eagle and ServiceTitan file
+  LongTermDebt as zero. The ratio over negative equity is the course's definition, but nothing said what its sign
+  meant: a loss over a stockholders' deficit reads as a return.
+- **What changed.** The release reader reads the nine layouts (`equity_research_desk.py`: `REVENUE_TIERS`,
+  `EPS_ROW`, `SPAN`, `cell_period`, `span_date`, `read_quarter_table` and `row_amounts`); the two new revenue
+  tiers come last, so "Total revenues" and "Net sales" still win where a table has them. Claim 7 has three more
+  proofs, each from the same 10-K at the same date, and each only when no other line of long-term debt holds an
+  amount there: a current line filed as zero, a pair of convertible-note lines, and a total filed as zero, which
+  is no long-term debt. ShortTermBorrowings is read as the current portion under the proof that DebtCurrent
+  already had: the two lines add up to LongTermDebt in the same filing. A return on average equity over negative
+  average equity, and a debt to equity over negative equity, keep their figure and now carry a note, which the
+  claims table prints beside the formula.
+- **How we checked.** New tests on made-up data (`tests/test_quarter_layouts.py`, `tests/test_debt_pairs.py`,
+  `tests/test_group_formulas.py`, `tests/test_core_claims.py`): one for each layout, proof and note, and tests
+  that a convertible pair beside another line of debt, a zero beside another line, a total that disagrees,
+  short-term borrowings that do not add up, one line of convertible notes alone, a title that names two groups
+  and an adjusted EPS row are still refused. Each new reading fails on the code before the change. One older test
+  used "Total sales" as a label no reader knew; it now uses "Total turnover", and checks that "Total sales" is
+  read in the quarter's own column. The dry run again on the 34 companies: no run stopped and the hook passed all
+  34; 32 claims are stated that were not (the quarter's three for nine companies, debt to equity for five), and
+  each was checked by hand against the release or the 10-K; the 348 claims stated before read the same, and four
+  of them now carry the note (Rubrik's and Netskope's return on equity, Box's return on equity and debt to
+  equity). Sixteen companies have all eleven claims, from six. `python check_all.py`: 1033 tests, 25 of them new,
+  no failure, four skipped (Windows 11, 2026-11-30).
+- **Not done.** Eleven of the companies file no line of long-term debt at all, and four only one line of
+  convertible or senior notes (Rubrik, Netskope, Snowflake, Guidewire): their facts do not show that the rest is
+  zero, so claim 7 is still not stated for them. Cooper files no LongTermDebt total that would show its DebtCurrent line, which
+  holds short-term borrowings, to be a current portion; Asana's term loan is current and has no line of its own on
+  the balance sheet; neither is read. Veeva's cash flow statement has one investing line, "Long-term assets",
+  tagged PaymentsForSoftware, so claim 8 is not stated. Marvell's and Veeva's quarter claims wait for their
+  releases of December 1 and 3; the entry of 2026-11-25 found a third column for the quarter before in Marvell's
+  release table, which the reader does not read. No whole run with the models was made on these companies.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

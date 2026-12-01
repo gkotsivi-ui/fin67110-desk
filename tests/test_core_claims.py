@@ -48,6 +48,16 @@ class CoreClaims(unittest.TestCase):
     def test_a_run_without_saved_facts_prints_no_table(self):
         self.assertEqual(core_claims_table(tempfile.mkdtemp()), "")
 
+    def test_a_note_saved_beside_a_ratio_is_printed_with_its_source(self):
+        # Step 5 saves what a ratio over negative equity means (2026-11-30); the figure itself is unchanged.
+        run = self.run_folder()
+        saved = json.loads((run / "calculated_facts.json").read_text(encoding="utf-8"))
+        saved["metrics"]["return_on_average_equity"]["note"] = "the sign is reversed"
+        (run / "calculated_facts.json").write_text(json.dumps(saved), encoding="utf-8")
+        table = core_claims_table(run)
+        self.assertIn("| -55.11% | computed in code: 15 / ((-30 + -24) / 2); the sign is reversed |", table)
+        self.assertIn("| -4.026 | computed in code: (37 + 3) / -10 |", table)
+
 
 if __name__ == "__main__":
     unittest.main()

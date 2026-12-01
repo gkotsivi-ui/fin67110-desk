@@ -42,6 +42,30 @@ DEBT_TOTAL = "LongTermDebt"
 # LongTermDebtNoncurrent plus DebtCurrent: then nothing in the line lies outside the company's own long-term debt. The
 # amount is still the two balance-sheet lines; the total is only the check (docs/decision-log.md, 2026-11-22).
 DEBT_CURRENT_LINE = "DebtCurrent"
+# Marvell's 10-K for fiscal 2026 tags its "Short-term debt" line ShortTermBorrowings, and LongTermDebt in the same
+# filing equals that line plus LongTermDebtNoncurrent: the line is the current portion of its notes. It is read so
+# under the same proof as DebtCurrent (2026-11-30). Short-term borrowings that do not add up stay out of claim 7.
+DEBT_CURRENT_LINES = (DEBT_CURRENT_LINE, "ShortTermBorrowings")
+# Convertible notes on lines of their own. Okta's 10-K for fiscal 2026 files ConvertibleDebtNoncurrent (zero) and
+# ConvertibleDebtCurrent; until 2026-11-30 its claim 7 was not stated. Such a pair is read only when no other line
+# of long-term debt holds an amount in the same 10-K at the same date, and LongTermDebt, if filed there, equals the
+# pair: a company with term loans on one line and convertible notes on another would otherwise be understated.
+CONVERTIBLE_PAIRS = (
+    ("ConvertibleDebtNoncurrent", "ConvertibleDebtCurrent"),
+    ("ConvertibleLongTermNotesPayable", "ConvertibleNotesPayableCurrent"),
+)
+# The lines of long-term debt a 10-K can file, for that check. Short-term borrowings and commercial paper are not
+# long-term debt, and the total tag is checked on its own.
+LONG_TERM_DEBT_LINES = tuple(tag for pair in DEBT_PAIRS + CONVERTIBLE_PAIRS for tag in pair) + (
+    DEBT_CURRENT_LINE, "ConvertibleNotesPayable", "ConvertibleDebt", "ConvertibleSubordinatedDebtNoncurrent",
+    "SeniorLongTermNotes", "SeniorNotes", "SeniorNotesCurrent", "SeniorNotesNoncurrent", "LongTermNotesPayable",
+    "LongTermNotesPayableCurrent", "SecuredLongTermDebt", "SecuredDebt", "SecuredDebtCurrent", "UnsecuredLongTermDebt",
+    "UnsecuredDebt", "OtherLongTermDebtNoncurrent", "OtherLongTermDebtCurrent", "OtherLongTermDebt",
+    "LongTermLineOfCredit", "LongTermLoansPayable")
+# What a ratio over negative stockholders' equity means; step 5 saves it beside the ratio, and the claims table prints it.
+NEGATIVE_EQUITY_ROE = ("average stockholders' equity is negative (a deficit), so the sign is reversed: a loss gives a positive "
+                       "figure and a profit a negative figure; it is not a return on the owners' capital")
+NEGATIVE_EQUITY_DEBT = "stockholders' equity is negative (a deficit), so the ratio is negative; it does not measure leverage"
 CONCEPTS: dict[str, dict[str, Any]] = {
     # Prefer total Revenues when a filer reports it. Fall back to other
     # standard revenue concepts when that tag is unavailable for a peer.
@@ -84,29 +108,47 @@ class Filing:
 
 DATE_CELL = re.compile(r"([A-Z][a-z]+)\.?\s+(\d{1,2}),?\s+(20\d{2})")
 YEAR_CELL = re.compile(r"(20\d{2})")
+# A column dated in figures, month first: "8/2/26" or "8/2/2026" (PVH's release of 2026-09-02). Until 2026-11-30
+# such a column was not a period, and the release's three claims were lost.
+NUMERIC_DATE_CELL = re.compile(r"(\d{1,2})/(\d{1,2})/(20\d{2}|\d{2})")
 MONTHS = {name: number for number, name in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 # One amount in a table cell: 22,756  $2.98  (0.12)  (0.12  -0.12. A dash alone is an empty amount.
 # The amount may be printed without its zero: ".48", "(.23". Until 2026-11-25 such a cell was not an amount, the
 # per-share rows held none, and the release's three claims were lost.
 AMOUNT_CELL = re.compile(r"\$?\s*(\()?\s*\$?\s*([-−–])?\s*\$?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*\)?")
 DASH_CELL = re.compile(r"[-–—−]+")
-REVENUE_TIERS = (r"total\s+(?:net\s+)?revenues?|revenues?,?\s+total", r"(?:net\s+)?revenues?(?:,\s+net)?", r"total\s+net\s+sales|net\s+sales")
+# The labels of a quarter's revenue, the first tier first. The last two are read only when a table has none of the
+# others: Copart's total is "Total service revenues and vehicle sales", and Kroger's top line is "Sales" (their
+# releases of 2026-09-10 and 2026-09-11; until 2026-11-30 neither was read). Brown-Forman prints "Sales" above
+# "Net sales", which is its revenue, and the earlier tier wins.
+REVENUE_TIERS = (r"total\s+(?:net\s+)?revenues?|revenues?,?\s+total", r"(?:net\s+)?revenues?(?:,\s+net)?", r"total\s+net\s+sales|net\s+sales",
+                 r"total\s+(?:[a-z]+\s+){1,3}revenues?\s+and\s+(?:[a-z]+\s+){1,3}sales", r"(?:total\s+)?sales")
 # A row or a per-share heading with one of these words is another measure, never GAAP diluted EPS.
 NOT_GAAP = re.compile(r"adjusted|non-?\s?gaap|\bcore\b|excluding|continuing|discontinued", re.I)
 # A table under one of these headings is not the income statement.
 # "Adjusted EBITDA" and "adjusted results" name other measures; "per share amounts adjusted for the stock split"
 # does not, and until 2026-11-22 that note in a statement's title made the desk skip the statement.
 NOT_THE_STATEMENT = re.compile(r"non-?\s?gaap|reconciliation|\badjusted\s+(?!for\b)\w|outlook|guidance|forecast", re.I)
-SPAN = re.compile(r"\b(?:(?:[A-Za-z-]+|\d+)\s+(?:Months|Weeks)|Quarter|(?:Fiscal\s+)?Year)s?\s+Ended\b", re.I)
+# A group of period columns. Kroger heads its columns "SECOND QUARTER" and "YEAR-TO-DATE", with no "Ended"
+# (release of 2026-09-11); until 2026-11-30 its table had no header the desk knew.
+SPAN = re.compile(r"\b(?:(?:[A-Za-z-]+|\d+)\s+(?:Months|Weeks)|Quarter|(?:Fiscal\s+)?Year)s?\s+Ended\b"
+                  r"|\b(?:First|Second|Third|Fourth|1st|2nd|3rd|4th)\s+Quarter\b|\bYear[-\s]to[-\s]Date\b", re.I)
 SPAN_WORDS = {"three": 3, "six": 6, "nine": 9, "twelve": 12, "thirteen": 13, "fourteen": 14, "sixteen": 16, "seventeen": 17}
 QUARTER_TOKEN = re.compile(r"(?:Q([1-4])\s*['’]?\s*(\d{2})|([1-4])\s*Q\s*['’]?\s*(\d{2}))", re.I)
 # "Diluted earnings per share", and the same label with the word at its end: "Net income per share - diluted".
 # A company with a loss prints one row for both, because they are equal: "Net loss per share, basic and diluted",
 # also with "attributable to ... common stockholders" before the comma or the dash. That row is GAAP diluted EPS
 # too. Until 2026-11-25 it was not read, and with it the quarter's revenue was lost (three of the 22 companies swept).
-EPS_ROW = re.compile(r"(?:basic\s+and\s+)?diluted\s+(?:net\s+)?(?:earnings|income|loss)(?:\s+\((?:loss|income)\))?\s+per\s+(?:common\s+)?share"
-                     r"|(?:net\s+)?(?:earnings|income|loss)(?:\s+\((?:loss|income)\))?\s+per\s+(?:common\s+)?share"
-                     r"(?:\s+attributable\s+to\s+.{1,100}?)?\s*(?:[-–—:,]\s*|\()(?:basic\s+and\s+)?diluted\b\)?", re.I)
+# Four more forms were found on 2026-11-30 and are read since: "Net earnings attributable to The Kroger Co. per
+# diluted common share", "Net Income Per Diluted Share Attributable to Victoria's Secret & Co.", "Net EPS –
+# diluted" (Donaldson), and the other word in parentheses before the amount's name, "Diluted net (loss) income per
+# common share" (PVH), as well as after it, "income (loss)".
+EPS_WORD = r"(?:\((?:loss|income|earnings)\)\s+)?(?:earnings|income|loss)(?:\s+\((?:loss|income|earnings)\))?"
+EPS_ROW = re.compile(rf"(?:basic\s+and\s+)?diluted\s+(?:net\s+)?{EPS_WORD}\s+per\s+(?:common\s+)?share"
+                     rf"|(?:net\s+)?{EPS_WORD}\s+per\s+(?:common\s+)?share"
+                     r"(?:\s+attributable\s+to\s+.{1,100}?)?\s*(?:[-–—:,]\s*|\()(?:basic\s+and\s+)?diluted\b\)?"
+                     rf"|(?:net\s+)?{EPS_WORD}(?:\s+attributable\s+to\s+.{{1,100}}?)?\s+per\s+diluted\s+(?:common\s+)?share\b"
+                     r"|(?:net\s+)?EPS\s*(?:[-–—:,]\s*|\()diluted\b\)?|diluted\s+(?:net\s+)?EPS\b", re.I)
 PER_SHARE_HEADING = re.compile(r"(?:earnings|income).*per\s+(?:common\s+)?share|per\s+share", re.I)
 # A heading that counts shares. "Shares used in computing net income per share:" says "per share" and heads the
 # rows "Basic" and "Diluted" of a share count: until 2026-11-22 the desk published that count as diluted EPS.
@@ -128,21 +170,26 @@ def other_measures_after(label: str, before: bool) -> bool:
     return before and not BACK_TO_GAAP.match(label)
 
 
-def row_amounts(cells: list[str]) -> list[str | None]:
+def row_amounts(cells: list[str], keep_percent: bool = False) -> list[str | None]:
     """The amounts in a table row's cells, in order, as the table prints them, a loss with a minus sign.
 
     A filer prints a loss in parentheses or with a minus sign, and often splits it over two cells, "(0.12" then ")".
     A dash is an empty amount and keeps its column (None). A percentage is not an amount: the cell ends with "%",
     or the next cell starts with it. On 2026-11-22 the readers kept only the cells that were plain numbers, so a
     row with a loss held one amount fewer and the year-ago figure was read as the quarter's.
+
+    keep_percent keeps each percentage in its place, for a table that prints every amount beside its share of
+    sales: there the shares are half the cells, whether or not a percent sign follows each one.
     """
     cells = [cell.strip() for cell in cells]
+    if keep_percent:
+        cells = [re.sub(r"\s*%$", "", cell) if cell != "%" else "" for cell in cells]
     amounts: list[str | None] = []
     for k, cell in enumerate(cells):
         # The percent sign may stand in the next cell, alone or behind the closing parenthesis of a negative
         # change: "(5" then ")%". Until 2026-11-22 only a next cell that starts with "%" was known, so "(5" was
         # an amount, the row held one too many and was dropped, and another row's figure was published.
-        if re.match(r"[)\s]*%", next((c for c in cells[k + 1:] if c), "")):
+        if not keep_percent and re.match(r"[)\s]*%", next((c for c in cells[k + 1:] if c), "")):
             continue
         if DASH_CELL.fullmatch(cell):
             amounts.append(None)
@@ -154,7 +201,8 @@ def row_amounts(cells: list[str]) -> list[str | None]:
 
 
 def cell_period(cell: str) -> tuple[int, Any] | None:
-    """A period column's label: (year, date) for "October 30, 2026" or "Oct. 30, 2026", (year, None) for "2026"."""
+    """A period column's label: (year, date) for "October 30, 2026", "Oct. 30, 2026" or "10/30/26", (year, None) for
+    "2026"."""
     text = cell.strip()
     found = DATE_CELL.fullmatch(text)
     if found:
@@ -163,8 +211,24 @@ def cell_period(cell: str) -> tuple[int, Any] | None:
             return (int(found.group(3)), datetime(int(found.group(3)), month, int(found.group(2))).date()) if month else None
         except ValueError:
             return None
+    found = NUMERIC_DATE_CELL.fullmatch(text)
+    if found:
+        year = int(found.group(3)) + (2000 if len(found.group(3)) == 2 else 0)
+        try:
+            return year, datetime(year, int(found.group(1)), int(found.group(2))).date()
+        except ValueError:
+            return None
     found = YEAR_CELL.fullmatch(text)
     return (int(found.group(1)), None) if found else None
+
+
+def span_date(cell: str) -> str | None:
+    """The date in a header cell that names its span and its date together: "August 1, 2026" in "13 Weeks Ended
+    August 1, 2026". Macy's heads each column so (release of 2026-09-10); until 2026-11-30 the desk found no row of
+    period columns under that header, and the release's three claims were lost."""
+    found = SPAN.match(cell.strip())
+    rest = cell.strip()[found.end():].strip() if found else ""
+    return rest if rest and cell_period(rest) is not None and cell_period(rest)[1] is not None else None
 
 
 def latest_and_year_ago(periods: list[tuple[int, Any]]) -> tuple[int, int | None] | None:
@@ -203,7 +267,7 @@ def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
     """
     def weeks(span: str) -> float:
         first, unit = span.split()[0].lower(), span.lower()
-        if first == "quarter":
+        if first == "quarter" or (unit.endswith("quarter") and "year" not in unit):   # "Quarter Ended", "Second Quarter"
             return 13
         number = int(first) if first.isdigit() else SPAN_WORDS.get(first)
         if number is None or "year" in unit:
@@ -226,7 +290,7 @@ def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
     return chosen, len(groups), [" ".join(span.lower().split()) for span in groups[chosen]]
 
 
-def read_quarter_table(rows: list[list[str]]) -> dict[str, Any] | None:
+def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, Any] | None:
     """The latest quarter's revenue, the same quarter's revenue a year before, and GAAP diluted EPS, from one release
     table whose period columns carry dates or years under a "Three Months Ended", "Quarter Ended" or "N Weeks Ended" header.
 
@@ -235,20 +299,34 @@ def read_quarter_table(rows: list[list[str]]) -> dict[str, Any] | None:
     come before revenues, and revenues before net sales. A row is read only when it holds one amount for each period
     column (row_amounts), so a loss, a dash or a change column never moves a figure into another period's place.
     None when the table does not give the quarter's revenue and its diluted EPS.
+
+    heading is the title printed above the table (table_heading). Brown-Forman names the span there, "For the Three
+    Months Ended July 31, 2025 and 2026", and its table holds only the years: the title's span is used when the
+    table has none of its own and the title names exactly one group, a quarter (2026-11-30).
     """
     texts = [" ".join(row) for row in rows]
     head = next((i for i, text in enumerate(texts) if quarter_group(text)), None)
     if head is None:
-        return None
-    group, groups, words = quarter_group(texts[head])
+        titled = quarter_group(heading) if heading else None
+        if not titled or titled[1] != 1:
+            return None
+        group, groups, words = titled
+        head = 0
+    else:
+        group, groups, words = quarter_group(texts[head])
     period_row = next((i for i in range(head, min(head + 4, len(rows))) if sum(cell_period(c) is not None for c in rows[i]) >= 2), None)
     if period_row is None:
-        return None
+        # The header's own cells may carry the dates: "13 Weeks Ended August 1, 2026" (span_date).
+        dated = [span_date(c) for c in rows[head]]
+        if sum(d is not None for d in dated) < 2:
+            return None
+        period_row, labels = head, [d for d in dated if d is not None]
+    else:
+        labels = [c.strip() for c in rows[period_row] if cell_period(c) is not None]
     # The rows down to the period columns are the table's own title. A statement that calls itself non-GAAP there
     # is not the income statement, wherever the lines above the table point (2026-11-22).
     if NOT_THE_STATEMENT.search(" ".join(texts[:period_row + 1])):
         return None
-    labels = [c.strip() for c in rows[period_row] if cell_period(c) is not None]
     count = len(labels)
     if count % groups:
         return None
@@ -275,8 +353,14 @@ def read_quarter_table(rows: list[list[str]]) -> dict[str, Any] | None:
 
     def amounts(row: list[str]) -> list[str | None] | None:
         values = row_amounts(row[1:])
-        if paired and len(values) == 2 * count:
-            values = values[::2]
+        if paired:
+            # Every share kept in its place: Dollar General prints "100.00 %" beside its first period's net sales and
+            # "100.00" beside the second's, so one share was dropped and the row held three amounts (2026-11-30).
+            shares_kept = row_amounts(row[1:], keep_percent=True)
+            if len(shares_kept) == 2 * count:
+                values = shares_kept[::2]
+            elif len(values) == 2 * count:
+                values = values[::2]
         return values if len(values) == count else None
 
     revenue: dict[int, tuple[str, list[str | None]]] = {}
@@ -298,9 +382,11 @@ def read_quarter_table(rows: list[list[str]]) -> dict[str, Any] | None:
         for tier, pattern in enumerate(REVENUE_TIERS):
             if tier not in revenue and re.fullmatch(pattern, label, re.I) and values[latest] and not values[latest].startswith("-"):
                 revenue[tier] = (label, values)
+        # Under a per-share heading, "Diluted", or "Basic and diluted" when a loss makes the two equal (Asana,
+        # "Net loss per share:" then "Basic and diluted", release of 2026-09-03; read since 2026-11-30).
         if eps is None and values[latest] is not None and not NOT_GAAP.search(label) and (
                 EPS_ROW.match(label)
-                or (re.fullmatch(r"diluted", label, re.I) and PER_SHARE_HEADING.search(heading)
+                or (re.fullmatch(r"(?:basic\s+and\s+)?diluted", label, re.I) and PER_SHARE_HEADING.search(heading)
                     and not NOT_GAAP.search(heading) and not SHARE_COUNT_HEADING.search(heading))
                 or (re.fullmatch(r"GAAP", label, re.I) and EPS_ROW.search(heading))):
             eps = (label if EPS_ROW.match(label) else f"{heading}: {label}", values)
@@ -766,6 +852,11 @@ class Desk:
         amount: then there is no current portion. A current line tagged DEBT_CURRENT_LINE pairs with that noncurrent
         line only if the two add up to the total tag, all three from the same filing at the same date. Otherwise the
         defaults are kept, and debt to equity is not stated. A missing current line is never read as zero.
+
+        Three proofs more since 2026-11-30, each from the same 10-K at the same date, and each only when no other line
+        of long-term debt holds an amount there (other_debt): a noncurrent line whose current line, or DebtCurrent, is
+        filed as zero (Macy's); a pair of convertible-note lines (CONVERTIBLE_PAIRS, Okta); and a total filed as zero,
+        which is no long-term debt at all (American Eagle, ServiceTitan).
         """
         def entry(tag: str, metric: str) -> dict[str, Any]:
             rows = self.fact_rows(facts, tag, "USD", "instant")
@@ -774,6 +865,20 @@ class Desk:
                     "filing": current.get("accn") if current else None, "value": current.get("val") if current else None,
                     "prior_period_end": prior.get("end") if prior else None, "prior_filing": prior.get("accn") if prior else None,
                     "prior_value": prior.get("val") if prior else None, "label": CONCEPTS[metric]["label"]}
+
+        def filed(tag: str, end: str, filing: str | None) -> Any:
+            """The tag's amount in this filing at this date, or None when the filing does not state it there."""
+            return next((row.get("val") for row in self.fact_rows(facts, tag, "USD", "instant")
+                         if row.get("end") == end and row.get("accn") == filing), None)
+
+        def other_debt(end: str, filing: str | None, own: tuple[str, ...]) -> bool:
+            return any(filed(tag, end, filing) for tag in LONG_TERM_DEBT_LINES if tag not in own)
+
+        def total_agrees(end: str, filing: str | None, amount: Any) -> bool:
+            stated = filed(DEBT_TOTAL, end, filing)
+            return stated is None or stated == amount
+
+        no_current = {**current_default, "tag": None, "value": None, "filing": None}
         for noncurrent, current in DEBT_PAIRS:
             pair = entry(noncurrent, "long_term_debt"), entry(current, "current_portion_of_long_term_debt")
             if pair[0]["value"] is not None and pair[1]["value"] is not None and pair[0]["filing"] == pair[1]["filing"]:
@@ -783,15 +888,39 @@ class Desk:
         if alone["value"] is not None and total["value"] == alone["value"] and total["filing"] == alone["filing"]:
             alone["debt_basis"] = "no current portion"
             alone["note"] = f"no current portion: {DEBT_TOTAL} holds the same amount as {DEBT_PAIRS[0][0]}, and no current line is filed"
-            return alone, {**current_default, "tag": None, "value": None, "filing": None}
-        line = entry(DEBT_CURRENT_LINE, "current_portion_of_long_term_debt")
-        checked = (alone, line, total)
-        if (all(item["value"] is not None for item in checked) and len({item["filing"] for item in checked}) == 1
-                and len({item["period_end"] for item in checked}) == 1 and alone["value"] + line["value"] == total["value"]):
-            alone["debt_basis"] = "pair"
-            alone["note"] = (f"the current line is {DEBT_CURRENT_LINE}, which can include short-term borrowings; it is read as the current "
-                             f"portion because {DEBT_TOTAL} in the same filing equals {DEBT_PAIRS[0][0]} plus {DEBT_CURRENT_LINE}")
-            return alone, line
+            return alone, no_current
+        for tag in DEBT_CURRENT_LINES:
+            line = entry(tag, "current_portion_of_long_term_debt")
+            checked = (alone, line, total)
+            if (all(item["value"] is not None for item in checked) and len({item["filing"] for item in checked}) == 1
+                    and len({item["period_end"] for item in checked}) == 1 and alone["value"] + line["value"] == total["value"]):
+                alone["debt_basis"] = "pair"
+                alone["note"] = (f"the current line is {tag}, which can include short-term borrowings; it is read as the current "
+                                 f"portion because {DEBT_TOTAL} in the same filing equals {DEBT_PAIRS[0][0]} plus {tag}")
+                return alone, line
+        for noncurrent, current in DEBT_PAIRS:
+            line = entry(noncurrent, "long_term_debt")
+            if line["value"] is None or other_debt(line["period_end"], line["filing"], (noncurrent, current, DEBT_CURRENT_LINE)):
+                continue
+            zero = next((tag for tag in (current, DEBT_CURRENT_LINE) if filed(tag, line["period_end"], line["filing"]) == 0), None)
+            if zero and total_agrees(line["period_end"], line["filing"], line["value"]):
+                line["debt_basis"] = "no current portion"
+                line["note"] = f"no current portion: {zero} is filed as zero in the same filing, and no other line of long-term debt holds an amount"
+                return line, no_current
+        for noncurrent, current in CONVERTIBLE_PAIRS:
+            pair = entry(noncurrent, "long_term_debt"), entry(current, "current_portion_of_long_term_debt")
+            end, filing = pair[0]["period_end"], pair[0]["filing"]
+            if (pair[0]["value"] is not None and pair[1]["value"] is not None and pair[1]["filing"] == filing
+                    and pair[1]["period_end"] == end and not other_debt(end, filing, (noncurrent, current))
+                    and total_agrees(end, filing, pair[0]["value"] + pair[1]["value"])):
+                pair[0]["debt_basis"] = "pair"
+                pair[0]["note"] = "convertible notes: the two lines are the only lines of long-term debt in the same filing"
+                return pair
+        if total["value"] == 0 and not other_debt(total["period_end"], total["filing"], ()):
+            total["debt_basis"] = "no current portion"
+            total["label"] = "long-term debt with its current portion (the total tag), filed as zero"
+            total["note"] = f"no long-term debt: {DEBT_TOTAL} is filed as zero, and no line of long-term debt holds an amount"
+            return total, no_current
         # No pair and no proof of a zero current portion: the lines stay as facts, and debt to equity is not stated.
         return noncurrent_default, current_default
 
@@ -938,6 +1067,13 @@ class Desk:
             "free_cash_flow": {"formula": f"{cfo} - {capex}", "value": fcf, "unit": "USD", "sources": [self.fact_source(f["cash_from_operations"]), self.fact_source(f["additions_to_property_and_equipment"])]},
             "pe": {"formula": f"{self.price} / {diluted_eps}", "value": pe, "unit": "ratio", "price_source": self.price_source, "sources": [self.price_source, self.fact_source(f["diluted_eps"])]},
         }
+        # A ratio over negative equity keeps the course's definition and says what its sign means (2026-11-30).
+        # Rubrik's loss over its stockholders' deficit gave +65.00%, a figure a reader takes for a return; Lowe's
+        # profit gave -55.11% (2026-11-25), and Dell's debt to equity was -12.754.
+        if roe is not None and avg_equity is not None and avg_equity < 0:
+            self.computed_metrics["return_on_average_equity"]["note"] = NEGATIVE_EQUITY_ROE
+        if debt_equity is not None and eq is not None and eq < 0:
+            self.computed_metrics["debt_to_equity"]["note"] = NEGATIVE_EQUITY_DEBT
         print("  Calculator (amounts in USD; ratios shown as percentages where stated).")
         print(f"  Computed revenue growth = ({self.input_value(f['revenue'])} - {self.input_value(f['revenue'], prior=True)}) / {self.input_value(f['revenue'], prior=True)} = {self.number(growth * 100 if growth is not None else None)}% | inputs: revenue [{self.fact_source(f['revenue'])}]; prior revenue [{self.fact_source(f['revenue'], prior=True)}]")
         if op_margin is not None:
@@ -947,6 +1083,9 @@ class Desk:
         else:
             print(f"  Computed operating margin = n/a | inputs: operating income [{self.fact_source(f['operating_income'])}]; revenue [{self.fact_source(f['revenue'])}]")
         print(f"  Computed ROE (program method: reported net income fact / simple average of current and prior year-end stockholders' equity; equity may include preferred stock, so this may differ from reported average common ROE) = {self.input_value(f['net_income_attributable_to_parent'])} / (({self.input_value(f['stockholders_equity'])} + {self.input_value(f['stockholders_equity'], prior=True)}) / 2) = {self.number(roe * 100 if roe is not None else None)}% | inputs: reported net income fact [{self.fact_source(f['net_income_attributable_to_parent'])}]; stockholders' equity [{self.fact_source(f['stockholders_equity'])}]; prior stockholders' equity [{self.fact_source(f['stockholders_equity'], prior=True)}]")
+        for name in ("return_on_average_equity", "debt_to_equity"):
+            if self.computed_metrics[name].get("note"):
+                print(f"  Note on {name.replace('_', ' ')}: {self.computed_metrics[name]['note']}")
         debt_formula = " + ".join(self.input_value(item) for item in debt_components) if debt_components else "n/a"
         debt_sources = "; ".join(self.fact_source(item) for item in debt_components) if debt_components else "source unavailable"
         if not long_term_base_complete:
@@ -975,10 +1114,11 @@ class Desk:
         quarter_unit = "USD as shown"
         for reader in (read_quarter_token_table, read_quarter_table):
             for table, table_rows in tables:
-                if NOT_THE_STATEMENT.search(table_heading(table)):
+                title = table_heading(table)
+                if NOT_THE_STATEMENT.search(title):
                     continue
                 try:
-                    found = reader(table_rows)
+                    found = reader(table_rows, title) if reader is read_quarter_table else reader(table_rows)
                 except (ValueError, IndexError, TypeError):
                     found = None
                 if found:

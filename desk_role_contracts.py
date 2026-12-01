@@ -256,7 +256,8 @@ def core_claims_table(run):
         if value is None:return missing,(annual_problem if key!='quarter_revenue_growth' and annual_problem else 'no saved calculation')
         unit=item.get('unit')
         shown=f'{float(value):.2f}%' if unit=='%' else f'{float(value):.3f}' if unit=='ratio' else format_fact(key,item,'value')
-        return shown,'computed in code: '+str(item.get('formula',''))
+        # What a ratio over negative equity means, as step 5 saved it (2026-11-30): the figure stays the definition's.
+        return shown,'computed in code: '+str(item.get('formula',''))+(f"; {item['note']}" if item.get('note') else '')
     def release(value_key,source_key,eps=False):
         value=quarter.get(value_key);source=str(quarter.get(source_key) or '').split('; quote:')[0]
         if value is None or not source or source=='source unavailable':return missing,'the release reader found no table row'
