@@ -57,7 +57,9 @@ class MarkdownIsNotArithmetic(unittest.TestCase):
         self.assertEqual(json.loads(saved.read_text(encoding='utf-8')),reply)
 
     def test_a_digit_or_an_arithmetic_sign_is_still_refused(self):
+        # A plus alone and an equals sign alone, each in its own reply: the reply that holds both is refused by either.
         for text in ('Worth 999 dollars.','Owner cash flow + growth = value.','The low case is owner cash flow * rate.',
+                     'The low case + the mid case decides it.','The low case = the price.',
                      '**Owner cash flow * rate** sets the low case.','The price*shares*count product decides it.',
                      '**Forced seller: absent, with one bold marker and no other.','**Worth 999 dollars.**'):
             with self.subTest(text=text):
