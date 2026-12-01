@@ -331,7 +331,10 @@ class WorksheetFormat:
         periods=sorted({p for key,p in self.rows if key=='after_tax_earnings'},reverse=True)
         years=self.settings.get('years')
         if years is None or years!=len(periods):return
-        if any(int(periods[k][:4])-int(periods[k+1][:4])!=1 for k in range(len(periods)-1)):return
+        # Consecutive years are 350 to 380 days apart, as the reader counts them (statements.collect). Until 2026-12-01 the
+        # year numbers had to differ by one: a 53-week year that ended on January 3 after one that ended on December 28
+        # was a gap, and the hook refused the reader's owner cash flow (audit finding S3-01).
+        if any(not 350<=(datetime.fromisoformat(periods[k])-datetime.fromisoformat(periods[k+1])).days<=380 for k in range(len(periods)-1)):return
         totals=[]
         for period in periods:
             keys=[('after_tax_earnings',period),('depreciation_and_amortization',period),('capital_spending',period)]
