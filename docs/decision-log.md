@@ -1142,6 +1142,38 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   on the three companies after the change.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-02: a practice run printed a P/E of 105,714, from a close in Colombian pesos
+
+- **What happened.** On 2026-12-01 two whole practice runs were made on NVIDIA from `main` (`6c1d9b0`). The first,
+  with LSEG Workspace closed, finished with no price. The second, with Workspace open, finished in 10.6 minutes;
+  the Verifier marked all 172 claims correct and the hook passed every part. Its report printed "the saved P/E is
+  105714.286 times", from a close of 518,000 on 2026-11-17. Nothing from that run was published: it is a practice
+  run, and `runs/practice/` is not committed.
+- **What the code shows.** The closes reader (`closes_reader.py`) asked LSEG for the bare ticker, and converted it
+  to a RIC only when LSEG could not resolve it. LSEG reads a bare ticker as a RIC of its own. For this ticker that
+  RIC is the company's line on the Bolsa de Valores de Colombia, quoted in pesos; the Nasdaq line, `NVDA.O`, closed
+  at 155.46 U.S. dollars that day, which gives the P/E of 31.7 that the Week 5 live report printed. The reader
+  asked for the currency only with the worksheet's volumes, and checked it nowhere. The Verifier and the hook
+  check a number against its saved source, and the source said 518,000. The Week 6 live report is not affected:
+  LSEG cannot resolve "WDAY", so the reader converted it to `WDAY.O`.
+- **What changed.** A bare ticker is converted to its one regular U.S. equity RIC before any close is asked for;
+  when the conversion gives no single RIC, the ticker is asked for as before. Every request asks for the close's
+  currency, and closes in any currency but U.S. dollars are refused: the run has no price, its P/E is not stated
+  and the worksheet's view is "not computed". A request that LSEG fails with an error of its own is made again
+  after 3 and then 6 seconds: on 2026-12-01 about one request in three failed with "The unexpected error occurs
+  during data collection" and passed when made again, and two requests of the second run's worksheet failed that
+  way.
+- **How we checked.** Twelve new tests on made-up tickers with a stand-in LSEG library
+  (`tests/test_lseg_instrument.py`). Of the nine on the instrument and the currency, five fail on the code before
+  the change; the other four hold on both. Three test the retry. With Workspace open, the changed reader was asked
+  nine times for NVIDIA, Cisco and Workday: each answer came from `NVDA.O`, `CSCO.O` or `WDAY.O`, in U.S.
+  dollars. `python check_all.py`: 1060 tests, twelve of them new, no failure, four skipped (Windows 11,
+  2026-12-02).
+- **Not done.** No whole run was made with the changed reader. A close with no currency printed beside it is kept,
+  because LSEG does not always print one. The legacy closes reader (`closes.py`, the hit-rate table's) was not
+  changed. Neither the Verifier nor the hook checks that a P/E is of a plausible size.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
