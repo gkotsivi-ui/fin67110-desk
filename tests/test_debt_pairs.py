@@ -165,6 +165,35 @@ class ProofsFromTheSweepOf20261130(unittest.TestCase):
         noncurrent, _ = debt(company(LongTermDebt=(0, None), SeniorLongTermNotes=(678_094_000, None)))
         self.assertNotIn("debt_basis", noncurrent)
 
+    # 2026-12-02: a debt note that ends at the noncurrent line. The amounts are made up.
+    def test_a_note_that_reconciles_to_the_noncurrent_line_proves_no_current_portion(self):
+        noncurrent, current = debt(company(LongTermDebtNoncurrent=(4_481_000_000, 4_476_000_000),
+                                           DebtInstrumentCarryingAmount=(4_500_000_000, 4_500_000_000),
+                                           DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet=(19_000_000, 24_000_000)))
+        self.assertEqual((noncurrent["tag"], noncurrent["debt_basis"], noncurrent["value"], current["value"]),
+                         ("LongTermDebtNoncurrent", "no current portion", 4_481_000_000, None))
+        self.assertIn("DebtInstrumentCarryingAmount", noncurrent["note"])
+
+    def test_a_note_that_does_not_reconcile_proves_nothing(self):
+        # Part of the principal is somewhere else: a current portion on a line the company tags in its own way.
+        noncurrent, _ = debt(company(LongTermDebtNoncurrent=(3_481_000_000, None), DebtInstrumentCarryingAmount=(4_500_000_000, None),
+                                     DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet=(19_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_a_reconciling_note_without_its_costs_or_beside_another_line_proves_nothing(self):
+        noncurrent, _ = debt(company(LongTermDebtNoncurrent=(4_500_000_000, None), DebtInstrumentCarryingAmount=(4_500_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+        noncurrent, _ = debt(company(LongTermDebtNoncurrent=(4_481_000_000, None), DebtInstrumentCarryingAmount=(4_500_000_000, None),
+                                     DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet=(19_000_000, None),
+                                     ConvertibleNotesPayable=(500_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
+    def test_a_reconciling_note_that_disagrees_with_the_total_proves_nothing(self):
+        noncurrent, _ = debt(company(LongTermDebtNoncurrent=(4_481_000_000, None), DebtInstrumentCarryingAmount=(4_500_000_000, None),
+                                     DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet=(19_000_000, None),
+                                     LongTermDebt=(4_981_000_000, None)))
+        self.assertNotIn("debt_basis", noncurrent)
+
     def test_no_line_at_all_is_still_not_zero(self):
         # Eleven of the 22 companies file no line of debt at all; a missing line is never read as zero.
         noncurrent, _ = debt(company())

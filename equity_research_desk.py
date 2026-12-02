@@ -62,6 +62,11 @@ LONG_TERM_DEBT_LINES = tuple(tag for pair in DEBT_PAIRS + CONVERTIBLE_PAIRS for 
     "LongTermNotesPayableCurrent", "SecuredLongTermDebt", "SecuredDebt", "SecuredDebtCurrent", "UnsecuredLongTermDebt",
     "UnsecuredDebt", "OtherLongTermDebtNoncurrent", "OtherLongTermDebtCurrent", "OtherLongTermDebt",
     "LongTermLineOfCredit", "LongTermLoansPayable")
+# A debt note that ends at the noncurrent line: the principal of all the company's long-term debt, less its unamortized
+# discount and issuance costs, equals that line, all three in the same 10-K at the same date. Then the line holds all
+# of the long-term debt and there is no current portion, though no current line and no total are filed. Until
+# 2026-12-02 claim 7 was not stated for such a company (found in a practice run on a company of the live record).
+DEBT_PRINCIPAL, DEBT_COSTS = "DebtInstrumentCarryingAmount", "DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet"
 # What a ratio over negative stockholders' equity means; step 5 saves it beside the ratio, and the claims table prints it.
 NEGATIVE_EQUITY_ROE = ("average stockholders' equity is negative (a deficit), so the sign is reversed: a loss gives a positive "
                        "figure and a profit a negative figure; it is not a return on the owners' capital")
@@ -254,6 +259,31 @@ def latest_and_year_ago(periods: list[tuple[int, Any]]) -> tuple[int, int | None
     return years.index(max(years)), years.index(max(years) - 1) if years.count(max(years) - 1) == 1 else None
 
 
+def uneven_groups(periods: list[tuple[int, Any]], groups: int) -> list[tuple[int, int]] | None:
+    """Where each group of period columns begins and how many columns it holds, when the groups differ in size.
+
+    A release can print the latest quarter, the quarter before it and the same quarter a year before under "Three
+    Months Ended", then two columns under "Nine Months Ended": five columns in two groups. Until 2026-12-02 such a
+    table was not read, and claims 9 to 11 were not stated (found in a dry run on two companies that reported on
+    2026-12-01). Every group holds the table's latest date once, as its first column or as its last, so that date
+    marks the groups. None when the columns are not all dated, or the latest date does not mark exactly one column
+    of each group: the table does not say which column is which, and the desk does not guess.
+    """
+    if not periods or not all(day for _, day in periods):
+        return None
+    days = [day for _, day in periods]
+    marks = [k for k, day in enumerate(days) if day == max(days)]
+    if len(marks) != groups:
+        return None
+    if marks[0] == 0:
+        edges = marks + [len(days)]
+    elif marks[-1] == len(days) - 1:
+        edges = [0] + [k + 1 for k in marks]
+    else:
+        return None
+    return [(edges[k], edges[k + 1] - edges[k]) for k in range(groups)]
+
+
 def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
     """Which group of period columns is the quarter, how many groups there are, and the header's words for it.
 
@@ -328,22 +358,28 @@ def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, An
     if NOT_THE_STATEMENT.search(" ".join(texts[:period_row + 1])):
         return None
     count = len(labels)
+    periods = [cell_period(c) for c in labels]
     if count % groups:
-        return None
-    size = count // groups
-    columns = latest_and_year_ago([cell_period(c) for c in labels[group * size:(group + 1) * size]])
+        # Groups of unequal size: three quarters beside two columns for the year to date (uneven_groups).
+        bounds = uneven_groups(periods, groups)
+        if bounds is None:
+            return None
+        first, size = bounds[group]
+    else:
+        size = count // groups
+        first = group * size
+    columns = latest_and_year_ago(periods[first:first + size])
     if columns is None:
         return None
     # The latest quarter ends on the table's latest date. When the columns chosen do not hold it, the groups are
     # not of equal size (three quarters beside one column for the year) and the desk does not guess.
-    periods = [cell_period(c) for c in labels]
-    chosen = periods[group * size + columns[0]]
+    chosen = periods[first + columns[0]]
     if (all(day for _, day in periods) and chosen[1] != max(day for _, day in periods)) or (
             not any(day for _, day in periods) and chosen[0] != max(year for year, _ in periods)):
         return None
     # One span for each column ("17 weeks ended", "16 weeks ended"): the latest column's own words name the quarter.
     span = words[columns[0]] if len(words) == size else words[0]
-    latest, prior = group * size + columns[0], None if columns[1] is None else group * size + columns[1]
+    latest, prior = first + columns[0], None if columns[1] is None else first + columns[1]
     # Lowe's prints each period's amount and then its percentage of sales; only a header that says so pairs them.
     # A column of change is not a share of sales: "% Change" beside "% Change in Constant Currency" made two "%"
     # cells for two periods, the rows were read as pairs, and last year's revenue became 11.1 (2026-11-22).
@@ -912,6 +948,18 @@ class Desk:
             if zero and total_agrees(line["period_end"], line["filing"], line["value"]):
                 line["debt_basis"] = "no current portion"
                 line["note"] = f"no current portion: {zero} is filed as zero in the same filing, and no other line of long-term debt holds an amount"
+                return line, no_current
+        for noncurrent, current in DEBT_PAIRS:
+            line = entry(noncurrent, "long_term_debt")
+            end, filing = line["period_end"], line["filing"]
+            if line["value"] is None or other_debt(end, filing, (noncurrent,)):
+                continue
+            principal, costs = filed(DEBT_PRINCIPAL, end, filing), filed(DEBT_COSTS, end, filing)
+            if (principal is not None and costs is not None and principal - costs == line["value"]
+                    and total_agrees(end, filing, line["value"])):
+                line["debt_basis"] = "no current portion"
+                line["note"] = (f"no current portion: {DEBT_PRINCIPAL} less {DEBT_COSTS} in the same filing equals {noncurrent}, "
+                                "so that line holds all of the long-term debt, and no current line is filed")
                 return line, no_current
         for noncurrent, current in CONVERTIBLE_PAIRS:
             pair = entry(noncurrent, "long_term_debt"), entry(current, "current_portion_of_long_term_debt")
