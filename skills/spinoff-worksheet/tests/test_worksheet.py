@@ -345,9 +345,14 @@ class AdditionalContracts(unittest.TestCase):
     def test_rows_that_are_not_the_measure_and_amounts_in_bare_thousands(self):
         s=self.statements_module()
         head=['CONSOLIDATED STATEMENTS OF CASH FLOWS','(in millions)','Years Ended','July 25, 2026','July 26, 2025','July 27, 2024']
-        # Cisco: its spending row is read; its "Depreciation, amortization, and other" adds other items, so it is not.
+        # A spending row is read. A "Depreciation, amortization, and other" row adds other items: until 2026-12-02 it was
+        # not read; on the team's decision it is, marked as holding other items (test_worded_cover_counts.py).
         rows=self.parsed(s,[*head,'Depreciation, amortization, and other','2,000','1,900','1,800','Acquisition of property and equipment','(905)','(670)','(849)'])
-        self.assertEqual([k for k,_ in rows],['capital_spending']*3)
+        self.assertEqual([k for k,_ in rows],['depreciation_and_amortization']*3+['capital_spending']*3)
+        self.assertEqual([bool(v.get('with_other')) for _,v in rows],[True]*3+[False]*3)
+        # A row that adds accretion is another measure and is still not read.
+        rows=self.parsed(s,[*head,'Depreciation, amortization and accretion','2,000','1,900','1,800'])
+        self.assertEqual(rows,[])
         # A noncontrolling interest's earnings are never the company's.
         income=['CONSOLIDATED STATEMENTS OF OPERATIONS','(in millions)','Years Ended','July 25, 2026','July 26, 2025','July 27, 2024']
         self.assertEqual(self.parsed(s,[*income,'Net income (loss) attributable to noncontrolling interests','1','2','3']),[])

@@ -23,10 +23,16 @@ DATE=r'(?:January|February|March|April|May|June|July|August|September|October|No
 # capital-spending line, the line its XBRL tags as payments for property or productive assets, checked year by year).
 # HPE's "Investment in property, plant and equipment and software assets" also matches its XBRL, but the hook reads HPE's
 # cash flow statement on to the next statement heading, through notes that print a pound sign, and refuses it as a
-# foreign-currency statement; that row waits until the hook ends a statement where this parser does. Rows that add other items to depreciation
-# ("Depreciation, amortization, and other", Cisco) are not read as depreciation and amortization.
+# foreign-currency statement; that row waits until the hook ends a statement where this parser does. Until 2026-12-02 a row that adds other
+# items to depreciation ("Depreciation, amortization, and other") was not read; see WITH_OTHER below.
+# Since 2026-12-02, on the team's decision: a cash flow row that prints depreciation and amortization together with
+# other items ("Depreciation, amortization, and other") is read as the method's depreciation and amortization, under
+# the filing's own label. A company can file that row in a tag of its own, which SEC's company facts leave out; then
+# it is used only when the capital-spending row of the same statement and year is in the facts, which confirms the
+# statement's unit and columns (collect). The worksheet's "Not known" list says the row holds other items.
+WITH_OTHER=r'Depreciation,? (?:and )?amortization,? and other'
 LABELS={'after_tax_earnings':r'(?:CONSOLIDATED\s+)?(?:NET INCOME|NET EARNINGS)(?: \(LOSS\))?(?: ATTRIBUTABLE TO (?!NONCONTROLLING)[^\n]+)?',
- 'depreciation_and_amortization':r'Depreciation and amortization',
+ 'depreciation_and_amortization':r'Depreciation and amortization|'+WITH_OTHER,
  'depreciation':r'Depreciation(?: expense)?',
  'capital_spending':r'(?:(?:Additions to|Purchases of|Payments (?:for|to acquire)|Acquisitions? of) property(?:,| and)? (?:plant(?:,| and)? )?(?:and )?equipment'
                     r'|Capital expenditures(?: and capitalized software development costs)?|Purchases related to property and equipment and intangible assets)'}
@@ -111,7 +117,8 @@ def parse(path,run):
                 reported=val*scale;value=abs(reported) if key=='capital_spending' else reported
                 source=f'[{path.relative_to(run)}:L{h+i+2}] section {lines[h]}; year ended {day}; units {scale:g}; {block[i]} = {exact(reported)}'
                 if key=='capital_spending' and reported<0:source+=f'; spending = -({exact(reported)}) = {exact(value)}'
-                found.append((key,{'value':value,'unit':unit,'period':'Fiscal year ended '+day,'period_end':day,'kind':basis,'source':source,'reason':None}))
+                found.append((key,{'value':value,'unit':unit,'period':'Fiscal year ended '+day,'period_end':day,'kind':basis,'source':source,'reason':None,
+                                   **({'with_other':True} if re.fullmatch(WITH_OTHER,block[i].strip(),re.I) else {})}))
     return found
 
 def saved_company_facts(run):
@@ -146,12 +153,15 @@ def collect(run,years,include_amortization):
     facts=saved_company_facts(run);unconfirmed=False;with_other=False
     for path in [*run.glob('10-K*.txt'),*run.glob('Form10/*.txt')]:
         try:
-            # A cash flow row that adds other items to depreciation and amortization is not the method's input.
-            if include_amortization and re.search(r'^\s*Depreciation,? (?:and )?amortization,? and other\s*$',path.read_text(encoding='utf-8'),re.I|re.M):with_other=True
+            if include_amortization and re.search(r'^\s*'+WITH_OTHER+r'\s*$',path.read_text(encoding='utf-8'),re.I|re.M):with_other=True
             if path.parent.name=='Form10' and re.search(r'pro forma[^.\n]{0,100}(?:statements?|income|earnings)',path.read_text(encoding='utf-8'),re.I):pro_forma_income_present=True
-            for key,item in parse(path,run):
+            parsed=parse(path,run);checked=facts is not None and path.parent.name!='Form10'
+            # The years whose capital-spending row in this filing the facts hold: they vouch for a row with other items.
+            vouched={item['period_end'] for key,item in parsed if key=='capital_spending' and checked and in_the_facts(facts,key,item)}
+            for key,item in parsed:
                 # Since 2026-11-25: a 10-K's row is used only when the company's saved XBRL facts hold it (in_the_facts).
-                if facts is not None and path.parent.name!='Form10' and item['kind']=='historical' and not in_the_facts(facts,key,item):unconfirmed=True;continue
+                if checked and item['kind']=='historical' and not in_the_facts(facts,key,item):
+                    if not (item.get('with_other') and item['period_end'] in vouched):unconfirmed=True;continue
                 observations.setdefault((key,item['period_end']),[]).append(item)
         except (ValueError,OSError):continue
     selected={}
@@ -175,7 +185,7 @@ def collect(run,years,include_amortization):
     if len(rows)!=years:
         reason=f'{count} comparable fiscal years of earnings, depreciation/amortization and spending were not established'
         if unconfirmed:reason+='; a statement row was read that the company XBRL facts do not hold for its year, and it was left out'
-        if with_other and not any(key==dep for key,_ in selected):reason+='; the cash flow statement prints depreciation and amortization in one row with other items, which the method does not add back'
+        if with_other and not any(key==dep for key,_ in selected):reason+='; the cash flow statement prints depreciation and amortization in one row with other items, and that row could not be confirmed for each year'
         return {},{'value':None,'kind':'not known','reason':reason,'source':'not known','annual_inputs':rows}
     gaps=[(datetime.fromisoformat(days[i])-datetime.fromisoformat(days[i+1])).days for i in range(len(days)-1)]
     if any(not 350<=gap<=380 for gap in gaps):return {},{'value':None,'kind':'not known','reason':'Fiscal years are not consecutive','source':'not known','annual_inputs':rows}

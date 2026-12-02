@@ -1262,6 +1262,35 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   (NVIDIA's is to the nearest 0.1 billion shares). The reports of the live record are not changed.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-02: a depreciation row with other items is read as the method's depreciation and amortization
+
+- **The decision.** The entry above left Cisco's view "not computed" until the team decided about its row
+  "Depreciation, amortization, and other". Greg decided the same day: use the row as the filing prints it.
+- **What the filing shows.** Cisco's cash flow statement has no other row of depreciation and amortization. The
+  row reads 2,540, 2,811 and 2,507 (USD millions) for fiscal 2026, 2025 and 2024. The filing does not say how much
+  of it is the other items. Cisco files the row in a tag of its own, so SEC's company facts do not hold it.
+- **What changed.** `skills/spinoff-worksheet/scripts/statements.py` reads such a row as the method's depreciation
+  and amortization, cited under the filing's own label. Since 2026-11-25 a statement row is used only when the
+  company's XBRL facts hold it; that check guards against a misread unit or year. For this row it cannot be made,
+  so the row is used only for a year whose capital-spending row, in the same statement, the facts hold: the same
+  heading gives both rows their unit and their columns. The worksheet's "Not known" list says the row holds other
+  items. The hook is unchanged: it already checks a cited row against the saved statement under its label. A row
+  that adds accretion is still not read. The rules file is unchanged.
+- **What it does to the figure.** Owner cash flow is higher by whatever the other items are, and so are the low
+  and mid values. The worksheet prints the label, so a reader sees which row was used.
+- **How we checked.** Three new tests in `skills/spinoff-worksheet/tests/test_worded_cover_counts.py` on made-up
+  statements: the row read and passed by the hook when the spending row vouches for it, a year left out when the
+  facts hold another spending amount, and the row not taken by a method of depreciation alone. One older test,
+  which held that the row is not read, now holds that it is read and marked. On the 37 saved dry-run folders the
+  reader's result changes for Cisco alone. `python check_all.py`: 1084 tests, no failure, four skipped (Windows
+  11, 2026-12-02). A whole run on Cisco from the changed code with LSEG Workspace open (a practice run, not
+  committed): it finished, its final report states all eleven core claims, and its worksheet computes a low value of
+  32.67 and a mid value of 46.67 USD per share from 3,942,448,184 shares, against a close of 101.68; the view is
+  "down". The hook passed the worksheet.
+- **Not done.** Of the 37 companies, the worksheet's reader establishes both of its inputs for 6; for the others
+  the view says "not computed", with the reason.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

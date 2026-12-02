@@ -531,6 +531,7 @@ def build(run,config,persona,registry,reader,model_call=judge_once,now=None):
         if ob.get('value') is None:missing.append(key+': '+ob.get('reason',UNKNOWN))
         elif ob.get('kind')==UNKNOWN and isinstance(ob.get('value'),(int,float)):missing.append(key+' statement classification')
         # A cover page that words its count ("billion", "approximately ... million") states no exact count (2026-12-02).
+        elif ob.get('with_other'):missing.append(key+': the amount without other items; the cash flow statement prints depreciation and amortization in one row with other items, and the worksheet uses that row')
         elif ob.get('rounded'):missing.append(key+': the exact count; the cover page states a rounded count, and the value per share uses it')
     for key,ob in [('owner cash flow',ocf),('low value',values['low']),('mid value',values['mid'])]:
         if ob['value'] is None:missing.append(key+': '+ob.get('reason',UNKNOWN))
