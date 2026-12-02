@@ -3,6 +3,7 @@
 import gzip
 import argparse,ast,hashlib,importlib.util,json,math,os,re,sys,time
 from datetime import date,datetime,timedelta
+from decimal import Decimal
 from pathlib import Path
 from statistics import median
 from zoneinfo import ZoneInfo
@@ -31,6 +32,16 @@ def number(value):
     value=float(str(value).strip().replace(',','').replace('$','').replace('(','-').replace(')',''))
     if not math.isfinite(value):raise ValueError('Nonfinite amount')
     return value
+
+def decimal_of(raw,value):
+    """The amount as the hook reads it from the saved row, digit for digit; the parsed number when the row's text
+    is not a plain number."""
+    try:exact=Decimal(str(raw).replace(',','').replace('−','-'))
+    except ArithmeticError:return Decimal(str(value))
+    return exact if exact.is_finite() else Decimal(str(value))
+def shown(exact):
+    """The number that the fifteen significant digits of a decimal result name: fmt prints exactly those digits."""
+    return float(format(exact,'.15g'))
 
 def unknown(reason):return {'value':None,'source':UNKNOWN,'kind':UNKNOWN,'reason':reason}
 
@@ -281,7 +292,7 @@ def liquidity(rows,settings):
         if settings.get('observations'):
             eligible=sorted(eligible,key=lambda row:row['date'])[-settings['observations']:]
     except (ValueError,TypeError,KeyError):return unknown('Reader dates or worksheet cutoff are invalid')
-    pairs=[];days=[];currencies=set()
+    pairs=[];days=[];exact=[];currencies=set()
     for row in eligible:
         try:
             day=date.fromisoformat(row['date']).isoformat()
@@ -289,26 +300,32 @@ def liquidity(rows,settings):
             close,volume=number(row['close']),number(row['volume'])
             if close<=0 or volume<0:raise ValueError('Invalid close or volume')
             if day in days:return unknown('Duplicate price/volume dates')
-            pairs.append(close*volume);days.append(day);currencies.add(row.get('currency'))
+            pairs.append(close*volume);days.append(day);exact.append(decimal_of(row['close'],close)*decimal_of(row['volume'],volume));currencies.add(row.get('currency'))
         except (KeyError,TypeError,ValueError):return unknown('A requested daily close or volume is missing or invalid')
     required=settings.get('observations')
     if required:
         # Printed in the worksheet, where the hook refuses a digit it cannot trace; the counts stay in the saved JSON.
         if len(pairs)<required:return {**unknown('Fewer trading-day observations were supplied than the liquidity rule requires'),'required':required,'supplied':len(pairs)}
-        ordered=sorted(zip(days,pairs))[-required:];days=[x[0] for x in ordered];pairs=[x[1] for x in ordered]
+        ordered=sorted(zip(days,pairs,exact))[-required:];days=[x[0] for x in ordered];pairs=[x[1] for x in ordered];exact=[x[2] for x in ordered]
     if not pairs or currencies!={settings.get('currency')} or settings.get('currency')!='USD':return unknown('USD prices/volumes and a compatible purchase currency are required')
     try:purchase=number(settings['purchase_size'])
     except (KeyError,TypeError,ValueError):return unknown('Client purchase size is not specified')
     if purchase<0:return unknown('Client purchase size is invalid')
-    med=median(pairs)
+    # The hook computes the median, the fraction and the capacity again in decimal arithmetic and compares each with
+    # the printed figure at its last digit. In binary arithmetic the fifteenth digit could differ, and on 2026-12-02 a
+    # run stopped on "Purchase fraction does not match its source or printed inputs". They are computed in decimal
+    # here too, and saved as the number their fifteen printed digits name (shown).
+    exact_median=median(exact);exact_purchase=Decimal(str(purchase))
+    med=shown(exact_median)
     inputs=[{k:row.get(k) for k in ['date','close','volume','currency','source','volume_source']} for row in eligible]
-    result={'median_daily_dollar_volume':med,'purchase_size':purchase,'purchase_fraction':purchase/med if med else None,
+    result={'median_daily_dollar_volume':med,'purchase_size':purchase,'purchase_fraction':shown(exact_purchase/exact_median) if exact_median else None,
             'exceeds_median':purchase>med,'dates':sorted(days),'observations':len(pairs),'unit':'USD','reason':None,
             'basis':'historical','method':'median of same-day close * volume','inputs':inputs,
             'sources':sorted({row.get('source') or 'not known' for row in eligible})}
     if settings.get('participation_rate') and settings.get('max_trading_days'):
-        capacity=med*settings['participation_rate']
-        minimum=math.ceil(purchase/capacity) if capacity else None
+        exact_capacity=exact_median*Decimal(str(settings['participation_rate']))
+        capacity=shown(exact_capacity)
+        minimum=math.ceil(exact_purchase/exact_capacity) if exact_capacity else None
         result.update(daily_capacity=capacity,minimum_trading_days=minimum,buyable=minimum is not None and minimum<=settings['max_trading_days'],participation_rate=settings['participation_rate'],max_trading_days=settings['max_trading_days'])
     return result
 
