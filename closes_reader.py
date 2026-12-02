@@ -17,6 +17,7 @@ import subprocess
 import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from time import sleep as _sleep
 from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo('America/New_York')
@@ -121,6 +122,28 @@ def _resolve_ticker(ld, ticker):
     return choices.pop()
 
 
+def _currency(value):
+    """The currency code LSEG printed beside a close, in capitals; None when it printed none."""
+    text = '' if value is None else str(value).strip().upper()
+    return None if text in {'', 'NAN', '<NA>', 'NONE', 'NULL'} else text
+
+
+RETRY_WAITS = (3, 6)
+
+
+def _ask(ld, instrument, fields, parameters):
+    """One request for closes, made again after 3 and then 6 seconds when LSEG answers with an error of its own.
+    On 2026-12-01 about one request in three failed with "The unexpected error occurs during data collection" and
+    passed when it was made again. An instrument LSEG cannot resolve is not asked for twice."""
+    for wait in RETRY_WAITS + (None,):
+        try:
+            return ld.get_data(universe=[instrument], fields=fields, parameters=parameters, header_type=ld.HeaderType.NAME)
+        except Exception as error:
+            if wait is None or 'unable to resolve' in str(error).lower():
+                raise
+            _sleep(wait)
+
+
 def _lseg_rows(instrument, start, end, app_key, include_volume=False):
     session = None
     stage = 'library_import'
@@ -133,42 +156,62 @@ def _lseg_rows(instrument, start, end, app_key, include_volume=False):
         stage = 'session_select'
         ld.session.set_default(session)
         stage = 'data_request'
-        fields_requested = ['TR.PriceClose.date', 'TR.PriceClose']
+        # The close's currency is asked for with every request, and a close that is not in U.S. dollars is refused
+        # below. On 2026-12-01 the bare ticker of a Nasdaq company gave LSEG's line for its listing in Colombia: a
+        # close of 518,000 pesos was saved as the price, and the P/E was 105,714 where 31.7 was right.
+        fields_requested = ['TR.PriceClose.date', 'TR.PriceClose', 'TR.PriceClose.currency']
         if include_volume:
-            fields_requested += ['TR.Volume', 'TR.PriceClose.currency']
+            fields_requested.insert(2, 'TR.Volume')
         parameters = {'SDate': start, 'EDate': end, 'Frq': 'D'}
+        # A bare ticker is first converted to its one regular U.S. equity RIC. LSEG reads a bare ticker as a RIC of
+        # its own, and that RIC can be another exchange's line. When the conversion gives no single RIC the ticker
+        # is asked for as it is, as before, and the currency check still stands.
+        if re.fullmatch(r'[A-Z][A-Z0-9-]{0,15}', instrument):
+            stage = 'symbol_resolution'
+            try:
+                instrument = _resolve_ticker(ld, instrument)
+            except Exception:
+                pass
+            stage = 'data_request'
         try:
-            frame = ld.get_data(universe=[instrument], fields=fields_requested,
-                                parameters=parameters, header_type=ld.HeaderType.NAME)
+            frame = _ask(ld, instrument, fields_requested, parameters)
         except Exception as error:
             if 'unable to resolve' not in str(error).lower() or not re.fullmatch(r'[A-Z][A-Z0-9-]{0,15}', instrument):
                 raise
             stage = 'symbol_resolution'
             instrument = _resolve_ticker(ld, instrument)
             stage = 'data_request'
-            frame = ld.get_data(universe=[instrument], fields=fields_requested,
-                                parameters=parameters, header_type=ld.HeaderType.NAME)
+            frame = _ask(ld, instrument, fields_requested, parameters)
         stage = 'response_parse'
         if frame.empty:
             return {'rows': [], 'instrument': instrument}
         fields = {str(c).lower(): c for c in frame.columns}
         date_field, close_field = fields['tr.priceclose.date'], fields['tr.priceclose']
         rows = []
+        foreign = set()
         for _, row in frame.iterrows():
             try:
                 close = float(row[close_field])
                 if math.isfinite(close) and close > 0:
                     item = {'date': str(row[date_field])[:10], 'close': close}
+                    currency = _currency(row.get(fields.get('tr.priceclose.currency')))
+                    if currency and currency != 'USD':
+                        foreign.add(currency)
                     if include_volume:
                         try:
                             volume = float(row[fields['tr.volume']])
                             if not math.isfinite(volume) or volume < 0: volume = None
                         except (KeyError, TypeError, ValueError): volume = None
-                        currency = row.get(fields.get('tr.priceclose.currency'))
-                        item.update(volume=volume, currency=str(currency) if currency is not None else None)
+                        item.update(volume=volume, currency=currency)
+                    elif currency:
+                        item['currency'] = currency
                     rows.append(item)
             except (TypeError, ValueError):
                 continue
+        if foreign:
+            stage = 'currency_check'
+            raise ValueError(f'LSEG gave closes in {", ".join(sorted(foreign))} for {instrument}, not in U.S. dollars: it is not '
+                             'the U.S. listing. Set LSEG_RIC_MAP to the U.S. instrument.')
         return {'rows': rows, 'instrument': instrument}
     except Exception as error:
         raise ReaderFailure(stage, error) from error
