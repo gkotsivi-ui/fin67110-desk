@@ -110,15 +110,68 @@ class WordedCounts(unittest.TestCase):
         shares = s.shares_outstanding(run, "2026-12-02")
         self.assertEqual((shares["value"], shares.get("rounded")), (18655120334.0, None))
 
-    def test_a_row_that_adds_other_items_to_depreciation_is_named_in_the_reason(self):
-        lines = ["CONSOLIDATED STATEMENTS OF CASH FLOWS", "(in millions)", "Years Ended July 31, 2026", "July 31, 2025", "July 31, 2024",
-                 "Net income", "$", "900", "$", "800", "$", "700", "Depreciation, amortization, and other", "210", "220", "230",
-                 "Acquisition of property and equipment", "(90)", "(80)", "(70)"]
-        run = self.folder(lines, "10-K.txt")
-        _, ocf = s.collect(run, 3, True)
+class ARowWithOtherItems(unittest.TestCase):
+    """A cash flow row that prints depreciation and amortization together with other items. Until 2026-12-02 it was
+    not read. On the team's decision it is read under the filing's own label. A company can file the row in a tag of
+    its own, which SEC's company facts leave out: then it is used only for a year whose capital-spending row, in the
+    same statement, the facts hold. Every amount here is made up."""
+
+    YEARS = ("2026-07-31", "2025-07-31", "2024-07-31")
+    INCOME = ["CONSOLIDATED STATEMENTS OF OPERATIONS", "(in millions)", "Years Ended July 31, 2026", "July 31, 2025", "July 31, 2024",
+              "Net income", "$", "900", "$", "800", "$", "700"]
+    CASH = ["CONSOLIDATED STATEMENTS OF CASH FLOWS", "(in millions)", "Years Ended July 31, 2026", "July 31, 2025", "July 31, 2024",
+            "Net income", "$", "900", "$", "800", "$", "700",
+            "Depreciation, amortization, and other", "210", "220", "230", "Acquisition of property and equipment", "(90)", "(80)", "(70)"]
+
+    def folder(self, spending=(90, 80, 70), with_facts=True):
+        import json
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run = Path(tmp.name)
+        (run / "10-K.txt").write_text("\n".join(self.INCOME + self.CASH), encoding="utf-8")
+        if with_facts:
+            def rows(values):
+                return {"units": {"USD": [{"start": f"{int(end[:4]) - 1}-08-01", "end": end, "val": value * 10 ** 6}
+                                          for end, value in zip(self.YEARS, values)]}}
+            facts = {"facts": {"us-gaap": {"NetIncomeLoss": rows((900, 800, 700)), "PaymentsToAcquirePropertyPlantAndEquipment": rows(spending)}}}
+            (run / "sources/http").mkdir(parents=True)
+            (run / "sources/http/facts.bin").write_text(json.dumps(facts), encoding="utf-8")
+            (run / "sources.json").write_text(json.dumps({"responses": {"https://data.sec.gov/api/xbrl/companyfacts/CIK0000000001.json":
+                                                                         {"path": "sources/http/facts.bin"}}}), encoding="utf-8")
+        return run
+
+    def test_the_row_is_read_under_its_own_label_when_the_spending_row_vouches_for_it(self):
+        run = self.folder()
+        latest, ocf = s.collect(run, 3, True)
+        self.assertEqual(ocf["value"], ((900 + 210 - 90) + (800 + 220 - 80) + (700 + 230 - 70)) * 10 ** 6 / 3)
+        row = latest["depreciation_and_amortization"]
+        self.assertTrue(row["with_other"])
+        self.assertIn("Depreciation, amortization, and other = 2.1e+08", row["source"])
+        # The hook reads the same row of the saved statement under the same label.
+        audit = WorksheetFormat(run, run, run / "w.md", "")
+        audit.read_sources(1, row["source"])
+        self.assertEqual((audit.errors, [x["value"] for x in audit.sources.values()]), ({}, [210000000]))
+
+    def test_a_year_whose_spending_row_the_facts_do_not_hold_is_not_vouched_for(self):
+        # The facts hold another amount for one year's spending: that year's statement columns are not confirmed.
+        _, ocf = s.collect(self.folder(spending=(90, 81, 70)), 3, True)
         self.assertIsNone(ocf["value"])
+        self.assertIn("left out", ocf["reason"])
+        # With no year vouched for, the reason names the row.
+        _, ocf = s.collect(self.folder(spending=(91, 81, 71)), 3, True)
         self.assertIn("in one row with other items", ocf["reason"])
         self.assertIsNone(__import__("re").search(r"\d", ocf["reason"]), "the hook refuses a digit it cannot trace")
+
+    def test_the_row_is_not_plain_depreciation_and_is_marked_only_when_it_adds_other_items(self):
+        run = self.folder()
+        _, ocf = s.collect(run, 3, False)      # a method of depreciation alone does not take the row
+        self.assertIsNone(ocf["value"])
+        plain = "\n".join(self.INCOME + self.CASH).replace("Depreciation, amortization, and other", "Depreciation and amortization")
+        (run / "10-K.txt").write_text(plain, encoding="utf-8")
+        latest, _ = s.collect(self.folder(with_facts=False), 3, True)
+        self.assertTrue(latest["depreciation_and_amortization"].get("with_other"))
+        for key, item in s.parse(run / "10-K.txt", run):
+            self.assertNotIn("with_other", item, key)
 
 
 if __name__ == "__main__":
