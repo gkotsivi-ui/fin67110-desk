@@ -515,5 +515,65 @@ class IndentedLabels(unittest.TestCase):
         self.assertEqual(figures(CONTACT + TITLE + t(rows)), NOTHING)
 
 
+class GroupsOfUnequalSize(unittest.TestCase):
+    """On 2026-12-02 a dry run read no quarter from two releases of 2026-12-01: each prints the latest quarter, the
+    quarter before it and the same quarter a year before under "Three Months Ended", then two columns under "Six" or
+    "Nine Months Ended". Five columns do not split evenly into two groups, and the table was not read. Every
+    company, date and amount here is made up."""
+
+    HEAD = [["", "Three Months Ended", "Nine Months Ended"],
+            ["", "October 31, 2026", "August 1, 2026", "November 1, 2025", "October 31, 2026", "November 1, 2025"]]
+
+    @staticmethod
+    def row(label, *amounts, dollars=True):
+        cells = [label]
+        for amount in amounts:
+            cells += (["$", amount] if dollars else [amount])
+        return cells
+
+    def body(self, head=None, revenue=("1,000", "960", "900", "2,900", "2,600"), eps=("0.98", "0.91", "0.75", "2.90", "2.30")):
+        rows = (head or self.HEAD) + [self.row("Revenue", *revenue), self.row("Cost of revenue", "400", "390", "380", "1,200", "1,100", dollars=False),
+                                      ["Net income per share:"], self.row("Basic", "1.02", "0.95", "0.77", "3.00", "2.40"),
+                                      self.row("Diluted", *eps)]
+        return CONTACT + TITLE + t(rows)
+
+    def test_three_quarters_beside_the_year_to_date(self):
+        # The year-ago quarter is the third column, not the quarter before, and never a year-to-date amount.
+        self.assertEqual(figures(self.body()), RIGHT)
+
+    def test_the_year_to_date_group_first(self):
+        head = [["", "Nine Months Ended", "Three Months Ended"],
+                ["", "October 31, 2026", "November 1, 2025", "October 31, 2026", "August 1, 2026", "November 1, 2025"]]
+        body = self.body(head, revenue=("2,900", "2,600", "1,000", "960", "900"), eps=("2.90", "2.30", "0.98", "0.91", "0.75"))
+        self.assertEqual(figures(body), RIGHT)
+
+    def test_the_oldest_column_first_in_each_group(self):
+        head = [["", "Three Months Ended", "Nine Months Ended"],
+                ["", "November 1, 2025", "August 1, 2026", "October 31, 2026", "November 1, 2025", "October 31, 2026"]]
+        body = self.body(head, revenue=("900", "960", "1,000", "2,600", "2,900"), eps=("0.75", "0.91", "0.98", "2.30", "2.90"))
+        self.assertEqual(figures(body), RIGHT)
+
+    def test_columns_the_latest_date_does_not_mark_are_not_guessed(self):
+        # The latest date in the middle of a group, or in one group only: which column is which is not stated.
+        for dates in (["August 1, 2026", "October 31, 2026", "November 1, 2025", "October 31, 2026", "November 1, 2025"],
+                      ["October 31, 2026", "August 1, 2026", "November 1, 2025", "August 1, 2026", "November 1, 2025"]):
+            with self.subTest(dates=dates):
+                self.assertEqual(figures(self.body([self.HEAD[0], [""] + dates])), NOTHING)
+
+    def test_bare_years_in_groups_of_unequal_size_are_not_guessed(self):
+        head = [["", "Three Months Ended October 31,", "Nine Months Ended October 31,"], ["", "2026", "2026", "2025", "2026", "2025"]]
+        self.assertEqual(figures(self.body(head)), NOTHING)
+
+    def test_the_helper_gives_each_groups_first_column_and_size(self):
+        from datetime import date
+
+        from equity_research_desk import uneven_groups
+        a, b, c = date(2026, 10, 31), date(2026, 8, 1), date(2025, 11, 1)
+        self.assertEqual(uneven_groups([(d.year, d) for d in (a, b, c, a, c)], 2), [(0, 3), (3, 2)])
+        self.assertEqual(uneven_groups([(d.year, d) for d in (c, b, a, c, a)], 2), [(0, 3), (3, 2)])
+        self.assertIsNone(uneven_groups([(d.year, d) for d in (a, b, c, b, c)], 2))
+        self.assertIsNone(uneven_groups([(2026, None), (2025, None), (2026, None)], 2))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -143,9 +143,11 @@ def in_the_facts(facts,key,item):
 
 def collect(run,years,include_amortization):
     run=Path(run);observations={};missing=[];pro_forma_income_present=False
-    facts=saved_company_facts(run);unconfirmed=False
+    facts=saved_company_facts(run);unconfirmed=False;with_other=False
     for path in [*run.glob('10-K*.txt'),*run.glob('Form10/*.txt')]:
         try:
+            # A cash flow row that adds other items to depreciation and amortization is not the method's input.
+            if include_amortization and re.search(r'^\s*Depreciation,? (?:and )?amortization,? and other\s*$',path.read_text(encoding='utf-8'),re.I|re.M):with_other=True
             if path.parent.name=='Form10' and re.search(r'pro forma[^.\n]{0,100}(?:statements?|income|earnings)',path.read_text(encoding='utf-8'),re.I):pro_forma_income_present=True
             for key,item in parse(path,run):
                 # Since 2026-11-25: a 10-K's row is used only when the company's saved XBRL facts hold it (in_the_facts).
@@ -173,6 +175,7 @@ def collect(run,years,include_amortization):
     if len(rows)!=years:
         reason=f'{count} comparable fiscal years of earnings, depreciation/amortization and spending were not established'
         if unconfirmed:reason+='; a statement row was read that the company XBRL facts do not hold for its year, and it was left out'
+        if with_other and not any(key==dep for key,_ in selected):reason+='; the cash flow statement prints depreciation and amortization in one row with other items, which the method does not add back'
         return {},{'value':None,'kind':'not known','reason':reason,'source':'not known','annual_inputs':rows}
     gaps=[(datetime.fromisoformat(days[i])-datetime.fromisoformat(days[i+1])).days for i in range(len(days)-1)]
     if any(not 350<=gap<=380 for gap in gaps):return {},{'value':None,'kind':'not known','reason':'Fiscal years are not consecutive','source':'not known','annual_inputs':rows}
@@ -195,7 +198,8 @@ def cover_count(lines,n,label,several):
     Tree, Agilent, Autodesk). (b) The registrant's total on the dated line itself: "As of March 9, 2026, there were
     645,748,451 shares of the registrant's common stock outstanding, consisting of" (Dell, which then lists its classes).
     A cover page that names a second class of common stock gives a count only through (b): one class's count is not the
-    company's shares, and Zoom and Workday state no total. Returns (day, count) or (None, None).
+    company's shares. A cover that states a count for each of two classes and no total is read by worded_count, which
+    adds them (2026-12-02). Returns (day, count) or (None, None).
     hooks/worksheet_format.py checks both layouts against the saved text."""
     dates=re.findall(DATE,label,re.I)
     if len(dates)!=1 or ';' in label or re.search(r'aggregate market value|approximately|non-?affiliates',label,re.I):return None,None
@@ -209,6 +213,55 @@ def cover_count(lines,n,label,several):
         named=' '.join(lines[after+1].split()) if after+1<len(lines) else ''
         if not all(re.search(p,named,re.I) for p in (r'\bshares\b',r'common stock|ordinary shares',r'\boutstanding\b')):return None,None
     return day,lines[after].strip()
+
+WORDED=r'\d+(?:\.\d+)? (?:billion|million)'
+EITHER=r'(?:'+COUNT+r'|'+WORDED+r')'
+ENDING=r"(?:\boutstanding\b.*(?:\bwas|:)|\bthere were|\bregistrant had(?: outstanding)?)(?: approximately)?$"
+# The two classes of a cover page that states a count for each and no total, after "As of <date>, there were".
+CLASSES=re.compile(r"("+EITHER+r") shares of the registrant[’']s Class A common stock(?:, net of treasury stock,?)? and ("+EITHER
+                   +r") shares of the registrant[’']s Class B common stock(?:, net of treasury stock,?)? outstanding\b",re.I)
+
+# The same two classes, each after its own "the number of shares of ... outstanding was" (the first is the dated line).
+CLASSES_EACH=re.compile(r"("+COUNT+r") and the number of shares of the registrant[’']s Class B common stock outstanding was ("+COUNT+r")(?![\d,])",re.I)
+
+def counted(text):
+    """A cover page's count as a whole number of shares: "187,630,299", or "24.1 billion" as the cover words it."""
+    from decimal import Decimal
+    number,_,unit=text.partition(' ')
+    return float(Decimal(number.replace(',',''))*{'':1,'million':10**6,'billion':10**9}[unit.lower()])
+
+def following(lines,n,limit=12):
+    """The lines after a cover page's dated line as one sentence. A filing's text breaks a line at each number and,
+    in some, at an apostrophe ("registrant / ’ / s"); the apostrophe is joined to its word again."""
+    return re.sub(r"\s*([’'])\s*s\b",r"\1s",' '.join(' '.join(x.split()) for x in lines[n+1:n+1+limit] if x.strip()))
+
+def worded_count(lines,n,label,several):
+    """Two more cover-page layouts (2026-12-02), each read from real filings. (a) One class, its count in words on the
+    line after the dated line: "The number of shares of common stock outstanding as of <date> was / 24.3 / billion."
+    The cover states the count to three figures and the company's XBRL cover fact holds the same rounded number, so
+    no filing states it more closely; the worksheet reads it as the cover states it and says it is rounded. (b) Two
+    classes, each with its count, exact or in words, and no total: "As of <date>, there were approximately / 210 /
+    million shares of the registrant's Class A common stock and / 47 / million shares of the registrant's Class B
+    common stock outstanding."; or each class after its own "the number of shares of ... outstanding was". The company's shares are the two classes together, and the sum is printed. A cover
+    page that names a third class is not read. Returns (day, the count as cited, shares, whether rounded) or None.
+    hooks/worksheet_format.py checks both against the saved text."""
+    dates=re.findall(DATE,label,re.I)
+    if len(dates)!=1 or ';' in label or re.search(r'aggregate market value|non-?affiliates',label,re.I):return None
+    raw=re.sub(r'(\d),? (\d{4})$',r'\1, \2',' '.join(dates[0].split()));day=datetime.strptime(raw,'%B %d, %Y').date().isoformat()
+    tail=following(lines,n)
+    if several:
+        if re.search(r'Class [C-Z] (?:common|ordinary)','\n'.join(lines[:400]),re.I):return None
+        if re.fullmatch(r"As of "+DATE+r",? there were(?: approximately)?",label,re.I):both=CLASSES.match(tail)
+        elif re.fullmatch(r"As of "+DATE+r",? the number of shares of the registrant[’']s Class A common stock outstanding was",label,re.I):both=CLASSES_EACH.match(tail)
+        else:return None
+        if not both:return None
+        rounded=bool(re.search(r'[a-z]',both[1]+both[2],re.I)) or 'approximately' in label.lower()
+        return day,f'class counts: {both[1]} + {both[2]}',counted(both[1])+counted(both[2]),rounded
+    if not re.search(ENDING,label,re.I):return None
+    one=re.match(r'('+WORDED+r')\b(.*)',tail,re.I)
+    if not one:return None
+    if not re.search(r'\boutstanding\b',label,re.I) and not all(re.search(p,one[2][:120],re.I) for p in (r'\bshares\b',r'common stock|ordinary shares',r'\boutstanding\b')):return None
+    return day,f'stated count: {one[1]}',counted(one[1]),True
 
 def shares_outstanding(run,asof):
     observations=[]
@@ -241,6 +294,10 @@ def shares_outstanding(run,asof):
             if day and count and day<=asof:
                 observations.append({'value':float(count.replace(',','')),'unit':'shares','kind':'historical','as_of':day,'period':'As of '+day,
                   'source':f"[{path.relative_to(run)}:L{n+1}] section Cover page; as of {day}; quote: {label}; shares: {count}",'reason':None})
+            worded=None if day or n>=400 else worded_count(lines,n,label,several)
+            if worded and worded[0]<=asof:
+                observations.append({'value':worded[2],'unit':'shares','kind':'historical','as_of':worded[0],'period':'As of '+worded[0],'rounded':worded[3],
+                  'source':f"[{path.relative_to(run)}:L{n+1}] section Cover page; as of {worded[0]}; quote: {label}; {worded[1]} = {exact(worded[2])}",'reason':None})
     if not observations:return {'value':None,'source':'not known','kind':'not known','reason':'An eligible actual shares-outstanding count was not established'}
     latest=max(x['as_of'] for x in observations);latest=[x for x in observations if x['as_of']==latest]
     if len({x['value'] for x in latest})!=1:return {'value':None,'source':'not known','kind':'not known','reason':'Conflicting shares-outstanding counts'}

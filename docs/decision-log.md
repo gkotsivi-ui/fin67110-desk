@@ -1202,6 +1202,66 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   count of shares outstanding for NVIDIA or Workday.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-02: the worksheet's view was "not computed" for all three companies of the live record
+
+- **What happened.** The whole practice runs of 2026-12-02 on Cisco, NVIDIA and Workday each ended with the
+  worksheet's view "not computed", and Workday's stated no debt to equity (claim 7). A dry run of the data steps
+  on 37 companies the same day (the three, and the 34 of the 2026-11-30 dry run) stopped on none, but read no
+  quarter from the releases Credo and Marvell filed on 2026-12-01 (claims 9 to 11).
+- **What the filings show.**
+  - NVIDIA's cover pages word the share count: "24.1 / billion." on its 10-Q, and its XBRL cover fact holds the
+    same 24,100,000,000. No filing states the count more closely.
+  - Workday's cover pages give a count for each class and no total: "approximately / 194 / million shares of
+    the registrant's Class A common stock and / 44 / million shares of the registrant's Class B common stock
+    outstanding."
+  - Workday's balance sheet has one debt line, "Debt, noncurrent", and files no current line and no total. Its
+    debt note ends at that line: total principal of 3,000 less unamortized discount and issuance costs of 13 is
+    2,987 (USD millions), the noncurrent line, all three tagged in the same 10-K at the same date.
+  - Credo's and Marvell's statements print three columns under "Three Months Ended" (the latest quarter, the
+    quarter before it, the same quarter a year before) and two under "Six" or "Nine Months Ended". The release
+    reader divided the period columns evenly among the groups, and five do not divide by two.
+  - Cisco's cash flow statement prints "Depreciation, amortization, and other" (2,540 in USD millions for fiscal
+    2026). The row is in a tag of Cisco's own, so SEC's company facts do not hold it, and the reader uses a
+    statement row only when they do (2026-11-25).
+- **What changed.** On 2026-11-23 a worded count and a count for each class were left unread on purpose. That is
+  reversed here, on Greg's instruction that the desk compute a view for the companies of the live record: the
+  rules file asks that every figure be cited by filing, section and date, and a cover page's own count meets that.
+  - `skills/spinoff-worksheet/scripts/statements.py` reads a count the cover words, and two classes that each
+    state a count, exact or in words, which it adds; the sum is printed in the citation. A cover that names a
+    third class is not read, and neither is one class's count alone. The worksheet's "Not known" list says when
+    the cover's count is rounded. `hooks/worksheet_format.py` checks each new citation against the saved cover.
+  - `equity_research_desk.py`: a noncurrent debt line stands alone, with no current portion, when
+    `DebtInstrumentCarryingAmount` less `DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet` in the
+    same 10-K at the same date equals it, no other line of long-term debt holds an amount, and the total tag, if
+    filed, agrees. Groups of period columns of unequal size are read when the table's latest date marks exactly
+    one column of each group, as its first or as its last (`uneven_groups`).
+  - A depreciation row that adds other items is still not read. The worksheet's reason now says so in words: "the
+    cash flow statement prints depreciation and amortization in one row with other items, which the method does
+    not add back".
+  - The worksheet's method, its rates and the rules file are unchanged.
+- **How we checked.** Eighteen new tests on made-up data: eight on the cover counts
+  (`skills/spinoff-worksheet/tests/test_worded_cover_counts.py`), each citation read by the reader and then
+  checked by the hook, with wrong counts, dates and a third class refused; four on the debt note
+  (`tests/test_debt_pairs.py`); six on the unequal groups (`tests/test_quarter_layouts.py`). One older test, which
+  held that the three cover layouts are not read, now holds what each reads. `python check_all.py`: 1082 tests, no
+  failure, four skipped (Windows 11, 2026-12-02). The dry run on the 37 companies: none stopped; of the 384 core
+  claims stated for the 34 on 2026-11-30, 351 read the same, 30 changed (claims 9 to 11 of ten companies that had
+  filed a new release) and Credo's three were lost to its new release's layout; after the change Credo's and Marvell's claims 9 to 11 are stated, and each agrees with the sentence of its own
+  release (Credo: revenue of $540.2 million, up 101.5% year over year, GAAP diluted $0.80; Marvell: net revenue of
+  $3.155 billion, $0.75 per diluted share). Whole runs from the changed code with LSEG Workspace open
+  (practice runs, not committed): all three finished, and each final report states all eleven core claims.
+  NVIDIA's worksheet computes a low value of 30.23 and a mid value of 43.19 USD per share from 24.1 billion shares,
+  against a close of 156.67, and its view is "down". Workday's computes 40.50 and 57.86 from 238 million shares,
+  against 173.20, view "down"; its debt to equity reads 0.383 (2,987 / 7,805). Cisco's view is "not computed",
+  with the reason above. The hook passed each worksheet.
+- **Not done.** Cisco's view stays "not computed" until the team decides whether its row with other items is the
+  method's depreciation and amortization; that is a choice about the method, and it is the team's. Debt to equity
+  is still not stated for 17 of the 37, which file no line of debt that the desk can prove complete: a missing
+  line is never read as zero. Veeva's newest Item 2.02 8-K on 2026-12-02 is an investor-day exhibit with no statement, so its quarter
+  is not stated until it files its release. A value per share from a rounded count carries the cover's rounding
+  (NVIDIA's is to the nearest 0.1 billion shares). The reports of the live record are not changed.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

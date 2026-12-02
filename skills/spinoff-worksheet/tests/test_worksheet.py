@@ -387,12 +387,17 @@ class AdditionalContracts(unittest.TestCase):
         self.assertEqual(count('As of August 25, 2026, there were\n187,630,299\nshares of the registrant’s common stock outstanding.')['value'],187630299.0)
         self.assertEqual(count('The number of shares of HP Inc. common stock outstanding as of August 19, 2026 was\n901,790,969')['value'],901790969.0)
         self.assertEqual(count('Number of shares of the registrant’s common stock outstanding as of November 12, 2026:\n3,942,448,184')['as_of'],'2026-11-12')
-        # NVIDIA's rounded "24.1 billion", Workday's "approximately 196 million" by class, and Zoom's two classes with no
-        # total are not an actual count of the company's shares.
-        for text in ('The number of shares of common stock, $0.001 par value, outstanding as of August 21, 2026, was\n24.1\nbillion.',
-                     'As of August 25, 2026, there were approximately\n196\nmillion shares of the registrant’s Class A common stock and\n45\nmillion shares of the registrant’s Class B common stock outstanding.',
-                     'As of August 14, 2026, the number of shares of the registrant’s Class A common stock outstanding was\n263,233,141\n'
-                     'and the number of shares of the registrant’s Class B common stock outstanding was\n28,550,570\n.'):
+        # Until 2026-12-02 a count in words ("24.1 billion"), a count for each of two classes in words, and two classes
+        # with an exact count each and no total were not read, and the worksheet's view was "not computed" for each such
+        # company. They are read as the cover states them; the first two are marked rounded (test_worded_cover_counts.py).
+        for text,shares,rounded in (('The number of shares of common stock, $0.001 par value, outstanding as of August 21, 2026, was\n24.1\nbillion.',24100000000.0,True),
+                     ('As of August 25, 2026, there were approximately\n196\nmillion shares of the registrant’s Class A common stock and\n45\nmillion shares of the registrant’s Class B common stock outstanding.',241000000.0,True),
+                     ('As of August 14, 2026, the number of shares of the registrant’s Class A common stock outstanding was\n263,233,141\n'
+                      'and the number of shares of the registrant’s Class B common stock outstanding was\n28,550,570\n.',291783711.0,False)):
+            found=count(text);self.assertEqual((found['value'],bool(found.get('rounded'))),(shares,rounded),text[:60])
+        # Still not a count of the company's shares: one class of two, and a market value worded like a count.
+        for text in ('As of August 14, 2026, the number of shares of the registrant’s Class A common stock outstanding was\n263,233,141\nClass B common stock',
+                     'The aggregate market value of the common stock held by non-affiliates as of June 30, 2026 was\n24.1\nbillion.'):
             self.assertIsNone(count(text)['value'],text[:60])
     def test_with_no_price_the_price_criterion_says_so_in_words(self):
         spec=importlib.util.spec_from_file_location('scores_tested',P.with_name('evidence_scores.py'))

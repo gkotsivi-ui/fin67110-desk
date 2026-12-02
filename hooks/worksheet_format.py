@@ -29,6 +29,22 @@ SPENDING = re.compile(r'; spending = -\((?P<input>'+NUMBER+r')\) = (?P<result>'+
 SHARES = re.compile(r'\[(?P<file>[^\]\n]+\.txt):L(?P<line>\d+)\] section Cover page; as of (?P<period>'+DATE+r'); quote: (?P<label>The number of shares outstanding[^;\n]*?was)\s+(?P<value>'+NUMBER+r')', re.I)
 # Two more cover-page layouts, as the worksheet's statements.py cites them: the dated line, then the count it names.
 SHARES_LINE = re.compile(r'\[(?P<file>[^\]\n]+\.txt):L(?P<line>\d+)\] section Cover page; as of (?P<period>'+DATE+r'); quote: (?P<label>[^;\n]+); shares: (?P<value>'+NUMBER+r')', re.I)
+# Two more (2026-12-02): a count the cover words ("24.3 billion"), and two classes with a count each and no total.
+WORDED = r'\d+(?:\.\d+)? (?:billion|million)'
+EITHER = r'(?:\d{1,3}(?:,\d{3})+|'+WORDED+r')'
+SHARES_WORDED = re.compile(r'\[(?P<file>[^\]\n]+\.txt):L(?P<line>\d+)\] section Cover page; as of (?P<period>'+DATE+r'); quote: (?P<label>[^;\n]+); '
+                           r'(?:stated count: (?P<one>'+WORDED+r')|class counts: (?P<a>'+EITHER+r') \+ (?P<b>'+EITHER+r')) = (?P<value>'+NUMBER+r')', re.I)
+COVER_CLASSES = re.compile(r"("+EITHER+r") shares of the registrant[’']s Class A common stock(?:, net of treasury stock,?)? and ("+EITHER
+                           +r") shares of the registrant[’']s Class B common stock(?:, net of treasury stock,?)? outstanding\b", re.I)
+COVER_CLASSES_EACH = re.compile(r"(\d{1,3}(?:,\d{3})+) and the number of shares of the registrant[’']s Class B common stock outstanding was (\d{1,3}(?:,\d{3})+)(?![\d,])", re.I)
+
+
+def shares_in_words(text):
+    """"187,630,299" or "24.1 billion" as a whole number of shares."""
+    number,_,unit=text.partition(' ')
+    return amount(number)*{'':1,'million':10**6,'billion':10**9}[unit.lower()]
+
+
 EQUATION = re.compile(r'computed:\s*(?P<expr>[\d,.eE+*/()\s−-]+?)\s*=\s*(?P<result>'+NUMBER+r')')
 
 
@@ -245,6 +261,31 @@ class WorksheetFormat:
                 self.sources[(i,m.start())]={'value':amount(found),'period':day,'kind':'shares'}
                 self.approved.add(amount(found))
             except (OSError,ValueError,ArithmeticError) as error:self.fail(i,str(error))
+        for m in SHARES_WORDED.finditer(line):
+            self.mask(i,m.start('label'),m.end('value'))
+            try:
+                lines=within(self.run,m['file']).read_text(encoding='utf-8').splitlines();idx=int(m['line'])-1
+                label=' '.join(lines[idx].split()) if 0<=idx<len(lines) else ''
+                if label!=' '.join(m['label'].split()):raise ValueError('Cover-page shares citation does not match saved label')
+                words=MONTH_DATE.findall(label)
+                if len(words)!=1 or idx>=400:raise ValueError('Cover-page share-count date is not established')
+                day=datetime.strptime(re.sub(r'(\d),? (\d{4})$',r'\1, \2',re.sub(r'\s+',' ',words[0])),'%B %d, %Y').date().isoformat()
+                # The lines after the dated line as one sentence, an apostrophe on a line of its own joined to its word.
+                tail=re.sub(r"\s*([’'])\s*s\b",r"\1s",' '.join(' '.join(x.split()) for x in lines[idx+1:idx+13] if x.strip()))
+                if m['one']:
+                    # One class: the worded count begins the next line, and no second class is named on the cover.
+                    if re.search(r'Class [B-Z] (?:common|ordinary)','\n'.join(lines[:400]),re.I):raise ValueError('The cover page names more than one class of shares')
+                    found=shares_in_words(m['one']) if re.match(re.escape(m['one'])+r'\b',tail,re.I) else None
+                else:
+                    # Two classes: both counts in the sentence that follows, and no third class named on the cover.
+                    if re.search(r'Class [C-Z] (?:common|ordinary)','\n'.join(lines[:400]),re.I):raise ValueError('The cover page names a third class of shares')
+                    each=re.search(r"the number of shares of the registrant[’']s Class A common stock outstanding was$",label,re.I)
+                    both=(COVER_CLASSES_EACH if each else COVER_CLASSES).match(tail)
+                    found=shares_in_words(both[1])+shares_in_words(both[2]) if both and (both[1].lower(),both[2].lower())==(m['a'].lower(),m['b'].lower()) else None
+                if day!=m['period'] or found is None or amount(m['value'])!=found:raise ValueError('Share count or date differs from the cited cover-page text')
+                self.sources[(i,m.start())]={'value':found,'period':day,'kind':'shares'}
+                self.approved.add(found)
+            except (OSError,ValueError,ArithmeticError,KeyError) as error:self.fail(i,str(error))
 
     def read_table(self,i,line):
         m=re.match(r'(?P<label>[^|]+)\|\s*(?P<value>'+NUMBER+r')\s*(?:USD|shares)?\s*\|\s*(?P<basis>[^|]+)\|\s*(?P<source>.*)$',line)
