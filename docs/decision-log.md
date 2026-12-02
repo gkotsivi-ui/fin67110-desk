@@ -1174,6 +1174,34 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   changed. Neither the Verifier nor the hook checks that a P/E is of a plausible size.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-02: a run stopped in its worksheet on the fifteenth digit of the purchase fraction
+
+- **What happened.** After the closes reader was fixed, whole practice runs were made on the three companies of the
+  live record from `main` (`7f3a568`), with LSEG Workspace open. NVIDIA's finished in 9.1 minutes: its close came
+  from `NVDA.O` in U.S. dollars and its P/E read 31.727. Workday's finished in 6.0 minutes. Cisco's stopped in its
+  worksheet after its team report was finished and checked: "Purchase fraction does not match its source or printed
+  inputs".
+- **What the code shows.** The worksheet (`skills/spinoff-worksheet/scripts/worksheet.py`) computed the median of
+  the daily close times volume, the purchase as a fraction of it, and the daily capacity in binary floating-point
+  arithmetic, and printed each to fifteen significant digits. The hook (`hooks/worksheet_format.py`) computes the
+  same three in decimal arithmetic from the saved rows and compares each printed figure at its last digit. For
+  Cisco's sixty days the two fractions differed in the fifteenth digit. Nothing in the data was wrong. A run with
+  no price never reaches this check, and before 2026-12-02 few runs had a price.
+- **What changed.** The worksheet computes the three figures in decimal arithmetic, as the hook does, and saves
+  each as the number its fifteen printed digits name. The hook is unchanged.
+- **How we checked.** Four new tests (`skills/spinoff-worksheet/tests/test_liquidity_digits.py`) on 400 made-up
+  series of closes and volumes: every printed median, fraction and capacity agrees with the hook's arithmetic, and
+  the required days are the same. On the code before the change the fraction disagrees for 18 of the 400 series,
+  about one run in 22. On the saved rows of the stopped run, the old fraction disagrees with the hook's and the new
+  fraction, median and capacity agree. `python check_all.py`: 1064 tests, four of them new, no failure, four
+  skipped (Windows 11, 2026-12-02).
+- **Not done.** The stopped run was not finished: `desk.py --resume` from `main` would stop the same way until this
+  change is there. No whole run was made with the change. The worksheet's other printed results (owner cash flow,
+  the value range) are still computed in binary arithmetic; the value range has printed to the cent since
+  2026-11-20 for the same reason. The worksheet's view was "not computed" in all three runs: it found no exact
+  count of shares outstanding for NVIDIA or Workday.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
