@@ -370,6 +370,12 @@ def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, An
     for row in rows[period_row + 1:]:
         if not row:
             continue
+        # NVIDIA indents "Basic" and "Diluted" under "Net income per share:" with an empty first cell, so the label is
+        # the second cell (release of 2026-11-17; read since 2026-12-01). Only words are a label: an amount, a
+        # currency sign or a dash after empty cells leaves the row without one, as before.
+        named = next((i for i, cell in enumerate(row) if cell.strip()), 0)
+        if named and re.match(r"[A-Za-z]", row[named].strip()):
+            row = row[named:]
         label = re.sub(r"\s*\(\w{1,2}\)$", "", row[0].strip().rstrip(":").strip())  # a footnote mark after the label
         values = amounts(row)
         if not values:
