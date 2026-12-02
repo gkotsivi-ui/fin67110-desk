@@ -475,5 +475,45 @@ class LayoutsFromTheSweepOf20261130(unittest.TestCase):
         self.assertEqual(figures(body("For the Periods Ended July 31, 2025 and 2026", ["2025", "2026"])), NOTHING)
 
 
+class IndentedLabels(unittest.TestCase):
+    """On 2026-12-01 the data steps ran again on the three companies of the live record. NVIDIA's release of
+    2026-11-17 puts "Basic" and "Diluted" in the second cell of their rows, under "Net income per share:", and the
+    reader took the empty first cell for the label, so the quarter's three claims were not stated. Every company,
+    table and amount here is made up."""
+
+    HEAD = [["", "", "", "Three Months Ended", "", "Nine Months Ended"],
+            ["", "", "", "September 30,", "", "September 30,", "", "September 30,", "", "September 30,"],
+            ["", "", "", "2026", "", "2025", "", "2026", "", "2025"]]
+    TOP = [["Revenue", "$", "1,000", "", "", "$", "900", "", "", "$", "2,900", "", "", "$", "2,600", ""],
+           ["Net income", "$", "200", "", "", "$", "150", "", "", "$", "590", "", "", "$", "470", ""]]
+    BASIC = ["", "Basic", "$", "1.02", "", "", "$", "0.77", "", "", "$", "3.00", "", "", "$", "2.40", ""]
+    DILUTED = ["", "Diluted", "$", "0.98", "", "", "$", "0.75", "", "", "$", "2.90", "", "", "$", "2.30", ""]
+    SHARES = [["Weighted average shares used in per share computation:"],
+              ["", "Basic", "196", "", "", "195", "", "", "197", "", "", "196", ""],
+              ["", "Diluted", "204", "", "", "200", "", "", "203", "", "", "204", ""]]
+
+    def test_diluted_in_the_second_cell_under_a_per_share_heading(self):
+        rows = self.HEAD + self.TOP + [["Net income per share:", "", "", ""], self.BASIC, self.DILUTED] + self.SHARES
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_an_indented_revenue_row_is_read_too(self):
+        revenue = ["", "Total revenues", "$", "1,000", "", "", "$", "900", "", "", "$", "2,900", "", "", "$", "2,600", ""]
+        rows = self.HEAD + [["Revenues:"], revenue, self.TOP[1], ["Net income per share:"], self.BASIC, self.DILUTED]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+
+    def test_an_indented_count_of_diluted_shares_is_not_the_eps(self):
+        # With no per-share rows, the indented "Diluted" under the share count must not become the EPS.
+        self.assertEqual(figures(CONTACT + TITLE + t(self.HEAD + self.TOP + self.SHARES)), NOTHING)
+
+    def test_an_indented_diluted_row_under_a_non_gaap_heading_is_not_read(self):
+        rows = self.HEAD + self.TOP + [["Non-GAAP net income per share:"], self.BASIC, self.DILUTED]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), NOTHING)
+
+    def test_a_row_that_starts_with_amounts_after_empty_cells_keeps_no_label(self):
+        # A continuation row of amounts with no words is not given the first amount as its label.
+        rows = self.HEAD + self.TOP + [["", "", "$", "5.00", "", "", "$", "4.00", "", "", "$", "9.00", "", "", "$", "8.00", ""]]
+        self.assertEqual(figures(CONTACT + TITLE + t(rows)), NOTHING)
+
+
 if __name__ == "__main__":
     unittest.main()

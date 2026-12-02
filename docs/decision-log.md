@@ -1114,6 +1114,34 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   release table, which the reader does not read. No whole run with the models was made on these companies.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-01: NVIDIA's quarter claims were not stated, because its release indents "Diluted"
+
+- **What happened.** Before the presentations the desk's seven data steps were run, with no model and no price, on
+  the three companies of the live record, on the `main` of 2026-12-01 (`f65b780`). No run stopped and the hook
+  passed all three. Cisco stated all eleven core claims. Workday stated ten: debt to equity is not stated, as in its
+  live run (one line of long-term debt, no proof of the current portion). NVIDIA stated eight: the quarter's
+  revenue, its growth and its diluted EPS (claims 9 to 11) were missing. The Week 5 live report on NVIDIA came from
+  the base desk, so the group desk's reader had never been run on this release.
+- **What the code shows.** In NVIDIA's release of 2026-11-17 (8-K 0001045810-26-000088, Exhibit 99.1) the income
+  statement prints "Net income per share:" and then "Basic" and "Diluted" in the second cell of their rows, after
+  an empty first cell. `read_quarter_table` (`equity_research_desk.py`) took the first cell for the label, so the
+  row had no name, no EPS row was found, and the table was not read.
+- **What changed.** When the cells before it are empty, the first cell that starts with a letter is the row's label.
+  A row whose first filled cell is an amount, a currency sign or a dash has no label, as before.
+- **How we checked.** Five new tests on made-up data (`tests/test_quarter_layouts.py`). The two that read an
+  indented "Diluted" row and an indented revenue row fail on the code before the change. The three refusals pass
+  on both: an indented count of diluted shares is not the EPS, an indented row under a non-GAAP heading is not
+  read, and a row of amounts with no words gets no label. The data steps again on the three companies: NVIDIA
+  states all eleven claims, and its three new ones were read against the release by hand (revenue 115,844 and
+  57,006 in millions, diluted EPS 2.70). On the 34 companies of the sweep of 2026-11-30: none stopped, the hook
+  passed all 34, 381 claims read the same and none was lost; Copart's three quarter claims changed, because Copart
+  published a new release that morning. `python check_all.py`: 1048 tests, five of them new, no failure, four
+  skipped (Windows 11, 2026-12-01).
+- **Not done.** NVIDIA's EPS claim cites the first line of the release that prints the label and the value, which
+  is in the summary table above the income statement; the value is the same. No whole run with the models was made
+  on the three companies after the change.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
