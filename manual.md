@@ -71,7 +71,7 @@ are in [runs/live](runs/live).
 | Report | Errors (wrong + unsupported) | Missing | Audited by |
 |---|---|---|---|
 | Week 4, Cisco (ours) | 0 | 0 | Elliot Lee |
-| Week 5, NVIDIA (ours) | 0 [draft] | 0 [draft] | [member] |
+| Week 5, NVIDIA (ours) | 9 (0 wrong, 9 unsupported) | 0 | Elliot Lee |
 | [Other team], [company 1] | [ ] | [ ] | us, at the exchange |
 | [Other team], [company 2] | [ ] | [ ] | us, at the exchange |
 
@@ -115,7 +115,7 @@ What we would not delegate again: [the team writes this].
 
 - gkotsivi-ui: [ ]
 - jcleeper65: [ ]
-- lee4276: Test how our desk worked with OpenAI. I ran Walmart and the desk produced a verified report, but the worksheet stopped because OpenAI rejected the setting we used to limit the response length. I tested the worksheet again on the same Walmart filings after that setting changed. It produced a judgment and passed our checks.
+- lee4276: Test how our desk worked with OpenAI. I ran Walmart and the desk produced a verified report, but the worksheet stopped because OpenAI rejected the setting we used to limit the response length. I tested the worksheet again on the same Walmart filings after that setting changed. It produced a judgment and passed our checks. Hand audited Cisco and Nvidia reports.
 
 This is a learning exercise, not financial advice.
 
