@@ -1346,6 +1346,12 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   the view says "not computed", with the reason.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-03 — Salesforce live record review
+
+The saved role attempts record rejected drafts from the Research Analyst, Financial Analyst, Investment Advisor and Verifier. The final Financial Analyst attempt lists four omitted claim IDs. The review code now reads those attempt logs. A synthetic test reproduced the missed rejections before the review rule changed. The original desk run completed and its 58 hook records show no refusal.
+
+The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error Documentation Salesforce, Inc., 4.md>) compares the buyback timing and debt discussion with the saved 10-Q and traces the missing worksheet inputs to the annual cash flow statement. The effect on the Hold rating is unknown.
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

@@ -217,6 +217,7 @@ class Review:
 
     def deterministic(self):
         self.runtime_checks()
+        self.role_attempt_checks()
         self.ratio_checks()
         self.filing_checks()
         self.selection_checks()
@@ -264,6 +265,36 @@ class Review:
                          accn, expected, [self.search("run/facts.json", accn), self.search("run/facts.json", '"ten_k"')],
                          status="unconfirmed", uncertainty="The fact may be deliberately omitted or validly sourced from a different filing.")
         self.check("Annual filing provenance", "partly checked", f"{checked} current fact accession numbers compared; filing selection not certified.")
+
+    def role_attempt_checks(self):
+        for name, attempts in self.data.items():
+            path = Path(name)
+            if path.name != "claim_attempts.json" or path.parts[0] != "nodes" or not attempts:
+                continue
+            rejected = [a for a in attempts if isinstance(a, dict) and isinstance(a.get("errors"), list)
+                        and any(isinstance(e, str) and e.strip() for e in a["errors"])]
+            if not rejected:
+                continue
+            first = next(e for e in rejected[0]["errors"] if isinstance(e, str) and e.strip())
+            key = "run/" + name
+            # Match the JSON string literal even when the error contains a quote or a backslash.
+            literals = [json.dumps(first, ensure_ascii=ascii_only) for ascii_only in (False, True)]
+            evidence = [self.ref(key, n, token) for n, line in enumerate(self.texts[key], 1)
+                        for token in literals if token in line][:1]
+            if not evidence:
+                continue
+            last = attempts[-1]
+            effect = "Effect on the published report is unknown."
+            if isinstance(last, dict) and last.get("errors") == []:
+                omitted = last.get("left_out")
+                effect = "The last recorded attempt had no validation errors."
+                if isinstance(omitted, list) and omitted:
+                    effect += " Its omission record names " + ", ".join(map(str, omitted)) + "."
+                    evidence.append(self.search(key, '"left_out"'))
+            self.add("role-attempt", name, "Role output rejected during validation", path.parent.name,
+                     "The role's saved attempt history records a validator rejection.",
+                     f"{len(rejected)} rejected attempts. First diagnostic: {first}",
+                     "The role output satisfies its validation contract.", evidence, effect=effect)
 
     def runtime_checks(self):
         joined = self.data.get("desk_run.json", {})

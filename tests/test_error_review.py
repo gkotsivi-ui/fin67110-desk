@@ -32,6 +32,20 @@ class ReviewTests(unittest.TestCase):
                                              "quote": "Revenue grew despite a reported fall."}],
                                "uncertainty": "The underlying source and comparison period are missing."}]}
 
+    def test_role_attempt_errors_are_checked_separately_from_final_output(self):
+        path = "nodes/Example_1/claim_attempts.json"
+        put(self.run, path, [{"errors": ["bad unit"]}, {"errors": ["bad unit"]},
+                             {"errors": [], "left_out": ["c2"]}])
+        put(self.run, "nodes/Clean_1/claim_attempts.json", [{"errors": []}])
+        r = Review(self.run, self.history)
+        r.deterministic()
+        hits = [f for f in r.findings if f["rule"] == "role-attempt"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["status"], "confirmed")
+        self.assertIn("2 rejected attempts", hits[0]["observed"])
+        self.assertIn("c2", hits[0]["effect"])
+        self.assertTrue(all(r.valid_ref(ref) for ref in hits[0]["evidence"]))
+
     def test_model_confidence_never_confirms(self):
         r = Review(self.run, self.history)
         r.proposals(self.proposal(), "synthetic-model")
