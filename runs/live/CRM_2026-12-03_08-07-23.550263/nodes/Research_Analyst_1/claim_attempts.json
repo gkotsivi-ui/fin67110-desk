@@ -1,0 +1,787 @@
+[
+  {
+    "output": {
+      "claims": [
+        {
+          "id": "c1",
+          "fact": "revenue",
+          "which": "value"
+        },
+        {
+          "id": "c2",
+          "fact": "revenue",
+          "which": "prior_value"
+        },
+        {
+          "id": "c3",
+          "file": "10-K.txt",
+          "line": 1007,
+          "quote": "ten percent",
+          "value": "ten percent",
+          "metric": "Total revenue growth year-over-year",
+          "period": "FY2026 (fiscal year ended January 31, 2026)"
+        },
+        {
+          "id": "c4",
+          "file": "10-K.txt",
+          "line": 1018,
+          "quote": "20 percent",
+          "value": "20 percent",
+          "metric": "GAAP operating margin (approximate)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c5",
+          "file": "10-K.txt",
+          "line": 1020,
+          "quote": "19 percent",
+          "value": "19 percent",
+          "metric": "GAAP operating margin (approximate)",
+          "period": "FY2025"
+        },
+        {
+          "id": "c6",
+          "file": "10-K.txt",
+          "line": 1059,
+          "quote": "Subscription and support revenues accounted for approximately 95 percent of our total revenues for fiscal 2026.",
+          "value": "95 percent",
+          "metric": "Subscription and support share of total revenues",
+          "period": "FY2026"
+        },
+        {
+          "id": "c7",
+          "file": "10-K.txt",
+          "line": 302,
+          "quote": "None of our customers accounted for more than ten percent of our revenues",
+          "value": "ten percent",
+          "metric": "Single-customer revenue concentration threshold (no customer exceeded)",
+          "period": "FY2026, FY2025, FY2024"
+        },
+        {
+          "id": "c8",
+          "file": "10-K.txt",
+          "line": 1067,
+          "quote": "our attrition rate, excluding Slack self-service and current year acquisitions, was approximately eight percent.",
+          "value": "eight percent",
+          "metric": "Trailing twelve-month attrition rate",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c9",
+          "file": "10-K.txt",
+          "line": 1037,
+          "quote": "$72.4 billion, an increase of 14 percent year-over-year",
+          "value": "$72.4 billion",
+          "metric": "Total remaining performance obligation",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c10",
+          "file": "10-K.txt",
+          "line": 1037,
+          "quote": "$72.4 billion, an increase of 14 percent year-over-year",
+          "value": "14 percent",
+          "metric": "Total RPO growth year-over-year",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c11",
+          "file": "10-K.txt",
+          "line": 1039,
+          "quote": "$35.1 billion",
+          "value": "$35.1 billion",
+          "metric": "Current remaining performance obligation",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c12",
+          "file": "10-K.txt",
+          "line": 1041,
+          "quote": "16 percent",
+          "value": "16 percent",
+          "metric": "cRPO growth year-over-year",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c13",
+          "file": "10-K.txt",
+          "line": 1053,
+          "quote": "was positively impacted by three percent compared to what would have been reported using constant currency rates",
+          "value": "three percent",
+          "metric": "Foreign currency benefit to cRPO growth",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c14",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 16,
+          "quote": "of $33.6 billion, up 14% year-over-year",
+          "value": "$33.6 billion",
+          "metric": "Current remaining performance obligation",
+          "period": "Q3 FY2027 (as of October 31, 2026)"
+        },
+        {
+          "id": "c15",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 16,
+          "quote": "of $33.6 billion, up 14% year-over-year",
+          "value": "14%",
+          "metric": "cRPO growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c16",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 18,
+          "quote": "Remaining performance obligation of $65.3 billion, up 10% Y/Y",
+          "value": "$65.3 billion",
+          "metric": "Total remaining performance obligation",
+          "period": "Q3 FY2027 (as of October 31, 2026)"
+        },
+        {
+          "id": "c17",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 18,
+          "quote": "Remaining performance obligation of $65.3 billion, up 10% Y/Y",
+          "value": "10%",
+          "metric": "Total RPO growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c18",
+          "file": "10-K.txt",
+          "line": 1449,
+          "quote": "23",
+          "value": "23",
+          "metric": "Agentforce 360 Platform, Slack and Other subscription and support revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c19",
+          "file": "10-K.txt",
+          "line": 1455,
+          "quote": "3",
+          "value": "3",
+          "metric": "Agentforce Marketing and Agentforce Commerce subscription and support revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c20",
+          "file": "10-K.txt",
+          "line": 1474,
+          "quote": "includes $388 million in subscription and support revenue from Informatica",
+          "value": "$388 million",
+          "metric": "Informatica subscription and support revenue inside Agentforce 360 Platform, Slack and Other",
+          "period": "FY2026"
+        },
+        {
+          "id": "c21",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 1126,
+          "quote": "9%",
+          "value": "9%",
+          "metric": "Apps subscription and support constant currency growth",
+          "period": "Q3 FY2027 vs Q3 FY2026"
+        },
+        {
+          "id": "c22",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 1130,
+          "quote": "26%",
+          "value": "26%",
+          "metric": "Data 360, Platform, and Other subscription and support constant currency growth",
+          "period": "Q3 FY2027 vs Q3 FY2026"
+        },
+        {
+          "id": "c23",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 39,
+          "quote": "premium license mix grew nearly 30% Q/Q",
+          "value": "30%",
+          "metric": "Premium license mix growth quarter-over-quarter",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c24",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 39,
+          "quote": "to approximately 6% of Sales and Service Cloud licenses",
+          "value": "6%",
+          "metric": "Premium licenses as share of Sales and Service Cloud licenses",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c25",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 24,
+          "quote": "GAAP operating margin of 22.8%",
+          "value": "22.8%",
+          "metric": "GAAP operating margin",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c26",
+          "file": "10-K.txt",
+          "line": 1051,
+          "quote": "for approximately $9.6 billion",
+          "value": "$9.6 billion",
+          "metric": "Informatica acquisition consideration",
+          "period": "Completed November 2025 (FY2026)"
+        },
+        {
+          "id": "c27",
+          "file": "10-K.txt",
+          "line": 1718,
+          "quote": "we borrowed the full $6.0 billion available",
+          "value": "$6.0 billion",
+          "metric": "Borrowings under Informatica Credit Agreements",
+          "period": "November 2025"
+        },
+        {
+          "id": "c28",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 369,
+          "quote": "(467)",
+          "value": "(467)",
+          "metric": "Interest expense",
+          "period": "Three months ended October 31, 2026"
+        },
+        {
+          "id": "c29",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 370,
+          "quote": "(67)",
+          "value": "(67)",
+          "metric": "Interest expense",
+          "period": "Three months ended October 31, 2025"
+        },
+        {
+          "id": "c30",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 28,
+          "quote": "Operating cash flow of $1.6 billion, down (29%) Y/Y",
+          "value": "$1.6 billion",
+          "metric": "Operating cash flow",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c31",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 28,
+          "quote": "Operating cash flow of $1.6 billion, down (29%) Y/Y",
+          "value": "(29%)",
+          "metric": "Operating cash flow change year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c32",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 22,
+          "quote": "including $470 million Informatica contribution",
+          "value": "$470 million",
+          "metric": "Informatica contribution to total revenue",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c33",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "now expects full year FY27 revenue of $46.25 billion to $46.40 billion",
+          "value": "$46.25 billion",
+          "metric": "FY27 revenue guidance, low end",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c34",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "now expects full year FY27 revenue of $46.25 billion to $46.40 billion",
+          "value": "$46.40 billion",
+          "metric": "FY27 revenue guidance, high end",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c35",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "including slightly above 3 points",
+          "value": "3 points",
+          "metric": "Informatica contribution to FY27 revenue growth guidance",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c36",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 77,
+          "quote": "Approximately 9%",
+          "value": "9%",
+          "metric": "Q4 FY27 cRPO growth guidance (nominal)",
+          "period": "Q4 FY2027 guidance"
+        },
+        {
+          "id": "c37",
+          "file": "10-K.txt",
+          "line": 1200,
+          "quote": "5,993",
+          "value": "5,993",
+          "metric": "Research and development expense",
+          "period": "FY2026"
+        },
+        {
+          "id": "c38",
+          "file": "10-K.txt",
+          "line": 1207,
+          "quote": "14,345",
+          "value": "14,345",
+          "metric": "Sales and marketing expense",
+          "period": "FY2026"
+        },
+        {
+          "id": "c39",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 45,
+          "quote": "Data 360 ingested 177 trillion records, up 461% Y/Y",
+          "value": "177 trillion",
+          "metric": "Data 360 records ingested",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c40",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 45,
+          "quote": "Data 360 ingested 177 trillion records, up 461% Y/Y",
+          "value": "461%",
+          "metric": "Data 360 records ingested growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c41",
+          "file": "10-K.txt",
+          "line": 1501,
+          "quote": "13",
+          "value": "13",
+          "metric": "Europe revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c42",
+          "file": "10-K.txt",
+          "line": 1494,
+          "quote": "8",
+          "value": "8",
+          "metric": "Americas revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c43",
+          "file": "10-K.txt",
+          "line": 1403,
+          "quote": "(4)",
+          "value": "(4)",
+          "metric": "Professional services and other revenue change (%)",
+          "period": "FY2026"
+        }
+      ],
+      "draft": "## Overview\n\nThis view uses only the supplied Step 3 extraction: the 10-K Item 1 Business section, the Item 7 MD&A, and the Q3 FY2027 earnings release (Exhibit 99.1). All three were extracted and are available. Salesforce sells customer relationship management software, mostly as subscriptions. It reports a single operating segment and describes its products as a unified 'Agentforce 360 Platform' that combines apps, data and AI agents. In FY2026, total revenue was {c1}, compared with {c2} in FY2025, which MD&A describes as growth of {c3}. Subscription and support made up approximately {c6} of total revenue. MD&A says the subscription increase came mainly from more volume ('Pricing was not a significant driver'). Professional services and other revenue changed by {c43} percent, which MD&A puts down to weaker demand for large multi-year transformation projects.\n\nRevenue is not concentrated in a few customers. No customer accounted for more than {c7} of revenue in FY2026, FY2025 or FY2024. GAAP operating margin rose to approximately {c4} in FY2026 from approximately {c5} in FY2025. In FY2026, research and development spending was {c37} and sales and marketing spending was {c38}, with sales and marketing still the largest operating expense. The Informatica acquisition closed in November 2025 for approximately {c26}, and the company borrowed {c27} under the Informatica Credit Agreements to help pay for it.\n\n## Market Positioning and Growth Outlook\n\n**Demand durability: supported.** Several disclosed measures point to recurring demand. Attrition, excluding Slack self-service and current-year acquisitions, was approximately {c8} as of January 31, 2026, and MD&A calls this consistent with the prior year. At FY2026 year-end, total remaining performance obligation (RPO) was {c9}, up {c10}. Current RPO (cRPO), the contracted revenue expected within the next year, was {c11}, up {c12}. Part of that growth came from currency: foreign exchange added {c13} to cRPO growth. In Q3 FY2027, cRPO was {c14}, up {c15} year-over-year, and total RPO was {c16}, up {c17}. Total RPO is lower than at FY2026 year-end. MD&A attributes RPO movements partly to seasonality, since the fourth quarter is historically the strongest for new business and renewals. Still, the narrower growth in total RPO than in cRPO is a point to watch.\n\n**Competitive position: mixed.** Salesforce reports a single segment, so segment profit cannot test its claimed advantage. Growth by product offering is uneven:\n- Agentforce 360 Platform, Slack and Other grew {c18} percent in FY2026, but that figure includes {c20} of Informatica subscription revenue.\n- Agentforce Marketing and Agentforce Commerce grew only {c19} percent.\n- In Q3 FY2027, at constant currency, Apps grew {c21} while Data 360, Platform, and Other grew {c22}.\n\nOn operating measures, Q3 GAAP operating margin was {c25}. Premium license mix grew nearly {c23} quarter-over-quarter, to approximately {c24} of Sales and Service Cloud licenses. Data 360 ingested {c39} records, up {c40}. The 10-K itself calls the market 'highly competitive' with 'low barriers to entry'. It also names AI-native companies as competitors and says the monetization models for Agentforce and Data 360 'remain relatively new and uncertain.' The usage measures are strong, but the core app lines are growing in the single digits, so the evidence does not yet show that the AI products are widening the company's advantage across the whole portfolio.\n\n**Growth execution: mixed.** By region, FY2026 revenue grew {c41} percent in Europe and {c42} percent in the Americas. MD&A ties this to its strategy of expanding geographic reach. Acquisitions are doing a large share of the growth work: Informatica contributed {c32} of Q3 revenue, and full-year FY27 revenue guidance of {c33} to {c34} includes slightly above {c35} of Informatica contribution. Expansion also has a financing cost. Q3 interest expense was {c28}, compared with {c29} a year earlier. Q3 operating cash flow was {c30}, a change of {c31} year-over-year. These figures support the growth plan's direction, but organic growth and acquired growth cannot be cleanly separated from the supplied evidence beyond the Informatica figures the company discloses.\n\n## Future Developments and Strategic Recommendations\n\nCatalysts management points to:\n- integrating Informatica into Data 360;\n- moving customers up to premium Max editions;\n- consumption-based pricing for Agentforce and Data 360.\n\nThe 10-K notes that consumption-based contracts make revenue harder to forecast. Recommendations:\n1. Watch whether Apps growth at constant currency rises from {c21}, rather than relying on Data 360, Platform, and Other growth of {c22}, which includes Informatica.\n2. Track interest expense against the {c28} quarterly level.\n3. Treat the RPO trend after year-end as unresolved until the Q4 seasonal rebuild is reported.\n\nWhat would change this view: the strongest conclusion here is that demand is durable, based on Q3 cRPO growth of {c15}. If the next filing shows Q4 FY2027 cRPO growth below the company's own guidance of approximately {c36}, that would challenge the conclusion. The fourth quarter is historically the strongest for renewals, and Informatica is already in the comparison base, so a miss there would point to weaker renewals or new bookings rather than timing.\n\nInsight: Salesforce is starting to grow by moving customers to higher-priced tiers, not only by adding seats: premium license mix grew nearly {c23} quarter-over-quarter, yet premium editions still cover only approximately {c24} of Sales and Service Cloud licenses, so most of the installed base has not yet upgraded."
+    },
+    "errors": [
+      "draft line 3: number '3' is typed directly; use a {cN} claim.",
+      "draft line 3: number '99.1' is typed directly; use a {cN} claim.",
+      "draft line 3: number '360' is typed directly; use a {cN} claim.",
+      "draft line 12: number '360' is typed directly; use a {cN} claim.",
+      "draft line 14: number '360,' is typed directly; use a {cN} claim.",
+      "draft line 16: number '360' is typed directly; use a {cN} claim.",
+      "draft line 16: number '360' is typed directly; use a {cN} claim.",
+      "draft line 23: number '360' is typed directly; use a {cN} claim.",
+      "draft line 25: number '360.' is typed directly; use a {cN} claim.",
+      "draft line 28: number '360,' is typed directly; use a {cN} claim."
+    ]
+  },
+  {
+    "output": {
+      "claims": [
+        {
+          "id": "c1",
+          "fact": "revenue",
+          "which": "value"
+        },
+        {
+          "id": "c2",
+          "fact": "revenue",
+          "which": "prior_value"
+        },
+        {
+          "id": "c3",
+          "file": "10-K.txt",
+          "line": 1007,
+          "quote": "ten percent",
+          "value": "ten percent",
+          "metric": "Total revenue growth year-over-year",
+          "period": "FY2026 (fiscal year ended January 31, 2026)"
+        },
+        {
+          "id": "c4",
+          "file": "10-K.txt",
+          "line": 1018,
+          "quote": "20 percent",
+          "value": "20 percent",
+          "metric": "GAAP operating margin (approximate)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c5",
+          "file": "10-K.txt",
+          "line": 1020,
+          "quote": "19 percent",
+          "value": "19 percent",
+          "metric": "GAAP operating margin (approximate)",
+          "period": "FY2025"
+        },
+        {
+          "id": "c6",
+          "file": "10-K.txt",
+          "line": 1059,
+          "quote": "Subscription and support revenues accounted for approximately 95 percent of our total revenues for fiscal 2026.",
+          "value": "95 percent",
+          "metric": "Subscription and support share of total revenues",
+          "period": "FY2026"
+        },
+        {
+          "id": "c7",
+          "file": "10-K.txt",
+          "line": 302,
+          "quote": "None of our customers accounted for more than ten percent of our revenues",
+          "value": "ten percent",
+          "metric": "Single-customer revenue concentration threshold (no customer exceeded)",
+          "period": "FY2026, FY2025, FY2024"
+        },
+        {
+          "id": "c8",
+          "file": "10-K.txt",
+          "line": 1067,
+          "quote": "our attrition rate, excluding Slack self-service and current year acquisitions, was approximately eight percent.",
+          "value": "eight percent",
+          "metric": "Trailing twelve-month attrition rate",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c9",
+          "file": "10-K.txt",
+          "line": 1037,
+          "quote": "$72.4 billion, an increase of 14 percent year-over-year",
+          "value": "$72.4 billion",
+          "metric": "Total remaining performance obligation",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c10",
+          "file": "10-K.txt",
+          "line": 1037,
+          "quote": "$72.4 billion, an increase of 14 percent year-over-year",
+          "value": "14 percent",
+          "metric": "Total RPO growth year-over-year",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c11",
+          "file": "10-K.txt",
+          "line": 1039,
+          "quote": "$35.1 billion",
+          "value": "$35.1 billion",
+          "metric": "Current remaining performance obligation",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c12",
+          "file": "10-K.txt",
+          "line": 1041,
+          "quote": "16 percent",
+          "value": "16 percent",
+          "metric": "cRPO growth year-over-year",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c13",
+          "file": "10-K.txt",
+          "line": 1053,
+          "quote": "was positively impacted by three percent compared to what would have been reported using constant currency rates",
+          "value": "three percent",
+          "metric": "Foreign currency benefit to cRPO growth",
+          "period": "As of January 31, 2026"
+        },
+        {
+          "id": "c14",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 16,
+          "quote": "of $33.6 billion, up 14% year-over-year",
+          "value": "$33.6 billion",
+          "metric": "Current remaining performance obligation",
+          "period": "Q3 FY2027 (as of October 31, 2026)"
+        },
+        {
+          "id": "c15",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 16,
+          "quote": "of $33.6 billion, up 14% year-over-year",
+          "value": "14%",
+          "metric": "cRPO growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c16",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 18,
+          "quote": "Remaining performance obligation of $65.3 billion, up 10% Y/Y",
+          "value": "$65.3 billion",
+          "metric": "Total remaining performance obligation",
+          "period": "Q3 FY2027 (as of October 31, 2026)"
+        },
+        {
+          "id": "c17",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 18,
+          "quote": "Remaining performance obligation of $65.3 billion, up 10% Y/Y",
+          "value": "10%",
+          "metric": "Total RPO growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c18",
+          "file": "10-K.txt",
+          "line": 1449,
+          "quote": "23",
+          "value": "23",
+          "metric": "Agentforce 360 Platform, Slack and Other subscription and support revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c19",
+          "file": "10-K.txt",
+          "line": 1455,
+          "quote": "3",
+          "value": "3",
+          "metric": "Agentforce Marketing and Agentforce Commerce subscription and support revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c20",
+          "file": "10-K.txt",
+          "line": 1474,
+          "quote": "includes $388 million in subscription and support revenue from Informatica",
+          "value": "$388 million",
+          "metric": "Informatica subscription and support revenue inside Agentforce 360 Platform, Slack and Other",
+          "period": "FY2026"
+        },
+        {
+          "id": "c21",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 1126,
+          "quote": "9%",
+          "value": "9%",
+          "metric": "Apps subscription and support constant currency growth",
+          "period": "Q3 FY2027 vs Q3 FY2026"
+        },
+        {
+          "id": "c22",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 1130,
+          "quote": "26%",
+          "value": "26%",
+          "metric": "Data 360, Platform, and Other subscription and support constant currency growth",
+          "period": "Q3 FY2027 vs Q3 FY2026"
+        },
+        {
+          "id": "c23",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 39,
+          "quote": "premium license mix grew nearly 30% Q/Q",
+          "value": "30%",
+          "metric": "Premium license mix growth quarter-over-quarter",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c24",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 39,
+          "quote": "to approximately 6% of Sales and Service Cloud licenses",
+          "value": "6%",
+          "metric": "Premium licenses as share of Sales and Service Cloud licenses",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c25",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 24,
+          "quote": "GAAP operating margin of 22.8%",
+          "value": "22.8%",
+          "metric": "GAAP operating margin",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c26",
+          "file": "10-K.txt",
+          "line": 1051,
+          "quote": "for approximately $9.6 billion",
+          "value": "$9.6 billion",
+          "metric": "Informatica acquisition consideration",
+          "period": "Completed November 2025 (FY2026)"
+        },
+        {
+          "id": "c27",
+          "file": "10-K.txt",
+          "line": 1718,
+          "quote": "we borrowed the full $6.0 billion available",
+          "value": "$6.0 billion",
+          "metric": "Borrowings under Informatica Credit Agreements",
+          "period": "November 2025"
+        },
+        {
+          "id": "c28",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 369,
+          "quote": "(467)",
+          "value": "(467)",
+          "metric": "Interest expense",
+          "period": "Three months ended October 31, 2026"
+        },
+        {
+          "id": "c29",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 370,
+          "quote": "(67)",
+          "value": "(67)",
+          "metric": "Interest expense",
+          "period": "Three months ended October 31, 2025"
+        },
+        {
+          "id": "c30",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 28,
+          "quote": "Operating cash flow of $1.6 billion, down (29%) Y/Y",
+          "value": "$1.6 billion",
+          "metric": "Operating cash flow",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c31",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 28,
+          "quote": "Operating cash flow of $1.6 billion, down (29%) Y/Y",
+          "value": "(29%)",
+          "metric": "Operating cash flow change year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c32",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 22,
+          "quote": "including $470 million Informatica contribution",
+          "value": "$470 million",
+          "metric": "Informatica contribution to total revenue",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c33",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "now expects full year FY27 revenue of $46.25 billion to $46.40 billion",
+          "value": "$46.25 billion",
+          "metric": "FY27 revenue guidance, low end",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c34",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "now expects full year FY27 revenue of $46.25 billion to $46.40 billion",
+          "value": "$46.40 billion",
+          "metric": "FY27 revenue guidance, high end",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c35",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 53,
+          "quote": "including slightly above 3 points",
+          "value": "3 points",
+          "metric": "Informatica contribution to FY27 revenue growth guidance",
+          "period": "FY2027 guidance"
+        },
+        {
+          "id": "c36",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 77,
+          "quote": "Approximately 9%",
+          "value": "9%",
+          "metric": "Q4 FY27 cRPO growth guidance (nominal)",
+          "period": "Q4 FY2027 guidance"
+        },
+        {
+          "id": "c37",
+          "file": "10-K.txt",
+          "line": 1200,
+          "quote": "5,993",
+          "value": "5,993",
+          "metric": "Research and development expense",
+          "period": "FY2026"
+        },
+        {
+          "id": "c38",
+          "file": "10-K.txt",
+          "line": 1207,
+          "quote": "14,345",
+          "value": "14,345",
+          "metric": "Sales and marketing expense",
+          "period": "FY2026"
+        },
+        {
+          "id": "c39",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 45,
+          "quote": "Data 360 ingested 177 trillion records, up 461% Y/Y",
+          "value": "177 trillion",
+          "metric": "Data 360 records ingested",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c40",
+          "file": "earnings_release_Ex99-1.txt",
+          "line": 45,
+          "quote": "Data 360 ingested 177 trillion records, up 461% Y/Y",
+          "value": "461%",
+          "metric": "Data 360 records ingested growth year-over-year",
+          "period": "Q3 FY2027"
+        },
+        {
+          "id": "c41",
+          "file": "10-K.txt",
+          "line": 1501,
+          "quote": "13",
+          "value": "13",
+          "metric": "Europe revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c42",
+          "file": "10-K.txt",
+          "line": 1494,
+          "quote": "8",
+          "value": "8",
+          "metric": "Americas revenue growth rate (%)",
+          "period": "FY2026"
+        },
+        {
+          "id": "c43",
+          "file": "10-K.txt",
+          "line": 1403,
+          "quote": "(4)",
+          "value": "(4)",
+          "metric": "Professional services and other revenue change (%)",
+          "period": "FY2026"
+        }
+      ],
+      "draft": "## Overview\n\nThis view uses only the supplied filing-text extraction: the 10-K Item 1 Business section, the Item 7 MD&A, and the Q3 FY2027 earnings release exhibit. All three were extracted and are available. Salesforce sells customer relationship management software, mostly as subscriptions. It reports a single operating segment and describes its products as one unified Agentforce platform that combines apps, data and AI agents. In FY2026, total revenue was {c1}, compared with {c2} in FY2025, which MD&A describes as growth of {c3}. Subscription and support made up approximately {c6} of total revenue. MD&A says the subscription increase came mainly from more volume ('Pricing was not a significant driver'). Professional services and other revenue changed by {c43} percent, which MD&A puts down to weaker demand for large multi-year transformation projects.\n\nRevenue is not concentrated in a few customers. No customer accounted for more than {c7} of revenue in FY2026, FY2025 or FY2024. GAAP operating margin rose to approximately {c4} in FY2026 from approximately {c5} in FY2025. In FY2026, research and development spending was {c37} and sales and marketing spending was {c38}, with sales and marketing still the largest operating expense. The Informatica acquisition closed in November 2025 for approximately {c26}, and the company borrowed {c27} under the Informatica Credit Agreements to help pay for it.\n\n## Market Positioning and Growth Outlook\n\n**Demand durability: supported.** Several disclosed measures point to recurring demand. Attrition, excluding Slack self-service and current-year acquisitions, was approximately {c8} as of January 31, 2026, and MD&A calls this consistent with the prior year. At FY2026 year-end, total remaining performance obligation (RPO) was {c9}, up {c10}. Current RPO (cRPO), the contracted revenue expected within the next year, was {c11}, up {c12}. Part of that growth came from currency: foreign exchange added {c13} to cRPO growth. In Q3 FY2027, cRPO was {c14}, up {c15} year-over-year, and total RPO was {c16}, up {c17}. Total RPO is lower than at FY2026 year-end. MD&A attributes RPO movements partly to seasonality, since the fourth quarter is historically the strongest for new business and renewals. Still, the narrower growth in total RPO than in cRPO is a point to watch.\n\n**Competitive position: mixed.** Salesforce reports a single segment, so segment profit cannot test its claimed advantage. Growth by product offering is uneven:\n- The platform, Slack and Other offering grew {c18} percent in FY2026, but that figure includes {c20} of Informatica subscription revenue.\n- Agentforce Marketing and Agentforce Commerce grew only {c19} percent.\n- In Q3 FY2027, at constant currency, Apps grew {c21} while the data, platform and other category grew {c22}.\n\nOn operating measures, Q3 GAAP operating margin was {c25}. Premium license mix grew nearly {c23} quarter-over-quarter, to approximately {c24} of Sales and Service Cloud licenses. The company's data engine ingested {c39} records, up {c40}. The 10-K itself calls the market 'highly competitive' with 'low barriers to entry'. It also names AI-native companies as competitors and says the monetization models for Agentforce and its data engine 'remain relatively new and uncertain.' The usage measures are strong, but the core app lines are growing in the single digits, so the evidence does not yet show that the AI products are widening the company's advantage across the whole portfolio.\n\n**Growth execution: mixed.** By region, FY2026 revenue grew {c41} percent in Europe and {c42} percent in the Americas. MD&A ties this to its strategy of expanding geographic reach. Acquisitions are doing a large share of the growth work: Informatica contributed {c32} of Q3 revenue, and full-year FY27 revenue guidance of {c33} to {c34} includes slightly above {c35} of Informatica contribution. Expansion also has a financing cost. Q3 interest expense was {c28}, compared with {c29} a year earlier. Q3 operating cash flow was {c30}, a change of {c31} year-over-year. These figures support the growth plan's direction, but organic growth and acquired growth cannot be cleanly separated from the supplied evidence beyond the Informatica figures the company discloses.\n\n## Future Developments and Strategic Recommendations\n\nCatalysts management points to:\n- integrating Informatica into the company's data engine;\n- moving customers up to premium Max editions;\n- consumption-based pricing for Agentforce and the data engine.\n\nThe 10-K notes that consumption-based contracts make revenue harder to forecast. Recommendations:\n1. Watch whether Apps growth at constant currency rises from {c21}, rather than relying on data, platform and other growth of {c22}, which includes Informatica.\n2. Track interest expense against the {c28} quarterly level.\n3. Treat the RPO trend after year-end as unresolved until the Q4 seasonal rebuild is reported.\n\nWhat would change this view: the strongest conclusion here is that demand is durable, based on Q3 cRPO growth of {c15}. If the next filing shows Q4 FY2027 cRPO growth below the company's own guidance of approximately {c36}, that would challenge the conclusion. The fourth quarter is historically the strongest for renewals, and Informatica is already in the comparison base, so a miss there would point to weaker renewals or new bookings rather than timing.\n\nInsight: Salesforce is starting to grow by moving customers to higher-priced tiers, not only by adding seats: premium license mix grew nearly {c23} quarter-over-quarter, yet premium editions still cover only approximately {c24} of Sales and Service Cloud licenses, so most of the installed base has not yet upgraded."
+    },
+    "errors": []
+  }
+]

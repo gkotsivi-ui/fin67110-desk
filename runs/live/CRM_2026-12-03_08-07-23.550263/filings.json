@@ -1,0 +1,41 @@
+{
+  "10-Q": {
+    "form": "10-Q",
+    "accession": "0001108524-26-000260",
+    "filed": "2026-12-03",
+    "primary_document": "crm-20261031.htm",
+    "accepted": "2026-12-02 18:25:09",
+    "index_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/0001108524-26-000260-index.html",
+    "document_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm",
+    "release_document": "",
+    "release_url": "",
+    "release_label": "99.1",
+    "report_date": "2026-10-31"
+  },
+  "8-K": {
+    "form": "8-K",
+    "accession": "0001108524-26-000258",
+    "filed": "2026-12-02",
+    "primary_document": "crm-20261202.htm",
+    "accepted": "2026-12-02 16:06:37",
+    "index_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/0001108524-26-000258-index.html",
+    "document_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm",
+    "release_document": "crm-q3fy27xexhibit991.htm",
+    "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm",
+    "release_label": "99.1",
+    "report_date": "2026-12-02"
+  },
+  "10-K": {
+    "form": "10-K",
+    "accession": "0001108524-26-000060",
+    "filed": "2026-03-02",
+    "primary_document": "crm-20260131.htm",
+    "accepted": "2026-03-02 16:24:59",
+    "index_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/0001108524-26-000060-index.html",
+    "document_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+    "release_document": "",
+    "release_url": "",
+    "release_label": "99.1",
+    "report_date": "2026-01-31"
+  }
+}

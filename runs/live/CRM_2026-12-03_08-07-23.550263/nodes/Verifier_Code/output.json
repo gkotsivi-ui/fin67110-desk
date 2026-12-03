@@ -1,0 +1,851 @@
+{
+  "checks": [
+    {
+      "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L1007]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "claim": "95 percent [10-K.txt:L1059]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "claim": "(4) [10-K.txt:L1403]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L302]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L302]"
+    },
+    {
+      "claim": "20 percent [10-K.txt:L1018]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "claim": "19 percent [10-K.txt:L1020]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "claim": "5,993 [10-K.txt:L1200]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "5,993 [10-K.txt:L1200]"
+    },
+    {
+      "claim": "14,345 [10-K.txt:L1207]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14,345 [10-K.txt:L1207]"
+    },
+    {
+      "claim": "$9.6 billion [10-K.txt:L1051]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "claim": "$6.0 billion [10-K.txt:L1718]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "claim": "eight percent [10-K.txt:L1067]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "claim": "$72.4 billion [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "claim": "14 percent [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "claim": "$35.1 billion [10-K.txt:L1039]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "claim": "16 percent [10-K.txt:L1041]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "claim": "three percent [10-K.txt:L1053]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "23 [10-K.txt:L1449]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "23 [10-K.txt:L1449]"
+    },
+    {
+      "claim": "$388 million [10-K.txt:L1474]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "claim": "3 [10-K.txt:L1455]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 [10-K.txt:L1455]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "177 trillion [earnings_release_Ex99-1.txt:L45]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "177 trillion [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "claim": "461% [earnings_release_Ex99-1.txt:L45]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "461% [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "claim": "13 [10-K.txt:L1501]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13 [10-K.txt:L1501]"
+    },
+    {
+      "claim": "8 [10-K.txt:L1494]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "8 [10-K.txt:L1494]"
+    },
+    {
+      "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "claim": "$46.25 billion [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$46.25 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "$46.40 billion [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$46.40 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "claim": "$1.6 billion [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$1.6 billion [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L77]"
+    },
+    {
+      "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L1007]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "20 percent [10-K.txt:L1018]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "claim": "19 percent [10-K.txt:L1020]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "95 percent [10-K.txt:L1059]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "claim": "eight percent [10-K.txt:L1067]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$72.4 billion [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "claim": "14 percent [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "claim": "$35.1 billion [10-K.txt:L1039]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "claim": "16 percent [10-K.txt:L1041]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "claim": "three percent [10-K.txt:L1053]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "claim": "3 [10-K.txt:L1455]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 [10-K.txt:L1455]"
+    },
+    {
+      "claim": "$388 million [10-K.txt:L1474]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "claim": "(4) [10-K.txt:L1403]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "claim": "$9.6 billion [10-K.txt:L1051]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "claim": "$6.0 billion [10-K.txt:L1718]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L77]"
+    }
+  ]
+}

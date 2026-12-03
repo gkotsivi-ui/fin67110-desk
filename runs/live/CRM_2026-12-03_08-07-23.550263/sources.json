@@ -1,0 +1,158 @@
+{
+  "responses": {
+    "https://www.sec.gov/files/company_tickers.json": {
+      "path": "sources/http/ace4a0fb8e9e22bbcc3aac993c3d786cd9ad1d6184ae5640bed2a7a320809f3c.bin",
+      "sha256": "fe885ef5c35775914e6f363d0f5008971608a07572d48d4c0eeee6d474e6f87a",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524.json": {
+      "path": "sources/http/32a16ea810474665913cff4fc0be51e81f0b09a5a691a98250736f24e1b5f236.bin",
+      "sha256": "fe376aba7349fbe17f3ccdf8be86ca1a5f699e72af88734b36e34d5d33a4f6fb",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524-submissions-001.json": {
+      "path": "sources/http/f3d4567f97cbf7595cb92dcd83d71920753f2968cb874a377b7a2f3c981f73ac.bin",
+      "sha256": "f71caf4521bd2c2bc134b0aab2d1bbe9a6fb314a7ec14f74c038ae87227eebfd",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524-submissions-002.json": {
+      "path": "sources/http/bcfc88b4264b9c426a7e6747c36a0084b1ee78e7fcebb815e0054323d714681a.bin",
+      "sha256": "5c2c48e47e351628a2b05b5a07acd37c535c062dd37d0f9f230afe6506bc40ed",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524-submissions-003.json": {
+      "path": "sources/http/263b906b7ec9da427df62140a103cab4650a7584927dc9f5b17d348a7f0dc97c.bin",
+      "sha256": "9a232a0d2a73b35596f2f92864ce8752039c2e1b0b867fda65e4e645215c54f6",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524-submissions-004.json": {
+      "path": "sources/http/37b80533e6b0a134b198037ca26d8cb6de868bc376ece67663887413a365ccaa.bin",
+      "sha256": "975f0f09c73ed7aa7e00845fa88b091cf359c637b5b5f2f65927d0f22f67eff0",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/submissions/CIK0001108524-submissions-005.json": {
+      "path": "sources/http/21ae5c1f8331dce588ba16f5dd7aba993134d3b555ec467f3a7f3dedf12cffac.bin",
+      "sha256": "d54cf3580840edddb141344d3e66c78df6f935792f44ac182b6f272500b00826",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/0001108524-26-000260-index.html": {
+      "path": "sources/http/f1b9e807c4ff700389db3c9a9902853564b1aa5e58aba2be9b133bcdb55911d0.bin",
+      "sha256": "26e9c4b26d6ea7517fd012a587908ba8555a7167302c0ae3ddd3b9c6c8ade4ca",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/0001108524-26-000258-index.html": {
+      "path": "sources/http/9fae329d477520a7d801bd4fad66a5c301d234c99306d8875dc1dca4691e98ae.bin",
+      "sha256": "867edfa034f3e2f428b694c2f08999fac928f429488bc3edd4e2fe381a93bb6b",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/0001108524-26-000060-index.html": {
+      "path": "sources/http/4846c86caf9bb7dde23ffdc134ddfaf114cf91b9ddee11567d835b26673c27c6.bin",
+      "sha256": "22bd41a605ba992cd2102d7830c06c2ba42a0f437c550c10d2533bf7d414f0c5",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm": {
+      "path": "sources/http/e42929fa532c5f1e1abbecfe4c3901330950277f97ee42fcdacca94fbddb90ea.bin",
+      "sha256": "0c7e9724903886251e5905ae7ba84dd0fcd4a0e025a853d9724cc06121c18e08",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm": {
+      "path": "sources/http/796949a062ccf10bf03396a29c7350a9de1637ad27bc4302d5c4a9cc28d8b5df.bin",
+      "sha256": "727271f297020b969189c6e2188d6401d4d29ab2cac016c1a302392f8af4685a",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm": {
+      "path": "sources/http/b9ca44b4cb0e1b584b5e14886fedfee56a3240b05650fe034fc564a23e586b3c.bin",
+      "sha256": "fb7f1d0291763706e8c4055132c4190147e3200e7d5013e4131b5900b34f2919",
+      "parts": [
+        "team"
+      ]
+    },
+    "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json": {
+      "path": "sources/http/54660e82c5b06acdd9412e9e05f21d83d8bcead81cdefdd1c871a8bf8db4bc4d.bin",
+      "sha256": "b3dcfe9190ea38765fe8752e5cf2a9727b1ee31e9586595521f09dde5fcc29e4",
+      "parts": [
+        "team"
+      ]
+    }
+  },
+  "filings": {
+    "0001108524-26-000260": {
+      "accession": "0001108524-26-000260",
+      "cik": "1108524",
+      "form": "10-Q",
+      "documents": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/0001108524-26-000260-index.html",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
+      ],
+      "parts": [
+        "team"
+      ],
+      "saved_texts": [
+        "10-Q.txt"
+      ],
+      "saved_text_hashes": {
+        "10-Q.txt": "0dd376d96b8eebc07f16e7368a7bafe2b4d0f0030b55a5209b49fcc7fdf43212"
+      }
+    },
+    "0001108524-26-000258": {
+      "accession": "0001108524-26-000258",
+      "cik": "1108524",
+      "form": "8-K",
+      "documents": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/0001108524-26-000258-index.html",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm"
+      ],
+      "parts": [
+        "team"
+      ],
+      "saved_texts": [
+        "earnings_release_Ex99-1.txt"
+      ],
+      "saved_text_hashes": {
+        "earnings_release_Ex99-1.txt": "f7edd22bac128159720a01b546e562b41c4f9043e4faa2cd0573945e9d4e9094"
+      }
+    },
+    "0001108524-26-000060": {
+      "accession": "0001108524-26-000060",
+      "cik": "1108524",
+      "form": "10-K",
+      "documents": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/0001108524-26-000060-index.html",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm"
+      ],
+      "parts": [
+        "team"
+      ],
+      "saved_texts": [
+        "10-K.txt"
+      ],
+      "saved_text_hashes": {
+        "10-K.txt": "5484a55d36881a48960477e797bab7d2e1f5b8ec8075552b40c0fae46111be14"
+      }
+    }
+  }
+}

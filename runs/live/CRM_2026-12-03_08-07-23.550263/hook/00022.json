@@ -1,0 +1,14 @@
+{
+  "part": "Research Analyst 1",
+  "requested_outputs": [
+    "nodes/Research_Analyst_1/claim_attempts.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Research_Analyst_1/claim_attempts.json",
+      "sha256": "583085bd3603edf07506ea025135278be06a7c1f69f4dbce026492b177cfad95"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

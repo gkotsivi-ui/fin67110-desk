@@ -1,0 +1,856 @@
+{
+  "compiled_report": "Filings read: 10-K 0001108524-26-000060 (fiscal year ended 2026-01-31, accepted 2026-03-02 16:24:59 ET); 10-Q 0001108524-26-000260 (quarter ended 2026-10-31, accepted 2026-12-02 18:25:09 ET); 8-K 0001108524-26-000258 (Item 2.02 earnings release, Exhibit 99.1 crm-q3fy27xexhibit991.htm, accepted 2026-12-02 16:06:37 ET); XBRL company facts, CIK 0001108524\nRun time: 2026-12-03T08:07:23.550263-05:00\n\n## Overview\nThis view uses only the supplied filing-text extraction: the 10-K Item 1 Business section, the Item 7 MD&A, and the Q3 FY2027 earnings release exhibit. All three were extracted and are available. Salesforce sells customer relationship management software, mostly as subscriptions. It reports a single operating segment and describes its products as one unified Agentforce platform that combines apps, data and AI agents. In FY2026, total revenue was $41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060], compared with $37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060] in FY2025, which MD&A describes as growth of ten percent [10-K.txt:L1007]. Subscription and support made up approximately 95 percent [10-K.txt:L1059] of total revenue. MD&A says the subscription increase came mainly from more volume ('Pricing was not a significant driver'). Professional services and other revenue changed by (4) [10-K.txt:L1403] percent, which MD&A puts down to weaker demand for large multi-year transformation projects.\n\nRevenue is not concentrated in a few customers. No customer accounted for more than ten percent [10-K.txt:L302] of revenue in FY2026, FY2025 or FY2024. GAAP operating margin rose to approximately 20 percent [10-K.txt:L1018] in FY2026 from approximately 19 percent [10-K.txt:L1020] in FY2025. In FY2026, research and development spending was 5,993 [10-K.txt:L1200] and sales and marketing spending was 14,345 [10-K.txt:L1207], with sales and marketing still the largest operating expense. The Informatica acquisition closed in November 2025 for approximately $9.6 billion [10-K.txt:L1051], and the company borrowed $6.0 billion [10-K.txt:L1718] under the Informatica Credit Agreements to help pay for it.\n\n### The 11 core claims, read and computed in code\n\n| # | Claim | Value | Source |\n|---|---|---|---|\n| 1 | Total revenue, fiscal year ended 2026-01-31 | $41.525 billion | XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060 |\n| 2 | Revenue growth versus the prior year | 9.58% | computed in code: (41525000000 - 37895000000) / 37895000000 |\n| 3 | Operating income | $8.331 billion | XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060 |\n| 3 | Operating margin (operating income / total revenue) | 20.06% | computed in code: 8331000000 / 41525000000 |\n| 4 | Net income attributable to the company | $7.457 billion | XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060 |\n| 5 | Diluted EPS, GAAP | $7.8 | XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060 |\n| 6 | Return on average equity | 12.40% | computed in code: 7457000000 / ((59142000000 + 61173000000) / 2) |\n| 7 | Debt to equity (long-term debt with its current portion) | 0.244 | computed in code: (10439000000 + 4000000000) / 59142000000 |\n| 8 | Free cash flow (cash from operations - additions to property and equipment) | $14.402 billion | computed in code: 14996000000 - 594000000 |\n| 9 | Latest quarter's revenue | 11,630 (USD millions), as the release table prints it | earnings_release_Ex99-1.txt:L311-L312 |\n| 10 | Quarter growth versus the same quarter last year | 13.36% | computed in code: (11630.0 - 10259.0) / 10259.0 * 100 |\n| 11 | Latest quarter's diluted EPS, GAAP | $2.47 | earnings_release_Ex99-1.txt:L411-L413 |\n\n## Market Positioning and Growth Outlook\n**Demand durability: supported.** Several disclosed measures point to recurring demand. Attrition, excluding Slack self-service and current-year acquisitions, was approximately eight percent [10-K.txt:L1067] as of January 31, 2026, and MD&A calls this consistent with the prior year. At FY2026 year-end, total remaining performance obligation (RPO) was $72.4 billion [10-K.txt:L1037], up 14 percent [10-K.txt:L1037]. Current RPO (cRPO), the contracted revenue expected within the next year, was $35.1 billion [10-K.txt:L1039], up 16 percent [10-K.txt:L1041]. Part of that growth came from currency: foreign exchange added three percent [10-K.txt:L1053] to cRPO growth. In Q3 FY2027, cRPO was $33.6 billion [earnings_release_Ex99-1.txt:L16], up 14% [earnings_release_Ex99-1.txt:L16] year-over-year, and total RPO was $65.3 billion [earnings_release_Ex99-1.txt:L18], up 10% [earnings_release_Ex99-1.txt:L18]. Total RPO is lower than at FY2026 year-end. MD&A attributes RPO movements partly to seasonality, since the fourth quarter is historically the strongest for new business and renewals. Still, the narrower growth in total RPO than in cRPO is a point to watch.\n\n**Competitive position: mixed.** Salesforce reports a single segment, so segment profit cannot test its claimed advantage. Growth by product offering is uneven:\n- The platform, Slack and Other offering grew 23 [10-K.txt:L1449] percent in FY2026, but that figure includes $388 million [10-K.txt:L1474] of Informatica subscription revenue.\n- Agentforce Marketing and Agentforce Commerce grew only 3 [10-K.txt:L1455] percent.\n- In Q3 FY2027, at constant currency, Apps grew 9% [earnings_release_Ex99-1.txt:L1126] while the data, platform and other category grew 26% [earnings_release_Ex99-1.txt:L1130].\n\nOn operating measures, Q3 GAAP operating margin was 22.8% [earnings_release_Ex99-1.txt:L24]. Premium license mix grew nearly 30% [earnings_release_Ex99-1.txt:L39] quarter-over-quarter, to approximately 6% [earnings_release_Ex99-1.txt:L39] of Sales and Service Cloud licenses. The company's data engine ingested 177 trillion [earnings_release_Ex99-1.txt:L45] records, up 461% [earnings_release_Ex99-1.txt:L45]. The 10-K itself calls the market 'highly competitive' with 'low barriers to entry'. It also names AI-native companies as competitors and says the monetization models for Agentforce and its data engine 'remain relatively new and uncertain.' The usage measures are strong, but the core app lines are growing in the single digits, so the evidence does not yet show that the AI products are widening the company's advantage across the whole portfolio.\n\n**Growth execution: mixed.** By region, FY2026 revenue grew 13 [10-K.txt:L1501] percent in Europe and 8 [10-K.txt:L1494] percent in the Americas. MD&A ties this to its strategy of expanding geographic reach. Acquisitions are doing a large share of the growth work: Informatica contributed $470 million [earnings_release_Ex99-1.txt:L22] of Q3 revenue, and full-year FY27 revenue guidance of $46.25 billion [earnings_release_Ex99-1.txt:L53] to $46.40 billion [earnings_release_Ex99-1.txt:L53] includes slightly above 3 points [earnings_release_Ex99-1.txt:L53] of Informatica contribution. Expansion also has a financing cost. Q3 interest expense was (467) [earnings_release_Ex99-1.txt:L369], compared with (67) [earnings_release_Ex99-1.txt:L370] a year earlier. Q3 operating cash flow was $1.6 billion [earnings_release_Ex99-1.txt:L28], a change of (29%) [earnings_release_Ex99-1.txt:L28] year-over-year. These figures support the growth plan's direction, but organic growth and acquired growth cannot be cleanly separated from the supplied evidence beyond the Informatica figures the company discloses.\n\n## Valuation Insights\nCash generation: SUPPORTED for the annual period, MIXED for the latest quarter. Operating cash flow (NetCashProvidedByUsedInOperatingActivities) was $14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060] for the year ended 2026-01-31, compared with $13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060] for the year ended 2025-01-31. Capital spending (PaymentsToAcquirePropertyPlantAndEquipment) was $594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], compared with $658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060] in the prior year. Free cash flow was $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: $14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060] minus $594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], both from filing 0001108524-26-000060). That free cash flow was well above net income (NetIncomeLoss) of $7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]. Capital needs are light because most operating cash is not reinvested in property and equipment.\n\n\nProfitability: MIXED. Operating margin was 20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: OperatingIncomeLoss divided by RevenueFromContractWithCustomerExcludingAssessedTax, both for the period ended 2026-01-31). Annual revenue growth was 9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations; both revenue inputs use the same tag from filing 0001108524-26-000060). Return on average equity was 12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: reported net income divided by the simple average of current and prior year-end StockholdersEquity). This return is modest because year-end equity of $59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060] is large.\n\nThird-quarter revenue growth was 13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"] (computed, rechecked given calculations from release lines 311-313). The release reports a quarterly GAAP operating margin of 22.8% [earnings_release_Ex99-1.txt:L24] (line 24). However, full-year GAAP operating margin guidance was updated to 20.0% [earnings_release_Ex99-1.txt:L57] (line 57). That guidance is close to the annual margin, not the quarterly peak.\n\nFunding risk: SUPPORTED as low. Debt to equity was 0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: LongTermDebtNoncurrent of $10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060] plus LongTermDebtCurrent of $4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], divided by StockholdersEquity of $59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060], all for the period ended 2026-01-31). Long-term debt including the current portion totals $14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]. By definition, this ratio excludes short-term borrowings.\n\nThe short-term borrowings value is not available in the supplied XBRL data. The supplied 10-K passages include \"Commercial paper\" rows at 10-K.txt:L3334, L3407, L3673 and L3765, but they have no headers. The rows do not show whether they are investment holdings or borrowings, so short-term borrowings are not established by the supplied evidence, and no zero is inferred.\n\nThe current portion of long-term debt, $4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], must be refinanced or repaid in the near term, but annual free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] covers it. Noncontrolling interest income is also not available in the supplied XBRL data, and the supplied passages do not resolve it, so it is not established by the supplied evidence. Net income attributable to the parent uses the same NetIncomeLoss tag as net income.\n\nValuation: MIXED. P/E is 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: the official close from LSEG TR.PriceClose (CRM) at 2026-12-02T16:00:00-05:00, strictly before the filing at 2026-12-02T16:06:37-05:00, divided by annual diluted EPS (EarningsPerShareDiluted) of $7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] for the period ended 2026-01-31). Prior-year diluted EPS was $6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]. No peer P/E is available because the supplied peers set is empty. There is therefore no relative comparison, and a peer P/E has been requested.\n\nHeadline EPS needs context. The release says the company \"Completed the final settlement of $25 billion [earnings_release_Ex99-1.txt:L32] accelerated share repurchase\", \"representing a 14% [earnings_release_Ex99-1.txt:L32] reduction in shares outstanding\" (line 32). The release also states that, for the nine months ended October 31, 2026, gains on strategic investments raised GAAP diluted net income per share (line 491). The size of that effect has been requested as a saved value rather than cited here. The company's guidance \"assumes no change to the value of our strategic investment portfolio\" (line 193). A lower share count and non-operating gains will flatter forward GAAP EPS, so a multiple based on EPS says less about value than one based on free cash flow.\n\nWhat would change my view: Quarterly operating cash flow is 1,634 [earnings_release_Ex99-1.txt:L1553] (USD millions) for the latest quarter and is described as down (29%) [earnings_release_Ex99-1.txt:L28] year over year. If the next reported quarter shows another year-over-year decline, the EPS gains driven by the lower share count would not be backed by cash. That would move cash generation from supported to unsupported and weaken the support for the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060].\n\nInsight: The share reduction from the $25 billion [earnings_release_Ex99-1.txt:L32] repurchase and the strategic-investment gains noted at release line 491 mean that the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] reflects a lower share count and non-operating gains more than cash. With quarterly operating cash flow down (29%) [earnings_release_Ex99-1.txt:L28] and debt including the current portion at $14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] is the better measure of whether the valuation is earned.\n\n## Future Developments and Strategic Recommendations\nCatalysts management points to:\n- integrating Informatica into the company's data engine;\n- moving customers up to premium Max editions;\n- consumption-based pricing for Agentforce and the data engine.\n\nThe 10-K notes that consumption-based contracts make revenue harder to forecast. Recommendations:\n1. Watch whether Apps growth at constant currency rises from 9% [earnings_release_Ex99-1.txt:L1126], rather than relying on data, platform and other growth of 26% [earnings_release_Ex99-1.txt:L1130], which includes Informatica.\n2. Track interest expense against the (467) [earnings_release_Ex99-1.txt:L369] quarterly level.\n3. Treat the RPO trend after year-end as unresolved until the Q4 seasonal rebuild is reported.\n\nWhat would change this view: the strongest conclusion here is that demand is durable, based on Q3 cRPO growth of 14% [earnings_release_Ex99-1.txt:L16]. If the next filing shows Q4 FY2027 cRPO growth below the company's own guidance of approximately 9% [earnings_release_Ex99-1.txt:L77], that would challenge the conclusion. The fourth quarter is historically the strongest for renewals, and Informatica is already in the comparison base, so a miss there would point to weaker renewals or new bookings rather than timing.\n\nInsight: Salesforce is starting to grow by moving customers to higher-priced tiers, not only by adding seats: premium license mix grew nearly 30% [earnings_release_Ex99-1.txt:L39] quarter-over-quarter, yet premium editions still cover only approximately 6% [earnings_release_Ex99-1.txt:L39] of Sales and Service Cloud licenses, so most of the installed base has not yet upgraded.\n\n## Investment Recommendation\n**Rating: Hold**\n\n**Thesis.** Salesforce is a strong subscription business whose annual cash generation is solid. However, the latest quarter shows weaker cash flow and growth that depends partly on an acquisition, and the valuation evidence cannot confirm the price. That supports holding the stock, not adding to it. The two analysts agree on the annual picture. They disagree on the direction of the latest quarter, mainly cash flow and how much growth is organic.\n\n**Where the analysts agree.** For FY2026:\n- **Revenue:** $41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060], compared with $37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]. MD&A calls this growth of ten percent [10-K.txt:L1007], and the Financial Analyst's computed growth of 9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060] matches it.\n- **Operating margin:** approximately 20 percent [10-K.txt:L1018], up from approximately 19 percent [10-K.txt:L1020], per the Research Analyst. This matches the Financial Analyst's computed margin of 20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060].\n- **Recurring revenue:** subscription and support made up approximately 95 percent [10-K.txt:L1059] of revenue, and attrition was approximately eight percent [10-K.txt:L1067].\n- **Cash flow:** operating cash flow was $14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060], compared with $13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]. Capital spending was $594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], compared with $658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]. That left free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], well above net income of $7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060].\n\n## Criteria\n\n**Thesis support: mixed.**\n\nThe annual figures support the thesis. At FY2026 year-end:\n- Total RPO was $72.4 billion [10-K.txt:L1037], up 14 percent [10-K.txt:L1037].\n- cRPO was $35.1 billion [10-K.txt:L1039], up 16 percent [10-K.txt:L1041]. Foreign exchange added three percent [10-K.txt:L1053] to that cRPO growth.\n\nThe Q3 FY2027 figures are weaker:\n- cRPO was $33.6 billion [earnings_release_Ex99-1.txt:L16], up 14% [earnings_release_Ex99-1.txt:L16]. Total RPO was $65.3 billion [earnings_release_Ex99-1.txt:L18], up 10% [earnings_release_Ex99-1.txt:L18].\n- Q3 revenue growth was 13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"], but that includes $470 million [earnings_release_Ex99-1.txt:L22] from Informatica. Informatica also accounts for slightly above 3 points [earnings_release_Ex99-1.txt:L53] of FY27 revenue growth guidance.\n- At constant currency, Apps grew 9% [earnings_release_Ex99-1.txt:L1126], while the data, platform and other category grew 26% [earnings_release_Ex99-1.txt:L1130]. FY2026 growth in Agentforce Marketing and Agentforce Commerce was 3 [10-K.txt:L1455] percent. The platform, Slack and Other growth figure includes $388 million [10-K.txt:L1474] of Informatica revenue.\n- Professional services and other revenue changed by (4) [10-K.txt:L1403] percent.\n- Premium license mix grew nearly 30% [earnings_release_Ex99-1.txt:L39], but premium editions are still only approximately 6% [earnings_release_Ex99-1.txt:L39] of Sales and Service Cloud licenses.\n- Q3 GAAP operating margin was 22.8% [earnings_release_Ex99-1.txt:L24], but full-year guidance was updated to 20.0% [earnings_release_Ex99-1.txt:L57].\n\nThe Research Analyst states that organic and acquired growth cannot be cleanly separated from the supplied evidence beyond the Informatica figures the company discloses.\n\n**Downside exposure: mixed.**\n\nOn the Financial Analyst's year-end measures, funding risk looks low:\n- Debt to equity was 0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]. That is long-term debt of $10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060] plus a current portion of $4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], for a total of $14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], against equity of $59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060].\n- Annual free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] covers the current portion.\n\nThree points weaken that comfort:\n- **Short-term borrowings are not established by the supplied evidence.** The value is not available in the supplied XBRL data, and the 'Commercial paper' rows in the supplied 10-K passages have no headers. This is a limit of the inputs. It does not mean the filing leaves the fact out, and no zero is assumed.\n- **The debt figures predate the latest quarter.** They are as of 2026-01-31. Quarterly interest expense was later (467) [earnings_release_Ex99-1.txt:L369], compared with (67) [earnings_release_Ex99-1.txt:L370] a year earlier.\n- **The Informatica borrowing is facility-specific.** Informatica was acquired for approximately $9.6 billion [10-K.txt:L1051], and the company borrowed $6.0 billion [10-K.txt:L1718] under the Informatica Credit Agreements specifically. That statement should not be read as covering any other facility.\n\nThe largest operating weakness is cash flow. Q3 operating cash flow was 1,634 [earnings_release_Ex99-1.txt:L1553] (USD millions), down (29%) [earnings_release_Ex99-1.txt:L28] year over year.\n\n**Valuation support: mixed.**\n- P/E is 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060], based on diluted EPS of $7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060], compared with $6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060] in the prior year.\n- No peer P/E is available because the supplied peer set is empty, so there is no relative comparison. This is also a limit of the inputs.\n- EPS is helped by the $25 billion [earnings_release_Ex99-1.txt:L32] accelerated share repurchase, which reduced shares outstanding by 14% [earnings_release_Ex99-1.txt:L32], and by strategic-investment gains. The size of the gains has been requested but is not cited in the analyst outputs.\n- Return on average equity was 12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060].\n\nThe Financial Analyst concludes that free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] is a better test of value than the EPS-based multiple.\n\n## Deciding number\n\nThe deciding number is the year-over-year change in Q3 operating cash flow, (29%) [earnings_release_Ex99-1.txt:L28]. It carries the most weight because it tests both sides of the case at once:\n- The cash-flow strength the analysts agree on depends on annual figures, and this is the most recent cash evidence.\n- The P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] rests on EPS that buybacks and non-operating gains have raised. Only cash generation can show whether that EPS is backed by real earnings power.\n\nA quarterly decline of this size, while interest expense is rising, prevents a Buy. Annual free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] and the year-end leverage of 0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060] do not justify a Sell.\n\n**Main risk.** Organic demand may be slowing behind acquired growth. Apps growth of 9% [earnings_release_Ex99-1.txt:L1126], total RPO growth of 10% [earnings_release_Ex99-1.txt:L18] and Q4 cRPO guidance of approximately 9% [earnings_release_Ex99-1.txt:L77] could mean that the EPS gains from the $25 billion [earnings_release_Ex99-1.txt:L32] buyback are not matched by cash, as Q3 operating cash flow of 1,634 [earnings_release_Ex99-1.txt:L1553] suggests.\n\n**What would change the rating.** I would upgrade to Buy if the next quarterly filing shows operating cash flow growing year over year, reversing the (29%) [earnings_release_Ex99-1.txt:L28] decline. That would show the share-count-driven EPS is backed by cash and would strengthen support for the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060].\n\nInsight: Salesforce's free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] supports holding the stock, but the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] rests partly on a share count reduced by 14% [earnings_release_Ex99-1.txt:L32], so a Buy case depends on quarterly operating cash flow recovering from its (29%) [earnings_release_Ex99-1.txt:L28] decline.\n",
+  "published_claims": [
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c1"
+      },
+      "value": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c2"
+      },
+      "value": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c3"
+      },
+      "value": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c6"
+      },
+      "value": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c43"
+      },
+      "value": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c7"
+      },
+      "value": "ten percent [10-K.txt:L302]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c4"
+      },
+      "value": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c5"
+      },
+      "value": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c37"
+      },
+      "value": "5,993 [10-K.txt:L1200]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c38"
+      },
+      "value": "14,345 [10-K.txt:L1207]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c26"
+      },
+      "value": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c27"
+      },
+      "value": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c8"
+      },
+      "value": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c9"
+      },
+      "value": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c10"
+      },
+      "value": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c11"
+      },
+      "value": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c12"
+      },
+      "value": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c13"
+      },
+      "value": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c14"
+      },
+      "value": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c15"
+      },
+      "value": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c16"
+      },
+      "value": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c17"
+      },
+      "value": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c18"
+      },
+      "value": "23 [10-K.txt:L1449]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c20"
+      },
+      "value": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c19"
+      },
+      "value": "3 [10-K.txt:L1455]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c21"
+      },
+      "value": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c22"
+      },
+      "value": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c25"
+      },
+      "value": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c23"
+      },
+      "value": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c24"
+      },
+      "value": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c39"
+      },
+      "value": "177 trillion [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c40"
+      },
+      "value": "461% [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c41"
+      },
+      "value": "13 [10-K.txt:L1501]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c42"
+      },
+      "value": "8 [10-K.txt:L1494]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c32"
+      },
+      "value": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c33"
+      },
+      "value": "$46.25 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c34"
+      },
+      "value": "$46.40 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c35"
+      },
+      "value": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c28"
+      },
+      "value": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c29"
+      },
+      "value": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c30"
+      },
+      "value": "$1.6 billion [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c31"
+      },
+      "value": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c1"
+      },
+      "value": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c2"
+      },
+      "value": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c3"
+      },
+      "value": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c4"
+      },
+      "value": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c5"
+      },
+      "value": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c24"
+      },
+      "value": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c6"
+      },
+      "value": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c25"
+      },
+      "value": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c7"
+      },
+      "value": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c12"
+      },
+      "value": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c17"
+      },
+      "value": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c22"
+      },
+      "value": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c28"
+      },
+      "value": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c8"
+      },
+      "value": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c10"
+      },
+      "value": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c11"
+      },
+      "value": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c9"
+      },
+      "value": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c13"
+      },
+      "value": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c14"
+      },
+      "value": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c15"
+      },
+      "value": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c26"
+      },
+      "value": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c27"
+      },
+      "value": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c21"
+      },
+      "value": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "target": {
+        "role": "Financial Analyst",
+        "claim": "c20"
+      },
+      "value": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "target": {
+        "role": "Research Analyst",
+        "claim": "c36"
+      },
+      "value": "9% [earnings_release_Ex99-1.txt:L77]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c25"
+      },
+      "value": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c26"
+      },
+      "value": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c27"
+      },
+      "value": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c8"
+      },
+      "value": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c53"
+      },
+      "value": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c54"
+      },
+      "value": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c7"
+      },
+      "value": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c28"
+      },
+      "value": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c29"
+      },
+      "value": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c1"
+      },
+      "value": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c2"
+      },
+      "value": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c3"
+      },
+      "value": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c4"
+      },
+      "value": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c5"
+      },
+      "value": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c6"
+      },
+      "value": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c30"
+      },
+      "value": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c31"
+      },
+      "value": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c32"
+      },
+      "value": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c33"
+      },
+      "value": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c34"
+      },
+      "value": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c35"
+      },
+      "value": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c36"
+      },
+      "value": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c37"
+      },
+      "value": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c38"
+      },
+      "value": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c11"
+      },
+      "value": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c44"
+      },
+      "value": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c45"
+      },
+      "value": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c40"
+      },
+      "value": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c41"
+      },
+      "value": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c42"
+      },
+      "value": "3 [10-K.txt:L1455]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c43"
+      },
+      "value": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c52"
+      },
+      "value": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c50"
+      },
+      "value": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c51"
+      },
+      "value": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c12"
+      },
+      "value": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c13"
+      },
+      "value": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c14"
+      },
+      "value": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c15"
+      },
+      "value": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c16"
+      },
+      "value": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c17"
+      },
+      "value": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c10"
+      },
+      "value": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c48"
+      },
+      "value": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c49"
+      },
+      "value": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c46"
+      },
+      "value": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c47"
+      },
+      "value": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c23"
+      },
+      "value": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c24"
+      },
+      "value": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c18"
+      },
+      "value": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c19"
+      },
+      "value": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c20"
+      },
+      "value": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c21"
+      },
+      "value": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c22"
+      },
+      "value": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c9"
+      },
+      "value": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "target": {
+        "role": "Investment Advisor",
+        "claim": "c39"
+      },
+      "value": "9% [earnings_release_Ex99-1.txt:L77]"
+    }
+  ],
+  "saved_filing_texts": {
+    "10-K.txt": "10-K.txt:L294: \u2022\n10-K.txt:L295: productivity tool and email providers, unified communications providers and consumer application companies that have entered the business software market; and\n10-K.txt:L296: 8\n10-K.txt:L297: Table of Contents\n10-K.txt:L298: \u2022\n10-K.txt:L299: traditional platform development environment companies and cloud computing development platform companies who may develop toolsets and products that allow customers to build new applications, including AI augmented applications, that run on the customers\u2019 current infrastructure or as hosted services, as well as would-be customers who may develop enterprise applications for internal use.\n10-K.txt:L300: We believe more companies may become competitive threats due to the attractiveness of the markets in which we operate. We also expect our competition to change and evolve as we expand into more markets with new offerings.\n10-K.txt:L301: Customers\n10-K.txt:L302: We sell to businesses of all sizes and in almost every industry worldwide. The number of paying subscriptions at each of our customers ranges from one to hundreds of thousands. None of our customers accounted for more than ten percent of our revenues in fiscal years 2026, 2025 or 2024. In addition, we do not have any material dependencies on any specific product, service or particular group or groups.\n10-K.txt:L303: Customer Service and Support\n10-K.txt:L304: We offer professional services to help customers achieve business results faster with Salesforce solutions. Our architects and innovation program teams act as advisors to plan and execute digital transformations for our customers. This includes implementation services for multi-offering and complex deployments. We provide best-practices and AI-based recommendations and adoption programs globally. To further accelerate technical delivery, we utilize Forward Deployed Engineers (\u201cFDEs\u201d) who work side-by-side with our customers. FDEs are embedded within customer teams to build tailored AI agents, integrate complex data streams, and ensure that our latest innovations, such as Agentforce, are operationalized rapidly within the customer's unique technical environment. In addition, we provide advanced education, including in-person and online courses, to certify our customers and partners on architecting, administering, deploying and developing our service offerings.\n10-K.txt:L305: Our global customer support group responds to both business and technical inquiries about the use of our products via the web, telephone, email, social networks and other channels. We provide standard customer support during regular business hours to customers as part of our paying subscription editions. We also offer premier customer support that is either included in a premium success offering or sold for an additional fee, which can include services such as priority access to technical resources, developer support and system administration. In addition, we offer a premier priority support add-on that includes proactive monitoring, rapid incident response and instruction from a dedicated support team knowledgeable about the customer's specific enterprise architecture. With the launch of Agentforce, we have made it easier for customers to find answers by providing an even more intuitive experience on our Salesforce Help page. Agentforce can resolve customer issues swiftly and accurately with answers grounded in our trusted, unstructured content unified in Data 360. By automating simple and repetitive tasks, our support engineers are able to augment and scale their time in a more valuable way.\n10-K.txt:L306: Sales and Marketing\n10-K.txt:L307: We sell our services primarily through our direct sales force, which comprises sales personnel based in regional hubs, field sales personnel based in territories close to their customers and self-service offerings.\n10-K.txt:L308: To a lesser extent, we also utilize a network of partners who refer sales leads to us and assist in selling to prospects. This network includes global consulting firms, system integrators and other partners. In return, we typically pay these partners a fee based on the first-year subscription revenue generated by the customers they refer. We continue to invest in developing additional distribution channels for our subscription services.\n10-K.txt:L309: We use a variety of marketing programs across traditional and social channels to target our prospective and current customers, partners and developers. We focus our marketing activities in the cities and countries with the largest market opportunities. Our primary marketing activities include:\n10-K.txt:L310: \u2022\n10-K.txt:L838: Our common stock is traded on the New York Stock Exchange under the symbol \u201cCRM.\u201d\n10-K.txt:L839: Dividend Policy\n10-K.txt:L840: For the fiscal year ended January 31, 2025 and 2026 we announced the following dividends (in millions, except dividend per share):\n10-K.txt:L841: Quarter Ended\n10-K.txt:L842: Record Date\n10-K.txt:L843: Payment Date\n10-K.txt:L844: Dividend Per Share\n10-K.txt:L845: Amount (in millions)\n10-K.txt:L846: Fiscal 2026\n10-K.txt:L847: April 30, 2025\n10-K.txt:L848: April 10, 2025\n10-K.txt:L849: April 24, 2025\n10-K.txt:L999: We continue to focus on several key growth levers, including driving multiple service offering adoption, increasing our penetration with enterprise and international customers and expanding our industry-specific reach with more vertical software solutions. These growth levers often require a more sophisticated go-to-market approach and, as a result, we may incur additional costs upfront to obtain new customers and expand our relationships with existing customers, including additional sales and marketing expenses specific to subscription and support revenue. As a result, we have seen that customers with many of these characteristics drive higher annual revenues and have lower attrition rates than our company average. In addition to these growth levers, our mergers and acquisitions framework has included several acquisitions that have accelerated our agentic roadmap, including our October 2025 acquisition of Regrello Corp. (\u201cRegrello\u201d) and our November 2025 acquisition of Informatica, Inc. (\u201cInformatica\u201d). These acquisitions bring in key talent and technology to accelerate innovation.\n10-K.txt:L1000: We are also focused on reducing our operating expenses to improve our operating margin. We have undertaken various restructuring initiatives to improve operating margins and continue advancing our ongoing commitment to profitable growth, which has included a reduction of our workforce, office space and data centers within certain markets. We continue to evaluate and operationalize future programs to drive further operational efficiencies, optimize our management structure and increase cost optimization efforts to realize long-term sustainable growth. We expect to continue to experience improvements in our operating expenses as a percentage of revenue, which could include various restructuring initiatives or measured hiring initiatives to drive operational efficiencies.\n10-K.txt:L1001: Highlights from Fiscal 2026\n10-K.txt:L1002: \u2022\n10-K.txt:L1003: Revenue:\n10-K.txt:L1004: For fiscal 2026, revenue was\n10-K.txt:L1005: $41.5 billion\n10-K.txt:L1006: , an increase of\n10-K.txt:L1007: ten percent\n10-K.txt:L1008: year-over-year.\n10-K.txt:L1009: 37\n10-K.txt:L1010: Table of Contents\n10-K.txt:L1011: \u2022\n10-K.txt:L1012: Income from Operations:\n10-K.txt:L1013: For fiscal 2026, income from operations was\n10-K.txt:L1014: $8.3 billion\n10-K.txt:L1015: as compared to\n10-K.txt:L1016: $7.2 billion\n10-K.txt:L1017: from a year ago. Operating margin, which represents income from operations as a percentage of total revenue, increased to approximately\n10-K.txt:L1018: 20 percent\n10-K.txt:L1019: for fiscal 2026 compared to approximately\n10-K.txt:L1020: 19 percent\n10-K.txt:L1021: in the prior year period.\n10-K.txt:L1022: \u2022\n10-K.txt:L1023: Net Income per Share:\n10-K.txt:L1024: For\n10-K.txt:L1025: fiscal 2026\n10-K.txt:L1026: , diluted net income per share was\n10-K.txt:L1027: $7.80\n10-K.txt:L1028: as compared to diluted net income per share of $6.36 from a year ago.\n10-K.txt:L1029: \u2022\n10-K.txt:L1030: Cash:\n10-K.txt:L1031: Cash provided by operations for fiscal 2026 was $15.0 billion\n10-K.txt:L1032: , an increase of 15 percent year-over-year. Total cash, cash equivalents and marketable securities as of January 31, 2026 was\n10-K.txt:L1033: $9.6 billion.\n10-K.txt:L1034: \u2022\n10-K.txt:L1035: Remaining Performance Obligation:\n10-K.txt:L1036: Total remaining performance obligation, which represents all future revenue under contract yet to be recognized, as of January 31, 2026 was approximately\n10-K.txt:L1037: $72.4 billion, an increase of 14 percent year-over-year\n10-K.txt:L1038: . Current remaining performance obligation as of January 31, 2026 was approximately\n10-K.txt:L1039: $35.1 billion\n10-K.txt:L1040: , an increase of\n10-K.txt:L1041: 16 percent\n10-K.txt:L1042: year-over-year.\n10-K.txt:L1043: \u2022\n10-K.txt:L1044: Share Repurchase Program:\n10-K.txt:L1045: For fiscal 2026, we repurchased approximately 50\u00a0million shares of our common stock for approximately $12.7 billion as compared to 30 million shares for approximately $7.8 billion from a year ago.\n10-K.txt:L1046: \u2022\n10-K.txt:L1047: Dividend Program\n10-K.txt:L1048: : For fiscal 2026, we paid approximately $1.6 billion in dividends and dividend equivalents as compared to $1.5 billion from a year ago.\n10-K.txt:L1049: \u2022\n10-K.txt:L1050: Informatica Acquisition:\n10-K.txt:L1051: In November 2025, we completed our acquisition of Informatica, an AI-powered enterprise cloud data management platform, for approximately $9.6 billion. Informatica contributed approximately $0.4 billion of revenue in fiscal 2026.\n10-K.txt:L1052: During fiscal 2026, we experienced strong momentum in Agentforce, Slack and Data 360, bolstered by the acquisition of Informatica. As we have a diversified portfolio of AI-enabled products and a customer base spanning geographies, segments, and industries, demand for our offerings has remained relatively resilient.\n10-K.txt:L1053: In addition, the expanding global scope of our business and the heightened volatility of global markets expose us to the risk of fluctuations in foreign currency markets. Total revenues in the fiscal year ended January 31, 2026 was positively impacted by approximately one percent in foreign currency fluctuations compared to the fiscal year ended January 31, 2025. Our current remaining performance obligation growth as of January 31, 2026 compared to January 31, 2025 was positively impacted by three percent compared to what would have been reported using constant currency rates. The impact of foreign currency fluctuations could impact our near-term results and ability to accurately predict our future results and earnings. The impact of these fluctuations can also be compounded by the seasonality of our business in which our fourth quarter has historically been our strongest quarter for new business and renewals.\n10-K.txt:L1054: Fiscal Year\n10-K.txt:L1055: Our fiscal year ends on January\u00a031. References to fiscal 2026, for example, refer to the fiscal year ending January 31, 2026.\n10-K.txt:L1056: Operating Segments\n10-K.txt:L1057: We operate as one segment. See Note 1 \u201cSummary of Business and Significant Accounting Policies\u201d to the consolidated financial statements for further discussion.\n10-K.txt:L1058: Sources of Revenues\n10-K.txt:L1059: We derive our revenues from two sources: (1) subscription and support revenues and (2) professional services and other revenues. Subscription and support revenues accounted for approximately 95 percent of our total revenues for fiscal 2026.\n10-K.txt:L1060: Subscription and support revenues primarily include subscription fees from customers accessing our enterprise cloud computing services (collectively, \u201cCloud Services\u201d), software license revenues from the sales of term software licenses, and support revenues from the sale of support and updates beyond the basic subscription fees or related to the sales of software licenses. Our Cloud Services allow customers to use our multi-tenant software without taking possession of the software. Revenue is generally recognized ratably over the contract term. Subscription and support revenues also include revenues associated with term software licenses that provide the customer with a right to use the software as it exists when made available. Revenues from term software licenses are generally recognized at the point in time when the software is made available to the customer. Revenue from support and updates is recognized as such support and updates are provided, which is generally ratably over the contract term. Changes in contract duration for multi-year term software licenses can impact the amount of revenues recognized upfront. Revenues from term software licenses represent less than\n10-K.txt:L1061: ten percent\n10-K.txt:L1062: of total subscription and support revenue for fiscal 2026.\n10-K.txt:L1063: The revenue growth rates of each of our service offerings, as described below in \u201cResults of Operations,\u201d fluctuate from quarter to quarter and over time. Additionally, we manage the total balanced product portfolio to deliver solutions to our customers and, as a result, the revenue result for each offering is not necessarily indicative of the results to be expected for any\n10-K.txt:L1064: 38\n10-K.txt:L1065: Table of Contents\n10-K.txt:L1066: subsequent quarter. In addition, some of our Cloud Service offerings have similar features and functions. For example, customers may use our Sales, Service or Platform service offerings to record account and contact information, which are similar features across these service offerings. Depending on a customer\u2019s actual and projected business requirements, more than one service offering may satisfy the customer\u2019s current and future needs. We record revenue based on the individual products ordered by a customer, not according to the customer\u2019s business requirements and usage.\n10-K.txt:L1067: Our growth in revenues is also impacted by attrition. Attrition represents the reduction or loss of the annualized value of our contracts with customers. We calculate our attrition rate at a point in time on a trailing twelve-month basis as of the end of each month. In general, we exclude service offerings from acquisitions from our attrition calculation until they are fully integrated into our customer success organization. As of January 31, 2026, our attrition rate, excluding Slack self-service and current year acquisitions, was approximately eight percent.\n10-K.txt:L1068: We continue to maintain a variety of customer programs and initiatives, which, along with increasing enterprise adoption, have helped keep our attrition rate consistent as compared to the prior year. Consistent attrition rates play a role in our ability to maintain growth in our subscription and support revenues.\n10-K.txt:L1069: Seasonal Nature of Unearned Revenue, Accounts Receivable and Operating Cash Flow\n10-K.txt:L1070: Unearned revenue primarily consists of billings to customers for our subscription service. Over 90 percent of the value of our billings to customers is for our subscription and support service. We generally invoice our customers in advance, in annual installments, and typical payment terms provide that our customers pay us within 30 days of invoice. Amounts that have been invoiced are recorded in accounts receivable and in unearned revenue or in revenue depending on whether transfer of control to customers has occurred. In general, we collect our billings in advance of the subscription service period. We typically issue renewal invoices in advance of the renewal service period, and depending on timing, the initial invoice for the subscription and services contract and the subsequent renewal invoice may occur in different quarters. There is a disproportionate weighting toward annual billings in the fourth quarter, primarily as a result of large enterprise account buying patterns. Our fourth quarter has historically been our strongest quarter for new business and renewals. The year-on-year compounding effect of this seasonality in both billing patterns and overall new and renewal business causes the value of invoices that we generate in the fourth quarter for both new business and renewals to increase as a proportion of our total annual billings. Accordingly, because of this billing activity, our first quarter is typically our largest collections and operating cash flow quarter. Generally, our second or third quarter has historically been our smallest operating cash flow quarter\n10-K.txt:L1071: .\n10-K.txt:L1072: Unearned revenues, accounts receivable and operating cash flow may also be impacted by acquisitions. For example, operating cash flows may be adversely impacted by acquisitions due to transaction costs, financing costs such as interest expense and lower operating cash flows from the acquired entity.\n10-K.txt:L1073: Remaining Performance Obligation\n10-K.txt:L1074: Our remaining performance obligation represents all future revenue under contract that has not yet been recognized as revenue and includes unearned revenue and unbilled amounts. Our current remaining performance obligation represents future revenue under contract that is expected to be recognized as revenue in the next 12 months.\n10-K.txt:L1075: Remaining performance obligation is not necessarily indicative of future revenue growth and is influenced by several factors, including seasonality, the timing of renewals, average contract terms, foreign currency exchange rates and fluctuations in new business growth. Remaining performance obligation is also impacted by acquisitions. Unbilled portions of the remaining performance obligation denominated in foreign currencies are revalued each period based on the period end exchange rates. For multi-year subscription agreements billed annually, the associated unbilled balance and corresponding remaining performance obligation are typically high at the beginning of the contract period, zero just prior to renewal, and increase if the agreement is renewed. Low remaining performance obligation attributable to a particular subscription agreement is often associated with an impending renewal but may not be an indicator of the likelihood of renewal or future revenue from such customer. Changes in contract duration or the timing of delivery of professional services can impact remaining performance obligation as well as the allocation between current and non-current remaining performance obligation.\n10-K.txt:L1131: Results of Operations\n10-K.txt:L1132: The following tables set forth selected data for each of the periods indicated (in millions):\n10-K.txt:L1133: 4\n10-K.txt:L1134: Fiscal Year Ended January 31,\n10-K.txt:L1135: 2026\n10-K.txt:L1136: % of Total Revenues\n10-K.txt:L1137: 2025\n10-K.txt:L1138: % of Total Revenues\n10-K.txt:L1139: 2024\n10-K.txt:L1140: % of Total Revenues\n10-K.txt:L1141: Revenues:\n10-K.txt:L1142: Subscription and support\n10-K.txt:L1192: 32,255\n10-K.txt:L1193: 78\n10-K.txt:L1194: 29,252\n10-K.txt:L1195: 77\n10-K.txt:L1196: 26,316\n10-K.txt:L1197: 75\n10-K.txt:L1198: Operating expenses (1)(2):\n10-K.txt:L1199: Research and development\n10-K.txt:L1200: 5,993\n10-K.txt:L1201: 15\n10-K.txt:L1202: 5,493\n10-K.txt:L1203: 15\n10-K.txt:L1204: 4,906\n10-K.txt:L1205: 14\n10-K.txt:L1206: Sales and marketing\n10-K.txt:L1207: 14,345\n10-K.txt:L1208: 35\n10-K.txt:L1209: 13,257\n10-K.txt:L1210: 35\n10-K.txt:L1211: 12,877\n10-K.txt:L1212: 37\n10-K.txt:L1213: General and administrative\n10-K.txt:L1214: 3,000\n10-K.txt:L1215: 7\n10-K.txt:L1380: Remaining performance obligation represents contracted revenue that has not yet been recognized, which includes unearned revenue and unbilled amounts that will be recognized as revenue in future periods.\n10-K.txt:L1381: Fiscal Year Ended January 31, 2026 and 2025\n10-K.txt:L1382: Revenues\n10-K.txt:L1383: Fiscal Year Ended January 31,\n10-K.txt:L1384: Variance\n10-K.txt:L1385: (in millions)\n10-K.txt:L1386: 2026\n10-K.txt:L1387: 2025\n10-K.txt:L1388: Dollars\n10-K.txt:L1389: Percent\n10-K.txt:L1390: Subscription and support\n10-K.txt:L1391: $\n10-K.txt:L1395: $\n10-K.txt:L1396: 3,709\n10-K.txt:L1397: 10\n10-K.txt:L1398: %\n10-K.txt:L1399: Professional services and other\n10-K.txt:L1400: 2,137\n10-K.txt:L1401: 2,216\n10-K.txt:L1402: (79)\n10-K.txt:L1403: (4)\n10-K.txt:L1404: Total revenues\n10-K.txt:L1405: $\n10-K.txt:L1406: 41,525\n10-K.txt:L1407: $\n10-K.txt:L1408: 37,895\n10-K.txt:L1409: $\n10-K.txt:L1410: 3,630\n10-K.txt:L1411: 10\n10-K.txt:L1418: Subscription and Support Revenues by Service Offering\n10-K.txt:L1419: (1)\n10-K.txt:L1420: Subscription and support revenues consisted of the following (in millions):\n10-K.txt:L1421: Fiscal Year Ended January 31,\n10-K.txt:L1422: 2026\n10-K.txt:L1423: As a % of Total Subscription and Support Revenues\n10-K.txt:L1424: 2025\n10-K.txt:L1425: As a % of Total Subscription and Support Revenues\n10-K.txt:L1426: Growth Rate\n10-K.txt:L1427: Agentforce Sales\n10-K.txt:L1428: $\n10-K.txt:L1429: 9,028\n10-K.txt:L1441: 9,054\n10-K.txt:L1442: 25\n10-K.txt:L1443: 8\n10-K.txt:L1444: Agentforce 360 Platform, Slack and Other (2)\n10-K.txt:L1445: 8,882\n10-K.txt:L1446: 22\n10-K.txt:L1447: 7,247\n10-K.txt:L1448: 21\n10-K.txt:L1449: 23\n10-K.txt:L1450: Agentforce Marketing and Agentforce Commerce\n10-K.txt:L1451: 5,428\n10-K.txt:L1452: 14\n10-K.txt:L1453: 5,281\n10-K.txt:L1454: 15\n10-K.txt:L1455: 3\n10-K.txt:L1456: Agentforce Integration and Agentforce Analytics\n10-K.txt:L1457: 6,232\n10-K.txt:L1458: 16\n10-K.txt:L1459: 5,775\n10-K.txt:L1460: 16\n10-K.txt:L1461: 8\n10-K.txt:L1462: Total\n10-K.txt:L1463: $\n10-K.txt:L1466: %\n10-K.txt:L1467: $\n10-K.txt:L1468: 35,679\n10-K.txt:L1469: 100\n10-K.txt:L1470: %\n10-K.txt:L1471: 10\n10-K.txt:L1472: %\n10-K.txt:L1473: (1) In the third quarter of fiscal 2026, we renamed our service offerings to reference Agentforce. There were no changes in the allocation of revenue between these service offerings as a result of this change.\n10-K.txt:L1474: (2) Agentforce 360 Platform, Slack and Other revenue for the year ended January 31, 2026 includes $388 million in subscription and support revenue from Informatica, Inc. (\u201cInformatica\u201d), which we acquired in November 2025.\n10-K.txt:L1475: Agentforce Integration and Agentforce Analytics subscription and support revenues include revenues from term software licenses, which are recognized at the point in time when the software is made available to the customer. Therefore, we expect these offerings to experience greater volatility in revenues period to period compared to our other service offerings and recent revenue trends may not be indicative of future performance. Additionally, as we transition customers within the Agentforce Integration and Agentforce Analytics offering from term software licenses to subscription based services, revenue associated with such customers will generally be recognized ratably over the contract term, which we expect may potentially result in less revenue in the period the customer transitions but incremental revenues over the remaining term.\n10-K.txt:L1476: Revenues\n10-K.txt:L1477: by Geography\n10-K.txt:L1478: Fiscal Year Ended January 31,\n10-K.txt:L1479: (in millions)\n10-K.txt:L1480: 2026\n10-K.txt:L1481: As a % of Total Revenues\n10-K.txt:L1482: 2025\n10-K.txt:L1483: As a % of Total Revenues\n10-K.txt:L1484: Growth Rate\n10-K.txt:L1485: Americas\n10-K.txt:L1486: $\n10-K.txt:L1487: 27,193\n10-K.txt:L1488: 65\n10-K.txt:L1489: %\n10-K.txt:L1490: $\n10-K.txt:L1491: 25,143\n10-K.txt:L1492: 67\n10-K.txt:L1493: %\n10-K.txt:L1494: 8\n10-K.txt:L1495: %\n10-K.txt:L1496: Europe\n10-K.txt:L1497: 10,017\n10-K.txt:L1498: 25\n10-K.txt:L1499: 8,891\n10-K.txt:L1500: 23\n10-K.txt:L1501: 13\n10-K.txt:L1502: Asia Pacific\n10-K.txt:L1503: 4,315\n10-K.txt:L1504: 10\n10-K.txt:L1505: 3,861\n10-K.txt:L1506: 10\n10-K.txt:L1507: 12\n10-K.txt:L1508: Total\n10-K.txt:L1509: $\n10-K.txt:L1710: The net cash used in financing activities during fiscal 2026 was primarily related to $12.6 billion used for repurchases of common stock and $1.6\u00a0billion related to payments of dividends and equivalents, partially offset by $6.0 billion of proceeds from the Informatica credit agreements and $1.0\u00a0billion of proceeds from equity plans.\n10-K.txt:L1711: The net cash used in financing activities during fiscal 2025 was primarily related to $7.8 billion used for repurchases of common stock, $1.5 billion related to payments of dividends and $1.0 billion related to repayments of debt, partially offset by $6.0 billion from proceeds of the issuance of debt and $1.5 billion from proceeds from equity plans.\n10-K.txt:L1712: Debt\n10-K.txt:L1713: As of\u00a0January 31, 2026, we had senior unsecured debt outstanding, with maturities starting in April 2028 and extending through July 2061 with a total carrying value of $8.4\u00a0billion. We were in compliance with all debt covenants as of January 31, 2026.\n10-K.txt:L1714: In October 2024, we entered into a Credit Agreement with the lenders and issuing lenders party thereto, and Bank of America, N.A., as administrative agent (the \u201cRevolving Loan Credit Agreement\u201d). The Revolving Loan Credit Agreement replaced the Credit Agreement, dated December 23, 2020 (as amended, the \u201cPrior Credit Agreement\u201d), among us, the lenders and the issuing lenders party thereto, and Citibank, N.A., as administrative agent, which provided for a $3.0 billion unsecured revolving credit facility that was scheduled to mature on December 23, 2025. There were no outstanding borrowings under the Prior Credit Agreement. The Revolving Loan Credit Agreement provides for a $5.0 billion Credit Facility and matures in\n10-K.txt:L1715: 47\n10-K.txt:L1716: Table of Contents\n10-K.txt:L1717: October 2029. We may use the proceeds of future borrowings under the Credit Facility for general corporate purposes. There were no outstanding borrowings under the Credit Facility as of January 31, 2026.\n10-K.txt:L1718: In June 2025, we entered into a 364-day Credit Agreement that provided us with the ability to borrow up to $4.0 billion (the \u201c364-day Informatica Credit Agreement\u201d) and a three-year Credit Agreement that provides us with the ability to borrow up to $2.0 billion (the \u201cThree-year Informatica Credit Agreement\u201d and, together with the 364-day Informatica Credit Agreement, the \u201cInformatica Credit Agreements\u201d), both on an unsecured basis, to finance a portion of the cash consideration for the acquisition of Informatica, the repayment of certain debt of Informatica and the payment of fees, costs and expenses related thereto. In November 2025, as part of the acquisition of Informatica, we borrowed the full $6.0 billion available under the credit facilities associated with the Informatica Credit Agreements, which was outstanding as of January 31, 2026.\n10-K.txt:L1719: We do not have any special purpose entities and we do not engage in off-balance sheet financing arrangements.\n10-K.txt:L1720: Share Repurchase Program\n10-K.txt:L1721: Our Board of Directors (the \u201cBoard\u201d) authorized a program to repurchase shares of the Company's common stock (the \"Share Repurchase Program\"), which commenced in August 2022. In September 2025, the Board authorized an additional $20.0 billion in repurchases under the Share Repurchase Program, for an aggregate total authorized of $50.0 billion. The Share Repurchase Program does not have a fixed expiration date and does not obligate us to acquire any specific number of shares.\n10-K.txt:L1722: We repurchased the following under the Share Repurchase Program (in millions, except average price per share):\n10-K.txt:L1723: 2026\n10-K.txt:L1724: 2025\n10-K.txt:L1725: 2024\n10-K.txt:L1726: Shares\n10-K.txt:L3220: Unearned Revenue\n10-K.txt:L3221: Unearned revenue represents amounts that have been invoiced in advance of revenue recognition and is recognized as revenue when transfer of control to customers has occurred or services have been provided. The unearned revenue balance does not represent the total contract value of annual or multi-year, noncancellable subscription agreements. The unearned revenue balance is influenced by several factors, including seasonality, the compounding effects of renewals, invoice duration, invoice timing, dollar size and new business linearity within the quarter.\n10-K.txt:L3222: The change in unearned revenue was as follows (in millions):\n10-K.txt:L3223: Fiscal Year Ended January 31,\n10-K.txt:L3224: 2026\n10-K.txt:L3225: 2025\n10-K.txt:L3226: Unearned revenue, beginning of period\n10-K.txt:L3227: $\n10-K.txt:L3228: 20,743\n10-K.txt:L3229: $\n10-K.txt:L3230: 19,003\n10-K.txt:L3231: Billings and other (1)\n10-K.txt:L3326: 4\n10-K.txt:L3327: 0\n10-K.txt:L3328: 622\n10-K.txt:L3329: Municipal securities\n10-K.txt:L3330: 17\n10-K.txt:L3331: 0\n10-K.txt:L3332: 0\n10-K.txt:L3333: 17\n10-K.txt:L3334: Commercial paper\n10-K.txt:L3335: 30\n10-K.txt:L3336: 0\n10-K.txt:L3337: 0\n10-K.txt:L3338: 30\n10-K.txt:L3339: Covered bonds\n10-K.txt:L3340: 1\n10-K.txt:L3341: 0\n10-K.txt:L3342: 0",
+    "earnings_release_Ex99-1.txt": "earnings_release_Ex99-1.txt:L8: Subscription & support revenue growth accelerates Y/Y, excluding Informatica;\nearnings_release_Ex99-1.txt:L9: Raises midpoint of FY27 revenue guidance by $75M, $175M in CC\nearnings_release_Ex99-1.txt:L10: SAN FRANCISCO, Calif. - December 2, 2026 -\nearnings_release_Ex99-1.txt:L11: Salesforce (NYSE: CRM), the world's #1 AI CRM, today announced results for its third quarter fiscal 2027 ended October 31, 2026.\nearnings_release_Ex99-1.txt:L12: Third\nearnings_release_Ex99-1.txt:L13: Quarter\nearnings_release_Ex99-1.txt:L14: Financial Highlights\nearnings_release_Ex99-1.txt:L15: \u2022\nearnings_release_Ex99-1.txt:L16: Current remaining performance obligation (\"cRPO\") of $33.6 billion, up 14% year-over-year (\"Y/Y\") and 15% in constant currency (\"CC\")\nearnings_release_Ex99-1.txt:L17: \u2022\nearnings_release_Ex99-1.txt:L18: Remaining performance obligation of $65.3 billion, up 10% Y/Y\nearnings_release_Ex99-1.txt:L19: \u2022\nearnings_release_Ex99-1.txt:L20: Subscription and support revenue of $11.1 billion, up 14% Y/Y and in CC, including $454 million Informatica contribution\nearnings_release_Ex99-1.txt:L21: \u2022\nearnings_release_Ex99-1.txt:L22: Revenue of $11.6 billion, up 13% Y/Y and in CC, including $470 million Informatica contribution\nearnings_release_Ex99-1.txt:L23: \u2022\nearnings_release_Ex99-1.txt:L24: GAAP operating margin of 22.8% and non-GAAP operating margin of 36.4%\nearnings_release_Ex99-1.txt:L25: \u2022\nearnings_release_Ex99-1.txt:L26: GAAP diluted net income per share of $2.47, up 13% Y/Y and non-GAAP diluted net income per share of $4.14, up 27% Y/Y\nearnings_release_Ex99-1.txt:L27: \u2022\nearnings_release_Ex99-1.txt:L28: Operating cash flow of $1.6 billion, down (29%) Y/Y, and free cash flow of $1.5 billion, down (33%) Y/Y\nearnings_release_Ex99-1.txt:L29: \u2022\nearnings_release_Ex99-1.txt:L30: Returned $366 million in dividends to shareholders\nearnings_release_Ex99-1.txt:L31: \u2022\nearnings_release_Ex99-1.txt:L32: Completed the final settlement of $25 billion accelerated share repurchase (\u201cASR\u201d), bringing the total shares repurchased under the ASR to 133 million shares, representing a 14% reduction in shares outstanding\nearnings_release_Ex99-1.txt:L33: \u201cWe delivered another exceptional quarter. Revenue was the highest in our history. We achieved record margin and cRPO, and record cash flow over the last 12 months. Adoption and consumption of our AI products are accelerating, and smart, targeted acquisitions are bringing frontier AI products to our customers and generational talent to Salesforce,\u201d said Marc Benioff, Chair and CEO, Salesforce. \u201cOur momentum is built around three powerful pillars. First, our agentic applications are unlocking trapped value and empowering humans and agents to achieve business outcomes never before possible. Second, our trusted agentic infrastructure lets any agent, built anywhere, do real work in the enterprise. Third, Salesforce Intelligence delivers sovereign intelligence that learns from every agent interaction to improve accuracy, performance, and results. Each pillar is a catalyst for customer success. We\u2019ve never been better positioned to help our customers become agentic enterprises, and our opportunity has never been greater.\u201d\nearnings_release_Ex99-1.txt:L34: \u201cWe delivered a record third quarter and the reacceleration in organic growth we committed to last year,\u201d said Robin Washington, President and Chief Operating and Financial Officer, Salesforce. \u201cReflecting our strong execution, we're raising the midpoint of our full-year revenue guidance by $75 million in nominal currency and $175 million in constant currency. Salesforce is delivering business outcomes with AI, and you can see it in our results: Slack new logos grew 41% year-over-year and customers with new bookings over $10 million were up 167% year-over-year, while premium license mix rose nearly 30% quarter-over-quarter.\u201d\nearnings_release_Ex99-1.txt:L35: Salesforce Company Highlights\nearnings_release_Ex99-1.txt:L36: \u2022\nearnings_release_Ex99-1.txt:L37: Slackbot reached over 2 million monthly active users, up 75% quarter-over-quarter (\"Q/Q\")\nearnings_release_Ex99-1.txt:L38: \u2022\nearnings_release_Ex99-1.txt:L39: Led by the new Max edition, premium license mix grew nearly 30% Q/Q to approximately 6% of Sales and Service Cloud licenses\nearnings_release_Ex99-1.txt:L40: \u2022\nearnings_release_Ex99-1.txt:L41: Over 220 customers spent $1 million plus on new bookings in the quarter, up 27% Y/Y, including 8 customers that spent over $10 million, up 167% Y/Y\nearnings_release_Ex99-1.txt:L42: \u2022\nearnings_release_Ex99-1.txt:L43: Weekly calls to Salesforce Model Context Protocol (\"MCP\") servers grew more than 6x Q/Q, as AIforce helps customers expand usage on new interfaces\nearnings_release_Ex99-1.txt:L44: \u2022\nearnings_release_Ex99-1.txt:L45: In Q3, Data 360 ingested 177 trillion records, up 461% Y/Y, including 146 trillion via Zero Copy, up 873% Y/Y, and processed 26 terabytes of unstructured data\nearnings_release_Ex99-1.txt:L46: \u2022\nearnings_release_Ex99-1.txt:L47: 15.2 billion Agentic Work Units (\u201cAWUs\u201d) delivered to date across the Salesforce Platform, with 7.2 billion in Q3, which now includes our latest Agents, Fin and Qualified\nearnings_release_Ex99-1.txt:L48: Guidance\nearnings_release_Ex99-1.txt:L49: With the U.S. dollar strengthening in Q3, Salesforce now expects a reduced currency tailwind for the business relative to prior guidance. This currency movement has been incorporated into the Company's updated guidance.\nearnings_release_Ex99-1.txt:L50: \u2022\nearnings_release_Ex99-1.txt:L51: Initiates fourth quarter FY27 revenue guidance of $12.14 billion to $12.29 billion, up 8% - 10% Y/Y and 9% - 10% in CC\nearnings_release_Ex99-1.txt:L52: \u2022\nearnings_release_Ex99-1.txt:L53: Raises midpoint of full year FY27 revenue guidance by $75M, $175M in CC, now expects full year FY27 revenue of $46.25 billion to $46.40 billion, up 11% - 12% Y/Y and approximately 11% in CC, including slightly above 3 points (\"pts\") Informatica contribution.\nearnings_release_Ex99-1.txt:L54: \u2022\nearnings_release_Ex99-1.txt:L55: Maintains full year FY27 subscription and support revenue growth guidance of slightly above 12% Y/Y and raises to slightly above 12% in CC, including slightly above 3pts Informatica contribution\nearnings_release_Ex99-1.txt:L56: \u2022\nearnings_release_Ex99-1.txt:L57: Updates full year FY27 GAAP operating margin guidance to 20.0%, and maintains non-GAAP operating margin guidance of 34.3%\nearnings_release_Ex99-1.txt:L58: \u2022\nearnings_release_Ex99-1.txt:L59: Maintains full year FY27 operating cash flow growth guidance and free cash flow growth guidance of approximately 4% - 5% Y/Y\nearnings_release_Ex99-1.txt:L60: Salesforce's guidance includes GAAP and non-GAAP financial measures. The following tables summarize Salesforce's guidance for the fourth quarter fiscal 2027 and full-year fiscal 2027:\nearnings_release_Ex99-1.txt:L61: Q4 FY27 Guidance\nearnings_release_Ex99-1.txt:L62: GAAP\nearnings_release_Ex99-1.txt:L63: Non-GAAP\nearnings_release_Ex99-1.txt:L64: (1)\nearnings_release_Ex99-1.txt:L65: Revenue\nearnings_release_Ex99-1.txt:L69: (2)\nearnings_release_Ex99-1.txt:L70: 8% - 10%\nearnings_release_Ex99-1.txt:L71: 9% - 10% CC, ($50M) Y/Y FX\nearnings_release_Ex99-1.txt:L72: Diluted net income per share\nearnings_release_Ex99-1.txt:L73: $1.42 - $1.44\nearnings_release_Ex99-1.txt:L74: $3.39 - $3.41\nearnings_release_Ex99-1.txt:L75: Current remaining performance obligation growth\nearnings_release_Ex99-1.txt:L76: (3)\nearnings_release_Ex99-1.txt:L77: Approximately 9%\nearnings_release_Ex99-1.txt:L78: Approximately 10% CC,\nearnings_release_Ex99-1.txt:L79: ($300M) Y/Y FX\nearnings_release_Ex99-1.txt:L80: Full Year FY27 Guidance\nearnings_release_Ex99-1.txt:L81: GAAP\nearnings_release_Ex99-1.txt:L82: Non-GAAP\nearnings_release_Ex99-1.txt:L83: (1)\nearnings_release_Ex99-1.txt:L84: Revenue\nearnings_release_Ex99-1.txt:L85: $46.25 - $46.40 billion\nearnings_release_Ex99-1.txt:L288: (Unaudited)\nearnings_release_Ex99-1.txt:L289: 3\nearnings_release_Ex99-1.txt:L290: Three Months Ended October 31,\nearnings_release_Ex99-1.txt:L291: Nine Months Ended October 31,\nearnings_release_Ex99-1.txt:L292: 2026\nearnings_release_Ex99-1.txt:L293: 2025\nearnings_release_Ex99-1.txt:L294: 2026\nearnings_release_Ex99-1.txt:L295: 2025\nearnings_release_Ex99-1.txt:L296: Revenues:\nearnings_release_Ex99-1.txt:L297: Subscription and support\nearnings_release_Ex99-1.txt:L298: $\nearnings_release_Ex99-1.txt:L299: 11,100\nearnings_release_Ex99-1.txt:L303: 32,513\nearnings_release_Ex99-1.txt:L304: $\nearnings_release_Ex99-1.txt:L305: 28,713\nearnings_release_Ex99-1.txt:L306: Professional services and other\nearnings_release_Ex99-1.txt:L307: 530\nearnings_release_Ex99-1.txt:L308: 533\nearnings_release_Ex99-1.txt:L309: 1,595\nearnings_release_Ex99-1.txt:L310: 1,611\nearnings_release_Ex99-1.txt:L311: Total revenues\nearnings_release_Ex99-1.txt:L312: 11,630\nearnings_release_Ex99-1.txt:L313: 10,259\nearnings_release_Ex99-1.txt:L314: 34,108\nearnings_release_Ex99-1.txt:L315: 30,324\nearnings_release_Ex99-1.txt:L316: Cost of revenues (1)(2):\nearnings_release_Ex99-1.txt:L317: Subscription and support\nearnings_release_Ex99-1.txt:L318: 1,984\nearnings_release_Ex99-1.txt:L319: 1,665\nearnings_release_Ex99-1.txt:L361: 18,973\nearnings_release_Ex99-1.txt:L362: 17,100\nearnings_release_Ex99-1.txt:L363: Income from operations\nearnings_release_Ex99-1.txt:L364: 2,657\nearnings_release_Ex99-1.txt:L365: 2,188\nearnings_release_Ex99-1.txt:L366: 7,335\nearnings_release_Ex99-1.txt:L367: 6,462\nearnings_release_Ex99-1.txt:L368: Interest expense\nearnings_release_Ex99-1.txt:L369: (467)\nearnings_release_Ex99-1.txt:L370: (67)\nearnings_release_Ex99-1.txt:L371: (1,257)\nearnings_release_Ex99-1.txt:L372: (202)\nearnings_release_Ex99-1.txt:L373: Gains on strategic investments, net\nearnings_release_Ex99-1.txt:L374: 482\nearnings_release_Ex99-1.txt:L375: 263\nearnings_release_Ex99-1.txt:L376: 3,653\nearnings_release_Ex99-1.txt:L377: 206\nearnings_release_Ex99-1.txt:L378: Other income, net\nearnings_release_Ex99-1.txt:L403: $\nearnings_release_Ex99-1.txt:L404: 2.50\nearnings_release_Ex99-1.txt:L405: $\nearnings_release_Ex99-1.txt:L406: 2.20\nearnings_release_Ex99-1.txt:L407: $\nearnings_release_Ex99-1.txt:L408: 9.19\nearnings_release_Ex99-1.txt:L409: $\nearnings_release_Ex99-1.txt:L410: 5.77\nearnings_release_Ex99-1.txt:L411: Diluted net income per share (3)\nearnings_release_Ex99-1.txt:L412: $\nearnings_release_Ex99-1.txt:L413: 2.47\nearnings_release_Ex99-1.txt:L414: $\nearnings_release_Ex99-1.txt:L415: 2.19\nearnings_release_Ex99-1.txt:L416: $\nearnings_release_Ex99-1.txt:L417: 9.15\nearnings_release_Ex99-1.txt:L418: $\nearnings_release_Ex99-1.txt:L419: 5.73\nearnings_release_Ex99-1.txt:L1118: July 31, 2026\nearnings_release_Ex99-1.txt:L1119: Compared to Three Months\nearnings_release_Ex99-1.txt:L1120: Ended July 31, 2025\nearnings_release_Ex99-1.txt:L1121: Three Months Ended\nearnings_release_Ex99-1.txt:L1122: October 31, 2025\nearnings_release_Ex99-1.txt:L1123: Compared to Three Months\nearnings_release_Ex99-1.txt:L1124: Ended October 31, 2024\nearnings_release_Ex99-1.txt:L1125: Apps\nearnings_release_Ex99-1.txt:L1126: 9%\nearnings_release_Ex99-1.txt:L1127: 8%\nearnings_release_Ex99-1.txt:L1128: 7%\nearnings_release_Ex99-1.txt:L1129: Data 360, Platform, and Other\nearnings_release_Ex99-1.txt:L1130: 26%\nearnings_release_Ex99-1.txt:L1131: 20%\nearnings_release_Ex99-1.txt:L1132: 13%\nearnings_release_Ex99-1.txt:L1133: Total growth\nearnings_release_Ex99-1.txt:L1134: 14%\nearnings_release_Ex99-1.txt:L1135: 11%\nearnings_release_Ex99-1.txt:L1136: 9%\nearnings_release_Ex99-1.txt:L1137: Revenue constant currency growth rates by geographical region, excluding the impacts of hedging gains, were as follows:\nearnings_release_Ex99-1.txt:L1138: Three Months Ended\nearnings_release_Ex99-1.txt:L1543: (in millions)\nearnings_release_Ex99-1.txt:L1544: (Unaudited)\nearnings_release_Ex99-1.txt:L1545: Three Months Ended October 31,\nearnings_release_Ex99-1.txt:L1546: Nine Months Ended October 31,\nearnings_release_Ex99-1.txt:L1547: 2026\nearnings_release_Ex99-1.txt:L1548: 2025\nearnings_release_Ex99-1.txt:L1549: 2026\nearnings_release_Ex99-1.txt:L1550: 2025\nearnings_release_Ex99-1.txt:L1551: GAAP net cash provided by operating activities\nearnings_release_Ex99-1.txt:L1552: $\nearnings_release_Ex99-1.txt:L1553: 1,634\nearnings_release_Ex99-1.txt:L1554: $\nearnings_release_Ex99-1.txt:L1555: 2,316\nearnings_release_Ex99-1.txt:L1556: $\nearnings_release_Ex99-1.txt:L1557: 9,604\nearnings_release_Ex99-1.txt:L1558: $\nearnings_release_Ex99-1.txt:L1559: 9,532\nearnings_release_Ex99-1.txt:L1560: Capital expenditures\nearnings_release_Ex99-1.txt:L1561: (168)"
+  }
+}

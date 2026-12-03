@@ -1,0 +1,14 @@
+{
+  "part": "Verifier 1",
+  "requested_outputs": [
+    "nodes/Verifier_1/output.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Verifier_1/output.json",
+      "sha256": "2b01fcbbe95496529e618307d232df24a655b55f47d4578da660c63a11707057"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

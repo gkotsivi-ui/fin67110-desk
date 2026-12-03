@@ -1,0 +1,14 @@
+{
+  "part": "Research Analyst 1",
+  "requested_outputs": [
+    "nodes/Research_Analyst_1/input.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Research_Analyst_1/input.json",
+      "sha256": "9c2f4ff5b2a109bddbbd9e6d73e7ae59b5804c7040d539e81656875f63bb2c74"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

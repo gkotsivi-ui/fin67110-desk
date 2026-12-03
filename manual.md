@@ -55,12 +55,17 @@ part before it saved; no part calls another; the hook guards each step.]
 
 ## The live record
 
-| Week | Ticker | Release the report read | Filing time, "Accepted" on EDGAR (ET) | Commit, and its time (ET) | Inside the 24-hour window |
-|---|---|---|---|---|---|
-| Week 4 | CSCO | 8-K 0000858877-26-000170, Exhibit 99.1 | 2026-11-12 16:06:24 | `88015f7`, 2026-11-13 13:17:26 | yes, 21.2 hours after the release |
-| Week 5 | NVDA | 8-K 0001045810-26-000088, Exhibit 99.1 | 2026-11-17 16:20:51 | `f55b170`, 2026-11-18 08:52:43 | yes, 16.5 hours after the release |
-| Week 6 | [ ] | | | | |
-| Week 7 | [ ] | | | | |
+| Week | Ticker | Release the report read | Accepted (ET) | Window closes (ET) | Commit | Commit time (ET) | After the release | Inside the window |
+|---|---|---|---|---|---|---|---|---|
+| Week 4 | CSCO | 8-K 0000858877-26-000170, Exhibit 99.1 [exhibit991pressrelease-q1f.htm](https://www.sec.gov/Archives/edgar/data/858877/000085887726000170/exhibit991pressrelease-q1f.htm) | 2026-11-12 16:06:24 | 2026-11-13 16:06:24 | `88015f7` | 2026-11-13 13:17:26 | 21.2 hours | yes |
+| Week 5 | NVDA | 8-K 0001045810-26-000088, Exhibit 99.1 [q3fy27pr.htm](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm) | 2026-11-17 16:20:51 | 2026-11-18 16:20:51 | `f55b170` | 2026-11-18 08:52:43 | 16.5 hours | yes |
+| Week 6 | WDAY | 8-K 0001327811-26-000057, Exhibit 99.1 [wday-10312026x991.htm](https://www.sec.gov/Archives/edgar/data/1327811/000132781126000057/wday-10312026x991.htm) | 2026-11-24 16:01:55 | 2026-11-25 16:01:55 | `ec23d8c` | 2026-11-25 08:11:10 | 16.2 hours | yes |
+| Week 7 | CRM | 8-K 0001108524-26-000258, Exhibit 99.1 [crm-q3fy27xexhibit991.htm](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm) | 2026-12-02 16:06:37 | 2026-12-03 16:06:37 | `d0f9171` | 2026-12-03 08:19:43 | 16.2 hours | yes |
+
+Weeks with a report inside its window: 4 of 4 (Week 4, Week 5, Week 6, Week 7). The top tier needs 3.
+
+Table printed by `python live_record.py --offline` on 2026-12-03 at 08:37 Eastern. Offline, the Accepted
+times are the ones each report's first line prints, not checked on SEC EDGAR in that run.
 
 `python live_record.py` makes this table from each report's first line, the 8-K's "Accepted" time on SEC
 EDGAR, and the commit that first added the report ([docs/live-record.md](docs/live-record.md)). The reports
@@ -88,7 +93,17 @@ were the only two live reports].
 `python hit_rate.py runs/live` scores each saved view against the price's first reaction after the filing.
 On 2026-11-19 it scored none: both live reports predate the worksheet, so neither has a view.
 
-[The hit-rate table, from Week 6 on.]
+| Run | Ticker | Filing time | View time | Direction | Reaction | Agreement | Timing |
+|---|---|---|---|---|---|---|---|
+| CRM_2026-12-03_08-07-23.550263 | CRM | 2026-12-02T16:06:37-05:00 | 2026-12-03T08:18:24.566751-05:00 | not computed | not available | — |  |
+| CSCO_20261113_093231 | CSCO | 2026-11-12T16:06:24-05:00 | not computed | not computed | not available | — |  |
+| NVDA_20261118_084439 | NVDA | 2026-11-17T16:20:51-05:00 | not computed | not computed | not available | — |  |
+| WDAY_2026-11-25_07-43-45.358652 | WDAY | 2026-11-24T16:01:55-05:00 | 2026-11-25T07:54:14.403457-05:00 | not computed | not available | — |  |
+
+Agreements: 0/0 (not computed); excludes after rows, views not computed, and unavailable reactions.
+
+Table printed by `python hit_rate.py runs/live --offline` on 2026-12-03 at 08:37 Eastern. `--offline` reads
+saved reactions only and writes nothing.
 
 [The base rate under it, from WRDS: Greg runs it; no WRDS value enters an AI tool.]
 

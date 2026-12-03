@@ -1,0 +1,36 @@
+{
+  "reads": [
+    {
+      "file": "pick.json",
+      "sha256": "00aa76b1b2d8158806b0a800cfda0ce771f37e1674f62a2050567ea432547347"
+    },
+    {
+      "file": "spinoff_status.json",
+      "sha256": "d37ed0564e6142794921d94f6a2aa113c0a21396a556b9ae318912dddf6c123a"
+    },
+    {
+      "file": "facts.json",
+      "sha256": "97c4956335f6e9a0b803128a44df13771c0dfc9db76a7a536a6180f4cc40d302"
+    },
+    {
+      "file": "calculated_facts.json",
+      "sha256": "118b45c4404f74c1241f74c90b84134598ac6ce38d006e3d227eb9294b2b65d0"
+    },
+    {
+      "file": "pick.json",
+      "sha256": "00aa76b1b2d8158806b0a800cfda0ce771f37e1674f62a2050567ea432547347"
+    },
+    {
+      "file": "spinoff_status.json",
+      "sha256": "d37ed0564e6142794921d94f6a2aa113c0a21396a556b9ae318912dddf6c123a"
+    },
+    {
+      "file": "facts.json",
+      "sha256": "97c4956335f6e9a0b803128a44df13771c0dfc9db76a7a536a6180f4cc40d302"
+    },
+    {
+      "file": "calculated_facts.json",
+      "sha256": "118b45c4404f74c1241f74c90b84134598ac6ce38d006e3d227eb9294b2b65d0"
+    }
+  ]
+}

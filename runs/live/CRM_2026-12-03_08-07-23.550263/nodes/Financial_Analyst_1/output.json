@@ -1,0 +1,133 @@
+{
+  "contract": "claims",
+  "role": "Financial Analyst",
+  "claims": [
+    {
+      "id": "c1",
+      "fact": "cash_from_operations",
+      "which": "value"
+    },
+    {
+      "id": "c2",
+      "fact": "cash_from_operations",
+      "which": "prior_value"
+    },
+    {
+      "id": "c3",
+      "fact": "additions_to_property_and_equipment",
+      "which": "value"
+    },
+    {
+      "id": "c4",
+      "fact": "additions_to_property_and_equipment",
+      "which": "prior_value"
+    },
+    {
+      "id": "c5",
+      "computed": "free_cash_flow"
+    },
+    {
+      "id": "c6",
+      "computed": "operating_margin"
+    },
+    {
+      "id": "c7",
+      "computed": "return_on_average_equity"
+    },
+    {
+      "id": "c8",
+      "computed": "debt_to_equity"
+    },
+    {
+      "id": "c9",
+      "computed": "long_term_debt_with_current_portion"
+    },
+    {
+      "id": "c10",
+      "fact": "long_term_debt",
+      "which": "value"
+    },
+    {
+      "id": "c11",
+      "fact": "current_portion_of_long_term_debt",
+      "which": "value"
+    },
+    {
+      "id": "c12",
+      "fact": "stockholders_equity",
+      "which": "value"
+    },
+    {
+      "id": "c13",
+      "computed": "pe"
+    },
+    {
+      "id": "c14",
+      "fact": "diluted_eps",
+      "which": "value"
+    },
+    {
+      "id": "c15",
+      "fact": "diluted_eps",
+      "which": "prior_value"
+    },
+    {
+      "id": "c17",
+      "computed": "quarter_revenue_growth"
+    },
+    {
+      "id": "c20",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 28,
+      "quote": "down (29%) Y/Y",
+      "value": "(29%)"
+    },
+    {
+      "id": "c21",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 1553,
+      "quote": "1,634",
+      "value": "1,634"
+    },
+    {
+      "id": "c22",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 24,
+      "quote": "GAAP operating margin of 22.8%",
+      "value": "22.8%"
+    },
+    {
+      "id": "c24",
+      "fact": "net_income",
+      "which": "value"
+    },
+    {
+      "id": "c25",
+      "computed": "revenue_growth"
+    },
+    {
+      "id": "c26",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 32,
+      "quote": "Completed the final settlement of $25 billion accelerated share repurchase",
+      "value": "$25 billion"
+    },
+    {
+      "id": "c27",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 32,
+      "quote": "representing a 14% reduction in shares outstanding",
+      "value": "14%"
+    },
+    {
+      "id": "c28",
+      "file": "earnings_release_Ex99-1.txt",
+      "line": 57,
+      "quote": "Updates full year FY27 GAAP operating margin guidance to 20.0%",
+      "value": "20.0%"
+    }
+  ],
+  "template": "VALUATION INSIGHTS: Salesforce, Inc. (CRM), fiscal year ended 2026-01-31 (XBRL filing 0001108524-26-000060). The latest quarter covered is the three months ended 2026-10-31 (release accession 0001108524-26-000258).\n\nCash generation: SUPPORTED for the annual period, MIXED for the latest quarter. Operating cash flow (NetCashProvidedByUsedInOperatingActivities) was {c1} for the year ended 2026-01-31, compared with {c2} for the year ended 2025-01-31. Capital spending (PaymentsToAcquirePropertyPlantAndEquipment) was {c3}, compared with {c4} in the prior year. Free cash flow was {c5} (computed, rechecked given calculations: {c1} minus {c3}, both from filing 0001108524-26-000060). That free cash flow was well above net income (NetIncomeLoss) of {c24}. Capital needs are light because most operating cash is not reinvested in property and equipment.\n\n\nProfitability: MIXED. Operating margin was {c6} (computed, rechecked given calculations: OperatingIncomeLoss divided by RevenueFromContractWithCustomerExcludingAssessedTax, both for the period ended 2026-01-31). Annual revenue growth was {c25} (computed, rechecked given calculations; both revenue inputs use the same tag from filing 0001108524-26-000060). Return on average equity was {c7} (computed, rechecked given calculations: reported net income divided by the simple average of current and prior year-end StockholdersEquity). This return is modest because year-end equity of {c12} is large.\n\nThird-quarter revenue growth was {c17} (computed, rechecked given calculations from release lines 311-313). The release reports a quarterly GAAP operating margin of {c22} (line 24). However, full-year GAAP operating margin guidance was updated to {c28} (line 57). That guidance is close to the annual margin, not the quarterly peak.\n\nFunding risk: SUPPORTED as low. Debt to equity was {c8} (computed, rechecked given calculations: LongTermDebtNoncurrent of {c10} plus LongTermDebtCurrent of {c11}, divided by StockholdersEquity of {c12}, all for the period ended 2026-01-31). Long-term debt including the current portion totals {c9}. By definition, this ratio excludes short-term borrowings.\n\nThe short-term borrowings value is not available in the supplied XBRL data. The supplied 10-K passages include \"Commercial paper\" rows at 10-K.txt:L3334, L3407, L3673 and L3765, but they have no headers. The rows do not show whether they are investment holdings or borrowings, so short-term borrowings are not established by the supplied evidence, and no zero is inferred.\n\nThe current portion of long-term debt, {c11}, must be refinanced or repaid in the near term, but annual free cash flow of {c5} covers it. Noncontrolling interest income is also not available in the supplied XBRL data, and the supplied passages do not resolve it, so it is not established by the supplied evidence. Net income attributable to the parent uses the same NetIncomeLoss tag as net income.\n\nValuation: MIXED. P/E is {c13} (computed, rechecked given calculations: the official close from LSEG TR.PriceClose (CRM) at 2026-12-02T16:00:00-05:00, strictly before the filing at 2026-12-02T16:06:37-05:00, divided by annual diluted EPS (EarningsPerShareDiluted) of {c14} for the period ended 2026-01-31). Prior-year diluted EPS was {c15}. No peer P/E is available because the supplied peers set is empty. There is therefore no relative comparison, and a peer P/E has been requested.\n\nHeadline EPS needs context. The release says the company \"Completed the final settlement of {c26} accelerated share repurchase\", \"representing a {c27} reduction in shares outstanding\" (line 32). The release also states that, for the nine months ended October 31, 2026, gains on strategic investments raised GAAP diluted net income per share (line 491). The size of that effect has been requested as a saved value rather than cited here. The company's guidance \"assumes no change to the value of our strategic investment portfolio\" (line 193). A lower share count and non-operating gains will flatter forward GAAP EPS, so a multiple based on EPS says less about value than one based on free cash flow.\n\nWhat would change my view: Quarterly operating cash flow is {c21} (USD millions) for the latest quarter and is described as down {c20} year over year. If the next reported quarter shows another year-over-year decline, the EPS gains driven by the lower share count would not be backed by cash. That would move cash generation from supported to unsupported and weaken the support for the P/E of {c13}.\n\nInsight: The share reduction from the {c26} repurchase and the strategic-investment gains noted at release line 491 mean that the P/E of {c13} reflects a lower share count and non-operating gains more than cash. With quarterly operating cash flow down {c20} and debt including the current portion at {c9}, free cash flow of {c5} is the better measure of whether the valuation is earned.",
+  "draft": "VALUATION INSIGHTS: Salesforce, Inc. (CRM), fiscal year ended 2026-01-31 (XBRL filing 0001108524-26-000060). The latest quarter covered is the three months ended 2026-10-31 (release accession 0001108524-26-000258).\n\nCash generation: SUPPORTED for the annual period, MIXED for the latest quarter. Operating cash flow (NetCashProvidedByUsedInOperatingActivities) was $14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060] for the year ended 2026-01-31, compared with $13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060] for the year ended 2025-01-31. Capital spending (PaymentsToAcquirePropertyPlantAndEquipment) was $594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], compared with $658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060] in the prior year. Free cash flow was $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: $14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060] minus $594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060], both from filing 0001108524-26-000060). That free cash flow was well above net income (NetIncomeLoss) of $7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]. Capital needs are light because most operating cash is not reinvested in property and equipment.\n\n\nProfitability: MIXED. Operating margin was 20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: OperatingIncomeLoss divided by RevenueFromContractWithCustomerExcludingAssessedTax, both for the period ended 2026-01-31). Annual revenue growth was 9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations; both revenue inputs use the same tag from filing 0001108524-26-000060). Return on average equity was 12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: reported net income divided by the simple average of current and prior year-end StockholdersEquity). This return is modest because year-end equity of $59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060] is large.\n\nThird-quarter revenue growth was 13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"] (computed, rechecked given calculations from release lines 311-313). The release reports a quarterly GAAP operating margin of 22.8% [earnings_release_Ex99-1.txt:L24] (line 24). However, full-year GAAP operating margin guidance was updated to 20.0% [earnings_release_Ex99-1.txt:L57] (line 57). That guidance is close to the annual margin, not the quarterly peak.\n\nFunding risk: SUPPORTED as low. Debt to equity was 0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: LongTermDebtNoncurrent of $10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060] plus LongTermDebtCurrent of $4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], divided by StockholdersEquity of $59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060], all for the period ended 2026-01-31). Long-term debt including the current portion totals $14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]. By definition, this ratio excludes short-term borrowings.\n\nThe short-term borrowings value is not available in the supplied XBRL data. The supplied 10-K passages include \"Commercial paper\" rows at 10-K.txt:L3334, L3407, L3673 and L3765, but they have no headers. The rows do not show whether they are investment holdings or borrowings, so short-term borrowings are not established by the supplied evidence, and no zero is inferred.\n\nThe current portion of long-term debt, $4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], must be refinanced or repaid in the near term, but annual free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] covers it. Noncontrolling interest income is also not available in the supplied XBRL data, and the supplied passages do not resolve it, so it is not established by the supplied evidence. Net income attributable to the parent uses the same NetIncomeLoss tag as net income.\n\nValuation: MIXED. P/E is 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] (computed, rechecked given calculations: the official close from LSEG TR.PriceClose (CRM) at 2026-12-02T16:00:00-05:00, strictly before the filing at 2026-12-02T16:06:37-05:00, divided by annual diluted EPS (EarningsPerShareDiluted) of $7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] for the period ended 2026-01-31). Prior-year diluted EPS was $6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]. No peer P/E is available because the supplied peers set is empty. There is therefore no relative comparison, and a peer P/E has been requested.\n\nHeadline EPS needs context. The release says the company \"Completed the final settlement of $25 billion [earnings_release_Ex99-1.txt:L32] accelerated share repurchase\", \"representing a 14% [earnings_release_Ex99-1.txt:L32] reduction in shares outstanding\" (line 32). The release also states that, for the nine months ended October 31, 2026, gains on strategic investments raised GAAP diluted net income per share (line 491). The size of that effect has been requested as a saved value rather than cited here. The company's guidance \"assumes no change to the value of our strategic investment portfolio\" (line 193). A lower share count and non-operating gains will flatter forward GAAP EPS, so a multiple based on EPS says less about value than one based on free cash flow.\n\nWhat would change my view: Quarterly operating cash flow is 1,634 [earnings_release_Ex99-1.txt:L1553] (USD millions) for the latest quarter and is described as down (29%) [earnings_release_Ex99-1.txt:L28] year over year. If the next reported quarter shows another year-over-year decline, the EPS gains driven by the lower share count would not be backed by cash. That would move cash generation from supported to unsupported and weaken the support for the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060].\n\nInsight: The share reduction from the $25 billion [earnings_release_Ex99-1.txt:L32] repurchase and the strategic-investment gains noted at release line 491 mean that the P/E of 24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060] reflects a lower share count and non-operating gains more than cash. With quarterly operating cash flow down (29%) [earnings_release_Ex99-1.txt:L28] and debt including the current portion at $14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060], free cash flow of $14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060] is the better measure of whether the valuation is earned.",
+  "claim_attempts": 4
+}

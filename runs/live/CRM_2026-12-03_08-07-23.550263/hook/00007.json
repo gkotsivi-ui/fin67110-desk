@@ -1,0 +1,14 @@
+{
+  "part": "Data Step 2",
+  "requested_outputs": [
+    "nodes/Data_Step_2/output.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Data_Step_2/output.json",
+      "sha256": "370c32abf66362f64a948c2efc74a3e17b394a276e98577a60377fc006dc1f6c"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

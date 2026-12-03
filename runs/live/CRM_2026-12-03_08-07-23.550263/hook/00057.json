@@ -1,0 +1,59 @@
+{
+  "part": "worksheet",
+  "requested_outputs": [
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model input.json",
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model output.json",
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model raw response.json",
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263.json",
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263.md",
+    "view.json",
+    "timings/hook_worksheet_model_input__1796303904668990500.json",
+    "timings/reader_daily_closes_and_volumes_1796303926720480700.json",
+    "timings/reader_last_close_before_1796303904072026400.json",
+    "sources/prices/0d09c0f8844f75c2e3fa1e0f9f43a39387ad207fe165fc37c51d7c6881d955f7.json"
+  ],
+  "outputs": [
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model input.json",
+      "sha256": "f40b10d0649c687f018c6f4c291ef6d63c59056095912bd9608393a370f852c4"
+    },
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model output.json",
+      "sha256": "6acbb36c7f0164459eb07b917effcff00f76090dcbf02ccb3183e54228a5230f"
+    },
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model raw response.json",
+      "sha256": "f30067d62320327878bfb93c9129fa3fd60384a58f2eb762743e4c4c51defc4f"
+    },
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263.json",
+      "sha256": "6123bfe7f62f6bc898c2bdf7020b6da9e6f9c0cdd99838cf7af2afa369f7c296"
+    },
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263.md",
+      "sha256": "47878144bbcc6d709f09ed50fa1b18cc6bf7fc1f885ca56ba3ac289976051fef"
+    },
+    {
+      "path": "view.json",
+      "sha256": "b22e0b45d1f776c780d2508ccf47e522bd5726186a6caac3682634149369e3ca"
+    },
+    {
+      "path": "timings/hook_worksheet_model_input__1796303904668990500.json",
+      "sha256": "2411b0ae81a8fd926d521d017ef049c6e161684f97c5fe1f428ed2a357a8ed0e"
+    },
+    {
+      "path": "timings/reader_daily_closes_and_volumes_1796303926720480700.json",
+      "sha256": "2b99859e008111e01cc6c6b84233a44be1ab276aef121e31ad458b6a420ee7f0"
+    },
+    {
+      "path": "timings/reader_last_close_before_1796303904072026400.json",
+      "sha256": "2a0708998078f6822fea2676a7c131ec510c6809c4151d6d16b569aef6ae8cdd"
+    },
+    {
+      "path": "sources/prices/0d09c0f8844f75c2e3fa1e0f9f43a39387ad207fe165fc37c51d7c6881d955f7.json",
+      "sha256": "f3f29e1d2147dbc9c87572c85e9435979fcd5969f28ac0efc534a6d0facada44"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}
