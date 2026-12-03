@@ -34,6 +34,11 @@ claim an unexecuted component passed. If no errors were observed, say so and des
 
 List every observed error separately using these four fields:
 
+In both reports, give each field a bold label and its own paragraph. Put a blank line between fields.
+Keep the code location, observed behavior, expected behavior, cause, and effect in separate fields.
+Put evidence in a separate list. List AI instructions as individual bullets or numbered steps.
+Preserve finding identifiers, classifications, and evidence when making a formatting revision.
+
 1. **Type of error:** a specific, plain-language classification.
 2. **Where in the process:** the stage and relevant saved file, function, or output location.
 3. **Description:** what happened, what the evidence supports instead, and the affected output. Include

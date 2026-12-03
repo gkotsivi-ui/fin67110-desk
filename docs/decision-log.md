@@ -1,5 +1,30 @@
 # Decision log
 
+## 2026-12-03: readable fields in human and AI error reports
+
+- The user found that the downloaded Bloom Energy AI prompt rendered each finding as a large block.
+  Adjacent Markdown lines were joined into one paragraph. Both report templates now give each field
+  a bold label and a blank line. Code location, observed behavior, cause and effect remain separate fields.
+- Evidence uses a separate list. AI metadata uses separate paragraphs, introductory instructions use
+  bullets, and correction instructions use numbered steps. Error groups, identifiers, cause certainty,
+  evidence and the rule against corrections for unconfirmed findings are preserved.
+- The generated footer names the review software and recorded analysis model. It makes no claim of human
+  source verification, as the user requires. The associated footer assertion now checks that requirement.
+- Two synthetic tests first reproduced the paragraph-merging problem. They now pass by parsing the rendered
+  Markdown, checking separate labelled paragraphs, individual instruction items and preserved evidence.
+  All 38 review tests and all three footer tests passed.
+- Created human, AI and shared-findings revision 2 for the Bloom Energy practice record from its existing
+  shared findings. The two confirmed findings, one unconfirmed finding, identifiers, review time, checks
+  and limits are unchanged. Added separate formatting metadata that explicitly disclaims a new evidence
+  review. The original research artifacts, original reports and downloaded original retained their contents
+  and timestamps. A separately named copy of the new AI revision was saved to Downloads.
+- The running UI opens the new revision with separate field paragraphs. Both revised downloads returned
+  HTTP 200 and matched their saved files. No research rerun, provider call or financial-error repair occurred.
+- Required check_all.py ran 1093 tests, with two skipped. The same two earlier page-test problems remain:
+  the Windows-only ntpath helper referenced on macOS and the nested JSON error-message expectation.
+  Hooks, both skills, both seeded checks, the offline live-record check and the public scan passed.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
 ## 2026-12-03: open and download saved error reviews from the page
 
 - The user found that the UI did not offer downloads for existing intelligent review reports. The earlier

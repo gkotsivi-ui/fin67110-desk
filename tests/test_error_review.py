@@ -2,9 +2,11 @@
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
+import markdown
 from portable import symlink_or_skip
 from desk_error_review import Review, review_run, shown, snapshot, write_reports
 from error_review_evaluation import evaluate, put
@@ -66,6 +68,44 @@ class ReviewTests(unittest.TestCase):
         unconfirmed = ai.split("## Unconfirmed errors")[1]
         self.assertNotIn("Proposed test:", unconfirmed)
         self.assertEqual(before, snapshot(self.run))
+
+    def test_finding_fields_render_as_separate_labelled_paragraphs(self):
+        put(self.run, "run.log", "TypeError: a synthetic input failed\n")
+        result = review_run(self.run, self.history, 4, True, self.root,
+                            self.proposal(), "synthetic-model")
+        for kind in ("human", "ai"):
+            text = Path(result["outputs"][kind]).read_text(encoding="utf-8")
+            for finding in result["findings"]:
+                block = text.split(f"### {finding['id']}:", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+                rendered = ET.fromstring("<div>" + markdown.markdown(block) + "</div>")
+                paragraphs = rendered.findall(".//p")
+                for label in ("Type of error:", "Where in the process:", "Code location:",
+                              "Description:", "Observed behavior:", "Why it happened:", "Effect:"):
+                    matches = [p for p in paragraphs if p.find("strong") is not None
+                               and p.find("strong").text == label]
+                    self.assertEqual(len(matches), 1, (kind, finding["id"], label))
+                    self.assertEqual(len(matches[0].findall("strong")), 1)
+                self.assertIn(finding["description"], block)
+                self.assertIn(finding["cause"], block)
+                for ref in finding["evidence"]:
+                    self.assertIn(f"`{ref['path']}:{ref['line']}`", block)
+                if finding["status"] == "unconfirmed":
+                    self.assertNotIn("Required behavior:", block)
+                    self.assertNotIn("Proposed test:", block)
+
+    def test_ai_metadata_and_instructions_do_not_render_as_one_text_block(self):
+        put(self.run, "run.log", "TypeError: a synthetic input failed\n")
+        result = review_run(self.run, self.history, 4, True, self.root)
+        text = Path(result["outputs"]["ai"]).read_text(encoding="utf-8")
+        rendered = ET.fromstring("<div>" + markdown.markdown(text) + "</div>")
+        items = ["".join(item.itertext()) for item in rendered.findall(".//li")]
+        for instruction in ("Read the repository instructions before any change.",
+                            "Preserve all original live-run files.",
+                            "Run the relevant tests.", "Run the repository's required checks."):
+            self.assertIn(instruction, items)
+        for paragraph in rendered.findall(".//p"):
+            self.assertLessEqual(len(paragraph.findall("strong")), 1)
+        self.assertEqual(result["findings"][0]["cause"], "Unknown")
 
     def test_revisions_preserve_previous_reports_and_ids(self):
         a = review_run(self.run, self.history, 4, True, self.root, self.proposal(), "test")
