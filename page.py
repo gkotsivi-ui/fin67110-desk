@@ -37,6 +37,7 @@ NODES = ["inputs", "seeker", "pick", "team", "worksheet", "final report"]
 TICKER = re.compile(r"[A-Za-z][A-Za-z0-9.\-]{0,15}")
 FILED = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 PORT = 8765
+REVIEW_PREFIXES = {"human": "Error Documentation ", "ai": "AI Error Prompt "}
 
 
 class Run:
@@ -167,6 +168,60 @@ def network_path(value: str) -> bool:
         return False
     here = {str(root).replace("/", "\\").lower().rstrip("\\") for root in (ROOT, ROOT.resolve())}
     return not any(text == root or text.startswith(root + "\\") for root in here)
+
+
+def safe_review(value: str) -> Path | None:
+    """An existing error report inside a local run, independent of the current review job."""
+    if not value or network_path(value):
+        return None
+    try:
+        source = ROOT / value
+        if source.is_symlink():
+            return None
+        path = source.resolve()
+        if (ROOT.resolve() not in path.parents or path.suffix != ".md" or not path.is_file()
+                or not any(path.name.startswith(prefix) for prefix in REVIEW_PREFIXES.values())):
+            return None
+        review_folder(str(path.parent))
+        return path
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
+def review_entry(path: Path) -> dict[str, Any]:
+    """Pair matching human and AI reports without reading or regenerating their contents."""
+    prefix = next(p for p in REVIEW_PREFIXES.values() if path.name.startswith(p))
+    label = path.name[len(prefix):-3]
+    documents = {kind: safe_review(str(path.with_name(p + label + ".md")))
+                 for kind, p in REVIEW_PREFIXES.items()}
+    def relative(p):
+        return p.relative_to(ROOT.resolve()).as_posix() if p else None
+    return {"name": label, "folder": relative(path.parent), "path": relative(path),
+            **{kind: relative(p) for kind, p in documents.items()},
+            "time": max(p.stat().st_mtime for p in documents.values() if p)}
+
+
+def saved_reviews() -> list[dict[str, Any]]:
+    """Find reports in live, practice and legacy output runs, including nested practice batches."""
+    entries = {}
+    for base in (ROOT / "runs/live", ROOT / "runs/practice", OUTPUT):
+        for folder, directories, files in os.walk(base, followlinks=False):
+            directories[:] = [name for name in directories if not name.startswith(".")
+                              and name not in {"sources", "nodes", "docs"}
+                              and not (Path(folder) / name).is_symlink()]
+            for name in files:
+                if not any(name.startswith(prefix) for prefix in REVIEW_PREFIXES.values()):
+                    continue
+                path = safe_review(str(Path(folder) / name))
+                if path:
+                    try:
+                        entry = review_entry(path)
+                    except (OSError, ValueError):  # A file can disappear while the list is being read.
+                        continue
+                    key = entry["human"] or entry["ai"]
+                    entry["path"] = key
+                    entries[key] = entry
+    return sorted(entries.values(), key=lambda entry: entry["time"], reverse=True)
 
 
 def safe_report(relative: str) -> Path | None:
@@ -370,7 +425,8 @@ class Page(BaseHTTPRequestHandler):
             return
         url = urlparse(self.path)
         routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/report/download": self.route_report_download, "/runs": self.route_runs, "/setup": self.route_setup,
-                  "/review/status": self.route_review_status, "/review/download": self.route_review_download}
+                  "/review/status": self.route_review_status, "/review/download": self.route_review_download,
+                  "/review/saved": self.route_review_saved}
         handler = routes.get(url.path)
         if handler is None:
             self.send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
@@ -484,23 +540,47 @@ class Page(BaseHTTPRequestHandler):
         self.send_json({"done": job.done if job else True, "error": job.error if job else "",
                         "result": job.result if job and job.done else None})
 
+    def route_review_saved(self, query):
+        if "path" not in query:
+            self.send_json(saved_reviews())
+            return
+        path = safe_review(query["path"][0])
+        if path is None:
+            self.send_json({"error": "That saved error report is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
+        try:
+            entry = review_entry(path)
+            # Prefer the human report for the findings and evidence shown on the page.
+            text = render(ROOT / entry["human"] if entry["human"] else path)
+        except (OSError, UnicodeError, ValueError):
+            self.send_json({"error": "That saved error report could not be opened."}, HTTPStatus.NOT_FOUND)
+            return
+        self.send_json({"entry": entry, "html": text})
+
     def route_review_download(self, query):
-        job = REVIEW_JOB
         key = query.get("kind", [""])[0]
-        if not job or not job.done or not job.result or key not in {"human", "ai"}:
+        if key not in REVIEW_PREFIXES:
             self.send_json({"error": "No review document is available."}, HTTPStatus.NOT_FOUND)
             return
-        path = Path(job.result["outputs"][key])
-        # Serve only the exact output of the current review, not a user-supplied path.
-        prefix = "Error Documentation " if key == "human" else "AI Error Prompt "
-        if (path.is_symlink() or path.resolve().parent != job.folder.resolve()
-                or path.suffix != ".md" or not path.name.startswith(prefix)):
+        if "path" in query:
+            path = safe_review(query["path"][0])
+        else:
+            job = REVIEW_JOB
+            path = safe_review(job.result["outputs"][key]) if job and job.done and job.result else None
+            if path and path.parent != job.folder.resolve():
+                path = None
+        if path is None or not path.name.startswith(REVIEW_PREFIXES[key]):
             self.send_json({"error": "Invalid review output."}, HTTPStatus.NOT_FOUND)
             return
-        body = path.read_bytes()
+        try:
+            body = path.read_bytes()
+        except OSError:
+            self.send_json({"error": "That review document is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "text/markdown; charset=utf-8")
-        self.send_header("Content-Disposition", f'attachment; filename="{key}-error-report.md"')
+        self.send_header("Content-Disposition", f'attachment; filename="{key}-error-report.md"; filename*=UTF-8\'\''
+                         + quote(path.name, safe=""))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -620,6 +700,7 @@ PAGE = """<!doctype html>
           --ok: #6fd18f; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1c1c; --warn: #f2c66d; --warn-bg: #3a2f14; --now: #3a3416; }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 24px; margin: 0 0 4px; }
@@ -670,6 +751,7 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 <main>
 <h1>Equity research desk</h1>
 <p class="sub">Run this repository's seeker, team, worksheet, and blocking hook from one command.</p>
+<p><a href="#intelligent-review">Intelligent review assistant and downloads</a></p>
 <div id="setup" class="setup" hidden></div>
 
 <section class="card">
@@ -701,11 +783,20 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 </section>
 
 <section class="card">
-<div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><select id="saved"><option value="">Open a saved report</option></select></div>
+<div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><a href="#intelligent-review">Error review reports</a><select id="saved"><option value="">Open a saved report</option></select></div>
 <div id="report"><p class="empty">The verified team report and worksheet view appear here after the final output check passes.</p></div>
 </section>
-<section class="card">
-<h2>Review a saved run</h2>
+<section class="card" id="intelligent-review">
+<div class="report-head"><h2>Intelligent review assistant</h2>
+<select id="review-saved" aria-label="Open saved error reports"><option value="">Open saved error reports</option></select>
+<button id="review-refresh" type="button" class="quiet">Refresh saved reports</button></div>
+<p class="hint">Choose saved error reports to read the findings and download the human report or AI prompt. Opening reports does not run a new review.</p>
+<p id="review-message" role="status"></p>
+<div id="review-downloads" class="report-head" hidden>
+<a id="review-download-human" hidden download>Download human report</a>
+<a id="review-download-ai" hidden download>Download AI prompt</a>
+</div>
+<h3>Review a saved run</h3>
 <p class="hint">Save review reports in the run folder while preserving its original research files. Findings do not authorize repairs.</p>
 <form id="review-form">
 <div class="row">
@@ -716,11 +807,6 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 <p class="hint">Model review sends saved SEC evidence to your configured provider and uses your API key. Code checks work offline.</p>
 <button id="review-start" type="submit">Review saved run</button>
 </form>
-<p id="review-message" role="status"></p>
-<div id="review-downloads" hidden>
-<a href="/review/download?kind=human" download>Download human report</a> ·
-<a href="/review/download?kind=ai" download>Download AI prompt</a>
-</div>
 <div id="review-results"></div>
 </section>
 </main>
@@ -729,6 +815,7 @@ const NODES = __NODES__;
 const $ = (s) => document.querySelector(s);
 let source = null;
 let reportRequest = 0;
+let reviewRequest = 0;
 
 function say(text, kind) { const m = $('#message'); m.textContent = text; m.className = 'message ' + kind; m.hidden = !text; }
 
@@ -871,22 +958,94 @@ function showReview(result) {
   result.limits.forEach((text) => { const li = document.createElement('li'); li.textContent = text; ul.append(li); });
   box.append(ul);
   ['This is a learning exercise, not financial advice.',
-   'AI assistance: OpenAI Codex and ' + result.metadata.model + '. I verified the sources myself; the judgments are mine.',
+   'AI assistance: ' + result.metadata.model + '. No human source verification is claimed.',
    'Any remaining errors are my own.'].forEach((text) => { const p = document.createElement('p'); p.textContent = text; box.append(p); });
 }
 
-async function pollReview() {
-  try {
-    const r = await fetch('/review/status'); const state = await r.json();
-    if (!state.done) { setTimeout(pollReview, 1000); return; }
-    $('#review-start').disabled = false;
-    $('#review-message').textContent = state.error || 'Review complete. Reports are in the run folder. Original research files were preserved.';
-    if (state.result) { showReview(state.result); $('#review-downloads').hidden = false; }
-  } catch (error) { $('#review-message').textContent = 'Cannot read review status.'; $('#review-start').disabled = false; }
+function clearReviewDownloads() {
+  reviewRequest++;
+  $('#review-downloads').hidden = true;
+  for (const kind of ['human', 'ai']) {
+    const link = $('#review-download-' + kind); link.hidden = true; link.removeAttribute('href');
+  }
 }
 
+function reviewDownloads(paths) {
+  let available = false;
+  for (const kind of ['human', 'ai']) {
+    const link = $('#review-download-' + kind);
+    link.hidden = !paths[kind];
+    if (paths[kind]) {
+      link.href = '/review/download?kind=' + kind + '&path=' + encodeURIComponent(paths[kind]);
+      available = true;
+    } else { link.removeAttribute('href'); }
+  }
+  $('#review-downloads').hidden = !available;
+}
+
+async function openSavedReview(path) {
+  clearReviewDownloads();
+  const request = reviewRequest;
+  $('#review-results').replaceChildren();
+  if (!path) { $('#review-message').textContent = 'Choose saved error reports or review a saved run.'; return; }
+  $('#review-message').textContent = 'Opening saved error reports.';
+  try {
+    const r = await fetch('/review/saved?path=' + encodeURIComponent(path));
+    if (!r.ok) throw new Error('Saved review unavailable');
+    const saved = await r.json();
+    if (request !== reviewRequest) return;
+    $('#review-results').innerHTML = saved.html;  // The server escapes the saved report before rendering it.
+    $('#review-folder').value = saved.entry.folder;
+    $('#review-number').value = '';
+    reviewDownloads(saved.entry);
+    $('#review-message').textContent = 'Saved error reports: ' + saved.entry.folder + '. No new review was run.'
+      + (!saved.entry.human ? ' No saved human report is available.' : '')
+      + (!saved.entry.ai ? ' No saved AI prompt is available.' : '');
+  } catch {
+    if (request === reviewRequest) $('#review-message').textContent = 'Those saved error reports could not be opened.';
+  }
+}
+
+async function savedReviews(openLatest = false, preferred = '') {
+  const r = await fetch('/review/saved');
+  if (!r.ok) throw new Error('Saved review list unavailable');
+  const reviews = await r.json();
+  const select = $('#review-saved'); const keep = select.value;
+  select.length = 1;
+  reviews.forEach((review) => {
+    const option = document.createElement('option'); option.value = review.path;
+    option.textContent = review.name + ' — ' + review.folder; select.append(option);
+  });
+  const match = preferred && reviews.find((review) => preferred.replaceAll('\\\\', '/').endsWith(review.path));
+  select.value = match ? match.path : reviews.some((review) => review.path === keep) ? keep : reviews[0]?.path || '';
+  if (openLatest) await openSavedReview(select.value);
+}
+
+async function pollReview(request) {
+  try {
+    const r = await fetch('/review/status'); const state = await r.json();
+    if (!state.done) { setTimeout(() => pollReview(request), 1000); return; }
+    $('#review-start').disabled = false;
+    if (request !== reviewRequest) { savedReviews().catch(() => {}); return; }
+    $('#review-message').textContent = state.error || 'Review complete. Reports are in the run folder. Original research files were preserved.';
+    if (state.result) {
+      showReview(state.result); reviewDownloads(state.result.outputs);
+      savedReviews(false, state.result.outputs.human).catch(() => {});
+    }
+  } catch (error) {
+    if (request === reviewRequest) $('#review-message').textContent = 'Cannot read review status.';
+    $('#review-start').disabled = false;
+  }
+}
+
+$('#review-saved').addEventListener('change', (e) => openSavedReview(e.target.value));
+$('#review-refresh').addEventListener('click', () => savedReviews(true).catch(() => {
+  $('#review-message').textContent = 'Cannot read saved error reports.';
+}));
+
 $('#review-form').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('#review-downloads').hidden = true; $('#review-results').replaceChildren();
+  e.preventDefault(); clearReviewDownloads(); $('#review-results').replaceChildren();
+  const request = reviewRequest;
   $('#review-start').disabled = true;
   try {
     const r = await fetch('/review', { method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -894,12 +1053,13 @@ $('#review-form').addEventListener('submit', async (e) => {
     const response = await r.json();
     if (!r.ok) { $('#review-message').textContent = response.error; $('#review-start').disabled = false; return; }
     $('#review-message').textContent = 'Review in progress. Original research files will remain unchanged.';
-    pollReview();
+    pollReview(request);
   } catch (error) { $('#review-message').textContent = 'Cannot start the review.'; $('#review-start').disabled = false; }
 });
 
 (async () => {
   graph(); saved(); setup();
+  savedReviews(true).catch(() => { $('#review-message').textContent = 'Cannot read saved error reports.'; });
   const s = await (await fetch('/status')).json();
   if (s.running) { $('#command').textContent = 'python ' + s.command; listen(); }
 })();

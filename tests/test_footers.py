@@ -1,4 +1,4 @@
-"""The course's three-line footer, word for word, in what the error review, the hit-rate table and the page write.
+"""Course footer lines and attribution in the error review, hit-rate table and page.
 
 On 2026-11-21 these three wrote their own second line ("No human source verification is claimed.", "Calculations
 use saved views and sourced closes.", or none), and the hit-rate table printed its footer before the agreement count.
@@ -35,9 +35,10 @@ class CourseFooter(unittest.TestCase):
 
     def test_the_page_review_shows_the_course_footer(self):
         source = (Path(__file__).resolve().parents[1] / "page.py").read_text(encoding="utf-8")
-        for line in (LINE_1, VERIFIED, LINE_3):
+        for line in (LINE_1, "No human source verification is claimed.", LINE_3):
             self.assertIn(line, source)
-        self.assertNotIn("No human source verification", source)
+        # An automated review must not claim that a person checked its sources.
+        self.assertNotIn(VERIFIED, source)
 
 
 if __name__ == "__main__":

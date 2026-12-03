@@ -177,10 +177,17 @@ and unconfirmed findings are counted separately. Its temporary practice runs nev
 Results are saved to `docs/error-review-evaluation.json`. These results measure synthetic rules, not
 live accuracy or model semantic accuracy. Full ASD-STE100 vocabulary compliance is not certified.
 
-Start `.venv-desk/bin/python page.py`, then use **Review a saved run**. Enter the run folder and its record
-number if necessary. Enable the model option to review patterns and conclusions. The page shows both
-error groups and their cited evidence, with separate downloads for the human report and AI prompt.
-It waits for an active desk job and has no repair execution action.
+Start `.venv-desk/bin/python page.py`, then find **Intelligent review assistant**. Use **Open saved error
+reports** to select an existing review, including nested practice runs and numbered revisions. The latest
+saved review opens automatically. Use **Download human report** and **Download AI prompt** to save the
+original Markdown files. Saved reports remain available after restarting the page. **Refresh saved reports**
+finds reviews created outside the page. Opening or downloading saved reports does not run a review or call a model.
+The shortcut at the top of the page takes you directly to the review downloads.
+
+To create a new review, use **Review a saved run**. Enter the run folder and its record number if necessary.
+Enable the model option to review patterns and conclusions. The page shows both error groups and their
+cited evidence. A missing report is identified as unavailable. Creating a review waits for an active desk
+job and has no repair execution action.
 
 The skill source is versioned in `skills/desk-error-review`. This computer's discoverable copy is
 installed at `~/.codex/skills/desk-error-review`. Invoke it as `$desk-error-review`.

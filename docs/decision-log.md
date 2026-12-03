@@ -1,5 +1,35 @@
 # Decision log
 
+## 2026-12-03: open and download saved error reviews from the page
+
+- The user found that the UI did not offer downloads for existing intelligent review reports. The earlier
+  implementation exposed only the completed ReviewJob held in server memory. Reviews written from the
+  command line or coding-agent session were inaccessible from the page, including after a server restart.
+- Added a saved-review selector, a refresh control, and separate human-report and AI-prompt links. The
+  newest saved review opens on page load. Reports in nested practice folders and numbered revisions are
+  discoverable. Shortcuts above the run form and beside the final report lead to the review downloads.
+- The saved-review routes read existing Markdown. Opening or downloading a report does not start a review,
+  call a provider, execute repairs, or create another revision. The human report shows the saved error groups
+  and evidence. Missing companion reports are disclosed and have no download link.
+- Downloads retain the original bytes and UTF-8 filenames. Only error-report filenames inside this
+  repository's run folders are eligible. External paths, network paths, symbolic-link documents, unrelated
+  files, and a report requested with the wrong kind are rejected. The current-job download URLs still work.
+- Selecting another report clears the previous links. A delayed response cannot restore an older selection.
+  The generated review display attributes the actual review model and does not claim human verification.
+  Updated its footer assertion to respect the user's existing requirement against that claim.
+- Four new synthetic HTTP checks failed before implementation because saved reviews returned HTTP 404.
+  All 11 review-page tests now pass, including six new HTTP tests and a Node test of the actual page script.
+  The JavaScript test covers startup, report switching, missing documents and delayed responses. The six
+  existing final-report download tests and 12 existing page tests also passed. No full browser test or
+  native Windows execution is claimed.
+- Required check_all.py ran 1091 tests, with two skipped. Its two pre-existing page-test problems remain:
+  a Windows-only ntpath helper referenced on macOS and the deeply nested JSON error-message expectation.
+  Hooks, both skills, both seeded checks, the offline live-record check and the public-file scan passed.
+- Restarted the idle local UI at its existing address. Its saved-review list contains 15 reviews. Both
+  latest Costco downloads returned HTTP 200 and exactly matched their saved files. Verified that all 29
+  existing error reports and the latest Costco status, final report and view retained bytes and timestamps.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
 ## 2026-12-01: Google AQ. and original AIza key formats
 
 - The user requested support for AQ. Google authorization keys while retaining original AIza keys on
