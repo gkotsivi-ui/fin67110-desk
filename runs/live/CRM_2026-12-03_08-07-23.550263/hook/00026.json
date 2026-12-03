@@ -1,0 +1,14 @@
+{
+  "part": "Financial Analyst 1",
+  "requested_outputs": [
+    "nodes/Financial_Analyst_1/input.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Financial_Analyst_1/input.json",
+      "sha256": "12ce02ff6a5bdee374141b77f2d39fc463d26648dcd92700a3c05a0f40eb296b"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

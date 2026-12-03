@@ -1,0 +1,14 @@
+{
+  "part": "Data Step 7",
+  "requested_outputs": [
+    "nodes/Data_Step_7/input.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Data_Step_7/input.json",
+      "sha256": "72f41ef0ecf02910c31356139e8db81dfedc00fce2ead1078003b35c418f0aba"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

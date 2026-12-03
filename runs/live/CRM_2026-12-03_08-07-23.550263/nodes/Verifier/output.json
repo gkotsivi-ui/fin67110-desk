@@ -1,0 +1,3282 @@
+{
+  "code_checks": [
+    {
+      "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L1007]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "claim": "95 percent [10-K.txt:L1059]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "claim": "(4) [10-K.txt:L1403]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L302]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L302]"
+    },
+    {
+      "claim": "20 percent [10-K.txt:L1018]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "claim": "19 percent [10-K.txt:L1020]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "claim": "5,993 [10-K.txt:L1200]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "5,993 [10-K.txt:L1200]"
+    },
+    {
+      "claim": "14,345 [10-K.txt:L1207]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14,345 [10-K.txt:L1207]"
+    },
+    {
+      "claim": "$9.6 billion [10-K.txt:L1051]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "claim": "$6.0 billion [10-K.txt:L1718]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "claim": "eight percent [10-K.txt:L1067]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "claim": "$72.4 billion [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "claim": "14 percent [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "claim": "$35.1 billion [10-K.txt:L1039]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "claim": "16 percent [10-K.txt:L1041]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "claim": "three percent [10-K.txt:L1053]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "23 [10-K.txt:L1449]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "23 [10-K.txt:L1449]"
+    },
+    {
+      "claim": "$388 million [10-K.txt:L1474]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "claim": "3 [10-K.txt:L1455]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 [10-K.txt:L1455]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "177 trillion [earnings_release_Ex99-1.txt:L45]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "177 trillion [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "claim": "461% [earnings_release_Ex99-1.txt:L45]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "461% [earnings_release_Ex99-1.txt:L45]"
+    },
+    {
+      "claim": "13 [10-K.txt:L1501]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13 [10-K.txt:L1501]"
+    },
+    {
+      "claim": "8 [10-K.txt:L1494]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "8 [10-K.txt:L1494]"
+    },
+    {
+      "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "claim": "$46.25 billion [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$46.25 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "$46.40 billion [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$46.40 billion [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "claim": "$1.6 billion [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$1.6 billion [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L77]"
+    },
+    {
+      "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "ten percent [10-K.txt:L1007]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "ten percent [10-K.txt:L1007]"
+    },
+    {
+      "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "20 percent [10-K.txt:L1018]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20 percent [10-K.txt:L1018]"
+    },
+    {
+      "claim": "19 percent [10-K.txt:L1020]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "19 percent [10-K.txt:L1020]"
+    },
+    {
+      "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "95 percent [10-K.txt:L1059]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "95 percent [10-K.txt:L1059]"
+    },
+    {
+      "claim": "eight percent [10-K.txt:L1067]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "eight percent [10-K.txt:L1067]"
+    },
+    {
+      "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$72.4 billion [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$72.4 billion [10-K.txt:L1037]"
+    },
+    {
+      "claim": "14 percent [10-K.txt:L1037]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14 percent [10-K.txt:L1037]"
+    },
+    {
+      "claim": "$35.1 billion [10-K.txt:L1039]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$35.1 billion [10-K.txt:L1039]"
+    },
+    {
+      "claim": "16 percent [10-K.txt:L1041]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "16 percent [10-K.txt:L1041]"
+    },
+    {
+      "claim": "three percent [10-K.txt:L1053]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "three percent [10-K.txt:L1053]"
+    },
+    {
+      "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L16]"
+    },
+    {
+      "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "10% [earnings_release_Ex99-1.txt:L18]"
+    },
+    {
+      "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]"
+    },
+    {
+      "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$470 million [earnings_release_Ex99-1.txt:L22]"
+    },
+    {
+      "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 points [earnings_release_Ex99-1.txt:L53]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L1126]"
+    },
+    {
+      "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "26% [earnings_release_Ex99-1.txt:L1130]"
+    },
+    {
+      "claim": "3 [10-K.txt:L1455]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "3 [10-K.txt:L1455]"
+    },
+    {
+      "claim": "$388 million [10-K.txt:L1474]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$388 million [10-K.txt:L1474]"
+    },
+    {
+      "claim": "(4) [10-K.txt:L1403]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(4) [10-K.txt:L1403]"
+    },
+    {
+      "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "30% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "6% [earnings_release_Ex99-1.txt:L39]"
+    },
+    {
+      "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "22.8% [earnings_release_Ex99-1.txt:L24]"
+    },
+    {
+      "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "20.0% [earnings_release_Ex99-1.txt:L57]"
+    },
+    {
+      "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(467) [earnings_release_Ex99-1.txt:L369]"
+    },
+    {
+      "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(67) [earnings_release_Ex99-1.txt:L370]"
+    },
+    {
+      "claim": "$9.6 billion [10-K.txt:L1051]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$9.6 billion [10-K.txt:L1051]"
+    },
+    {
+      "claim": "$6.0 billion [10-K.txt:L1718]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.0 billion [10-K.txt:L1718]"
+    },
+    {
+      "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "1,634 [earnings_release_Ex99-1.txt:L1553]"
+    },
+    {
+      "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "(29%) [earnings_release_Ex99-1.txt:L28]"
+    },
+    {
+      "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "$25 billion [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "14% [earnings_release_Ex99-1.txt:L32]"
+    },
+    {
+      "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]"
+    },
+    {
+      "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+      "status": "correct",
+      "reason": "Saved claim, source and rendering match; meaning requires verifier review.",
+      "correction": "",
+      "source": "9% [earnings_release_Ex99-1.txt:L77]"
+    }
+  ],
+  "model_checks": {
+    "contract": "verification",
+    "role": "Verifier",
+    "claims": [],
+    "template_checks": [
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c1"
+        },
+        "status": "correct",
+        "reason": "facts.json revenue fact (RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 total revenue. 10-K.txt:L1404-L1406 agrees.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c2"
+        },
+        "status": "correct",
+        "reason": "facts.json revenue prior_value (period end 2025-01-31, filing 0001108524-26-000060) supports FY2025 total revenue. 10-K.txt:L1408 agrees.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c3"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1004-L1008 gives the FY2026 year-over-year revenue increase from the MD&A highlights. The report attributes it to MD&A, which matches.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c6"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1059 gives the approximate share of total revenues from subscription and support for fiscal 2026. The meaning and period match.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c43"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1399-L1403 is the Professional services and other row. The cited value sits in the Percent variance column (header at 10-K.txt:L1389) for FY2026 versus FY2025. The report presents it as a percent change.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c7"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L302 says no customer exceeded this share of revenues in FY2026 or FY2025 or FY2024. The report states the threshold and all three fiscal years correctly.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c4"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1017-L1019 gives the approximate fiscal 2026 operating margin and defines it as income from operations divided by total revenue. The GAAP basis and period match.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c5"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1019-L1021 gives the approximate operating margin for the prior-year period (FY2025). The period matches.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c37"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1199-L1200 is the Research and development row for fiscal 2026 in the Results of Operations table. That table is in millions (10-K.txt:L1132), so the figure is a USD millions amount.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c38"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1206-L1207 is the Sales and marketing row for fiscal 2026, in millions per 10-K.txt:L1132. The saved operating-expense rows support calling it the largest operating expense.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c26"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1051 says the Informatica acquisition was completed in November 2025 for approximately this consideration.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c27"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1718 says the full amount available under the Informatica Credit Agreements was borrowed in November 2025 to finance part of the acquisition consideration. It was still outstanding as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c8"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1067 gives the approximate attrition rate as of January 31, 2026, excluding Slack self-service and current-year acquisitions. The report keeps both exclusions.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c9"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1036-L1037 gives approximate total remaining performance obligation as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c10"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1037 gives the year-over-year growth in total RPO as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c11"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1038-L1039 gives approximate current remaining performance obligation as of January 31, 2026. 10-K.txt:L1074 supports the report's definition of current RPO as revenue expected to be recognized over the following year.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c12"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1040-L1042 gives year-over-year cRPO growth as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c13"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1053 says foreign currency positively affected cRPO growth as of January 31, 2026 versus January 31, 2025, compared with constant currency. The meaning matches.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c14"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L16 gives cRPO at the end of the third quarter of fiscal 2027 (ended October 31, 2026, per L11).",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c15"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L16 gives Q3 FY2027 cRPO growth year over year on the nominal (not constant-currency) basis, which is the basis the report uses.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c16"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L18 gives total remaining performance obligation for Q3 FY2027.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c17"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L18 gives year-over-year growth in total RPO for Q3 FY2027.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c18"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1444-L1449 gives the Growth Rate column for the platform, Slack and Other subscription and support revenue row, FY2026 versus FY2025.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c20"
+        },
+        "status": "correct",
+        "reason": "Footnote 10-K.txt:L1474 says FY2026 revenue in the platform, Slack and Other offering includes this amount of Informatica subscription and support revenue.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c19"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1450-L1455 gives the Growth Rate column for Agentforce Marketing and Agentforce Commerce, FY2026 versus FY2025.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c21"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1125-L1126 is the Apps row, first column, in the growth-by-offering table. The constant-currency regional table follows at L1137. The other visible headers (L1118-L1124) are the July 31, 2026 quarter and the October 31, 2025 quarter. The Total growth row (L1134) matches the Q3 constant-currency subscription and support growth at L20, so the first column is the quarter ended October 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c22"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1129-L1130 is the data, platform, and other offering row, first column. That column is the quarter ended October 31, 2026, by the same column reasoning as Research Analyst c21.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c25"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L24 gives the Q3 FY2027 GAAP operating margin. The report uses the GAAP figure, not the non-GAAP one.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c23"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L39 says premium license mix grew 'nearly' this rate quarter over quarter. The report keeps the qualifier 'nearly'.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c24"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L39 gives premium licenses as an approximate share of Sales and Service Cloud licenses for Q3 FY2027.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c39"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L45 gives the number of records the data offering ingested in Q3.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c40"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L45 gives year-over-year growth in records ingested by the data offering in Q3.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c41"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1496-L1501 gives the Europe Growth Rate column, FY2026 versus FY2025.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c42"
+        },
+        "status": "correct",
+        "reason": "10-K.txt:L1485-L1494 gives the Americas Growth Rate column, FY2026 versus FY2025.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c32"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L22 gives Informatica's contribution to Q3 FY2027 total revenue.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c33"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 gives the low end of updated full-year FY2027 revenue guidance.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c34"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 gives the high end of updated full-year FY2027 revenue guidance.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c35"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 says FY2027 revenue guidance includes 'slightly above' this many points of Informatica contribution. The report keeps the qualifier.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c28"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L368-L369 is the Interest expense row, current-year quarter column (quarter ended October 31, 2026), USD millions.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c29"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L370 is the Interest expense row, prior-year quarter column (quarter ended October 31, 2025). The report presents it as the year-earlier figure.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c30"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives rounded operating cash flow for Q3 FY2027.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c31"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 FY2027 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c36"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L61 and L75-L77 give Q4 FY27 GAAP (nominal) cRPO growth guidance as approximately this rate, which matches the report's wording.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c1"
+        },
+        "status": "correct",
+        "reason": "facts.json cash_from_operations (NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c2"
+        },
+        "status": "correct",
+        "reason": "facts.json cash_from_operations prior_value (period end 2025-01-31, filing 0001108524-26-000060) supports FY2025 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c3"
+        },
+        "status": "correct",
+        "reason": "facts.json additions_to_property_and_equipment (PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31) supports FY2026 capital spending.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c4"
+        },
+        "status": "correct",
+        "reason": "facts.json additions_to_property_and_equipment prior_value (period end 2025-01-31) supports FY2025 capital spending.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c5"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics free_cash_flow. The definition is stated in the report: operating cash flow minus PaymentsToAcquirePropertyPlantAndEquipment, both FY2026 from filing 0001108524-26-000060.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c24"
+        },
+        "status": "correct",
+        "reason": "facts.json net_income (NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 net income. facts.json shows net_income_attributable_to_parent uses the same tag.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c6"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics operating_margin: OperatingIncomeLoss divided by total revenue, both FY2026. This is consistent with the 10-K definition at 10-K.txt:L1017.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c25"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics revenue_growth, which uses the same revenue tag for FY2026 versus FY2025 from filing 0001108524-26-000060.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c7"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics return_on_average_equity. The report states the method: NetIncomeLoss divided by the simple average of FY2026 and FY2025 year-end StockholdersEquity. That is the saved method among the alternative ROE definitions.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c12"
+        },
+        "status": "correct",
+        "reason": "facts.json stockholders_equity (StockholdersEquity, period end 2026-01-31) supports year-end equity.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c17"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics quarter_revenue_growth. It is computed from the Total revenues row at earnings_release_Ex99-1.txt:L311-L313, quarters ended October 31, 2026 and 2025. It is consistent with the rounded growth at L22.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c22"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L24 gives the Q3 FY2027 GAAP operating margin. The report labels it quarterly GAAP.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c28"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L57 gives updated full-year FY27 GAAP operating margin guidance. The report labels it guidance, not an actual result.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c8"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics debt_to_equity. The definition is stated and matches the saved one: LongTermDebtNoncurrent plus LongTermDebtCurrent over year-end StockholdersEquity, with short-term borrowings excluded. facts.json short_term_borrowings is null, and the report says so without assuming a zero.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c10"
+        },
+        "status": "correct",
+        "reason": "facts.json long_term_debt (LongTermDebtNoncurrent, period end 2026-01-31), labelled long-term debt excluding current maturities.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c11"
+        },
+        "status": "correct",
+        "reason": "facts.json current_portion_of_long_term_debt (LongTermDebtCurrent, period end 2026-01-31), labelled current maturities of long-term debt.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c9"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics long_term_debt_with_current_portion, the noncurrent and current pair from the same 10-K as of 2026-01-31.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c13"
+        },
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics pe. The price is facts.json market_price.selected_close (LSEG TR.PriceClose (CRM), close_time 2026-12-02T16:00:00-05:00), strictly before effective_filed_eastern 2026-12-02T16:06:37-05:00. The denominator is FY2026 GAAP diluted EPS (EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060). The report states the fiscal-year EPS basis, not trailing twelve months.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c14"
+        },
+        "status": "correct",
+        "reason": "facts.json diluted_eps (EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 GAAP diluted EPS. The 10-K income statement per-share row is not among the saved lines. The MD&A highlight at 10-K.txt:L1023-L1027 gives the same fiscal 2026 diluted figure.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c15"
+        },
+        "status": "correct",
+        "reason": "facts.json diluted_eps prior_value (period end 2025-01-31) supports FY2025 diluted EPS. This is consistent with 10-K.txt:L1028.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c26"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L32 says the final settlement of an accelerated share repurchase of this size was completed.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c27"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L32 gives the reduction in shares outstanding from the ASR.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c21"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1551-L1553 is GAAP net cash provided by operating activities for the quarter ended October 31, 2026, in millions per L1543. The report labels it USD millions.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c20"
+        },
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 FY2027 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c25"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c1. The source is facts.json revenue for the period ended 2026-01-31, and the report labels it FY2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c26"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c2. The source is facts.json revenue prior_value for the period ended 2025-01-31.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c27"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c3. 10-K.txt:L1007 is the MD&A FY2026 revenue growth figure.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c8"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c25, calculated_facts.json revenue_growth. It is consistent with the rounded MD&A growth at 10-K.txt:L1007.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c53"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c4. 10-K.txt:L1018 gives the approximate FY2026 operating margin.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c54"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c5. 10-K.txt:L1020 gives the approximate FY2025 operating margin.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c7"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c6, calculated_facts.json operating_margin, using the same definition as 10-K.txt:L1017.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c28"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c6. 10-K.txt:L1059 gives the fiscal 2026 share of revenue from subscription and support.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c29"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c8. 10-K.txt:L1067 gives attrition as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c1"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c1. facts.json cash_from_operations gives FY2026 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c2"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c2. facts.json cash_from_operations prior_value gives FY2025 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c3"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c3. facts.json PaymentsToAcquirePropertyPlantAndEquipment gives FY2026 capital spending.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c4"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c4. facts.json PaymentsToAcquirePropertyPlantAndEquipment prior_value gives FY2025 capital spending.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c5"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c5, calculated_facts.json free_cash_flow (operating cash flow minus capital spending, FY2026).",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c6"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c24. facts.json NetIncomeLoss gives FY2026 net income.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c30"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c9. 10-K.txt:L1037 gives total RPO as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c31"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c10. 10-K.txt:L1037 gives year-over-year total RPO growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c32"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c11. 10-K.txt:L1039 gives cRPO as of January 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c33"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c12. 10-K.txt:L1041 gives year-over-year cRPO growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c34"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c13. 10-K.txt:L1053 gives the foreign currency benefit to cRPO growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c35"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c14. earnings_release_Ex99-1.txt:L16 gives Q3 FY2027 cRPO.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c36"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c15. earnings_release_Ex99-1.txt:L16 gives nominal year-over-year cRPO growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c37"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c16. earnings_release_Ex99-1.txt:L18 gives Q3 FY2027 total RPO.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c38"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c17. earnings_release_Ex99-1.txt:L18 gives year-over-year total RPO growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c11"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c17, calculated_facts.json quarter_revenue_growth from earnings_release_Ex99-1.txt:L311-L313. The report notes that Informatica revenue is included, which agrees with L22.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c44"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c32. earnings_release_Ex99-1.txt:L22 gives Informatica's contribution to Q3 revenue.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c45"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c35. earnings_release_Ex99-1.txt:L53 says FY27 revenue guidance includes slightly above this many points from Informatica.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c40"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c21. earnings_release_Ex99-1.txt:L1126 is Apps constant-currency growth for the quarter ended October 31, 2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c41"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c22. earnings_release_Ex99-1.txt:L1130 is constant-currency growth for the data, platform, and other offering in the same quarter.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c42"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c19. 10-K.txt:L1455 gives FY2026 Agentforce Marketing and Agentforce Commerce growth.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c43"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c20. 10-K.txt:L1474 gives the Informatica subscription and support revenue inside the platform, Slack and Other offering for FY2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c52"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c43. 10-K.txt:L1403 is the professional services and other percent change for FY2026.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c50"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c23. earnings_release_Ex99-1.txt:L39 gives quarter-over-quarter growth in premium license mix, and the report keeps 'nearly'.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c51"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c24. earnings_release_Ex99-1.txt:L39 gives the premium share of Sales and Service Cloud licenses.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c12"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c22. earnings_release_Ex99-1.txt:L24 gives the Q3 GAAP operating margin.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c13"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c28. earnings_release_Ex99-1.txt:L57 gives FY27 GAAP operating margin guidance, and the report labels it guidance.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c14"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c8, calculated_facts.json debt_to_equity. The report states the year-end 2026-01-31 basis and that short-term borrowings are excluded.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c15"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c10. facts.json LongTermDebtNoncurrent is as of 2026-01-31.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c16"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c11. facts.json LongTermDebtCurrent is as of 2026-01-31.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c17"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c9, calculated_facts.json long_term_debt_with_current_portion.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c10"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c12. facts.json StockholdersEquity is as of 2026-01-31.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c48"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c28. earnings_release_Ex99-1.txt:L369 is interest expense for the quarter ended October 31, 2026, which is after the 2026-01-31 debt date as the report says.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c49"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c29. earnings_release_Ex99-1.txt:L370 is interest expense for the quarter ended October 31, 2025.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c46"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c26. 10-K.txt:L1051 gives the Informatica acquisition consideration.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c47"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c27. 10-K.txt:L1718 gives the borrowing under the Informatica Credit Agreements specifically, and the report limits the statement to those facilities.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c23"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c21. earnings_release_Ex99-1.txt:L1553 is GAAP operating cash flow for the quarter ended October 31, 2026, in USD millions.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c24"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c20. earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 operating cash flow.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c18"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c13, calculated_facts.json pe. The selected close (LSEG TR.PriceClose (CRM), 2026-12-02T16:00:00-05:00) is strictly before the effective filing time 2026-12-02T16:06:37-05:00 in facts.json market_price. The denominator is FY2026 diluted EPS.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c19"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c14. facts.json EarningsPerShareDiluted for period end 2026-01-31 is consistent with the MD&A at 10-K.txt:L1027.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c20"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c15. facts.json EarningsPerShareDiluted prior_value for period end 2025-01-31 is consistent with 10-K.txt:L1028.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c21"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c26. earnings_release_Ex99-1.txt:L32 gives the size of the accelerated share repurchase.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c22"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c27. earnings_release_Ex99-1.txt:L32 gives the reduction in shares outstanding.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c9"
+        },
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c7, calculated_facts.json return_on_average_equity, using the simple-average equity method.",
+        "correction": ""
+      },
+      {
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c39"
+        },
+        "status": "correct",
+        "reason": "Reference to Research Analyst c36. earnings_release_Ex99-1.txt:L77 gives nominal Q4 FY27 cRPO growth guidance, labelled approximate.",
+        "correction": ""
+      }
+    ],
+    "checks": [
+      {
+        "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json revenue fact (RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 total revenue. 10-K.txt:L1404-L1406 agrees.",
+        "correction": "",
+        "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c1"
+        }
+      },
+      {
+        "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json revenue prior_value (period end 2025-01-31, filing 0001108524-26-000060) supports FY2025 total revenue. 10-K.txt:L1408 agrees.",
+        "correction": "",
+        "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c2"
+        }
+      },
+      {
+        "claim": "ten percent [10-K.txt:L1007]",
+        "status": "correct",
+        "reason": "10-K.txt:L1004-L1008 gives the FY2026 year-over-year revenue increase from the MD&A highlights. The report attributes it to MD&A, which matches.",
+        "correction": "",
+        "source": "ten percent [10-K.txt:L1007]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c3"
+        }
+      },
+      {
+        "claim": "95 percent [10-K.txt:L1059]",
+        "status": "correct",
+        "reason": "10-K.txt:L1059 gives the approximate share of total revenues from subscription and support for fiscal 2026. The meaning and period match.",
+        "correction": "",
+        "source": "95 percent [10-K.txt:L1059]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c6"
+        }
+      },
+      {
+        "claim": "(4) [10-K.txt:L1403]",
+        "status": "correct",
+        "reason": "10-K.txt:L1399-L1403 is the Professional services and other row. The cited value sits in the Percent variance column (header at 10-K.txt:L1389) for FY2026 versus FY2025. The report presents it as a percent change.",
+        "correction": "",
+        "source": "(4) [10-K.txt:L1403]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c43"
+        }
+      },
+      {
+        "claim": "ten percent [10-K.txt:L302]",
+        "status": "correct",
+        "reason": "10-K.txt:L302 says no customer exceeded this share of revenues in FY2026 or FY2025 or FY2024. The report states the threshold and all three fiscal years correctly.",
+        "correction": "",
+        "source": "ten percent [10-K.txt:L302]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c7"
+        }
+      },
+      {
+        "claim": "20 percent [10-K.txt:L1018]",
+        "status": "correct",
+        "reason": "10-K.txt:L1017-L1019 gives the approximate fiscal 2026 operating margin and defines it as income from operations divided by total revenue. The GAAP basis and period match.",
+        "correction": "",
+        "source": "20 percent [10-K.txt:L1018]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c4"
+        }
+      },
+      {
+        "claim": "19 percent [10-K.txt:L1020]",
+        "status": "correct",
+        "reason": "10-K.txt:L1019-L1021 gives the approximate operating margin for the prior-year period (FY2025). The period matches.",
+        "correction": "",
+        "source": "19 percent [10-K.txt:L1020]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c5"
+        }
+      },
+      {
+        "claim": "5,993 [10-K.txt:L1200]",
+        "status": "correct",
+        "reason": "10-K.txt:L1199-L1200 is the Research and development row for fiscal 2026 in the Results of Operations table. That table is in millions (10-K.txt:L1132), so the figure is a USD millions amount.",
+        "correction": "",
+        "source": "5,993 [10-K.txt:L1200]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c37"
+        }
+      },
+      {
+        "claim": "14,345 [10-K.txt:L1207]",
+        "status": "correct",
+        "reason": "10-K.txt:L1206-L1207 is the Sales and marketing row for fiscal 2026, in millions per 10-K.txt:L1132. The saved operating-expense rows support calling it the largest operating expense.",
+        "correction": "",
+        "source": "14,345 [10-K.txt:L1207]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c38"
+        }
+      },
+      {
+        "claim": "$9.6 billion [10-K.txt:L1051]",
+        "status": "correct",
+        "reason": "10-K.txt:L1051 says the Informatica acquisition was completed in November 2025 for approximately this consideration.",
+        "correction": "",
+        "source": "$9.6 billion [10-K.txt:L1051]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c26"
+        }
+      },
+      {
+        "claim": "$6.0 billion [10-K.txt:L1718]",
+        "status": "correct",
+        "reason": "10-K.txt:L1718 says the full amount available under the Informatica Credit Agreements was borrowed in November 2025 to finance part of the acquisition consideration. It was still outstanding as of January 31, 2026.",
+        "correction": "",
+        "source": "$6.0 billion [10-K.txt:L1718]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c27"
+        }
+      },
+      {
+        "claim": "eight percent [10-K.txt:L1067]",
+        "status": "correct",
+        "reason": "10-K.txt:L1067 gives the approximate attrition rate as of January 31, 2026, excluding Slack self-service and current-year acquisitions. The report keeps both exclusions.",
+        "correction": "",
+        "source": "eight percent [10-K.txt:L1067]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c8"
+        }
+      },
+      {
+        "claim": "$72.4 billion [10-K.txt:L1037]",
+        "status": "correct",
+        "reason": "10-K.txt:L1036-L1037 gives approximate total remaining performance obligation as of January 31, 2026.",
+        "correction": "",
+        "source": "$72.4 billion [10-K.txt:L1037]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c9"
+        }
+      },
+      {
+        "claim": "14 percent [10-K.txt:L1037]",
+        "status": "correct",
+        "reason": "10-K.txt:L1037 gives the year-over-year growth in total RPO as of January 31, 2026.",
+        "correction": "",
+        "source": "14 percent [10-K.txt:L1037]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c10"
+        }
+      },
+      {
+        "claim": "$35.1 billion [10-K.txt:L1039]",
+        "status": "correct",
+        "reason": "10-K.txt:L1038-L1039 gives approximate current remaining performance obligation as of January 31, 2026. 10-K.txt:L1074 supports the report's definition of current RPO as revenue expected to be recognized over the following year.",
+        "correction": "",
+        "source": "$35.1 billion [10-K.txt:L1039]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c11"
+        }
+      },
+      {
+        "claim": "16 percent [10-K.txt:L1041]",
+        "status": "correct",
+        "reason": "10-K.txt:L1040-L1042 gives year-over-year cRPO growth as of January 31, 2026.",
+        "correction": "",
+        "source": "16 percent [10-K.txt:L1041]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c12"
+        }
+      },
+      {
+        "claim": "three percent [10-K.txt:L1053]",
+        "status": "correct",
+        "reason": "10-K.txt:L1053 says foreign currency positively affected cRPO growth as of January 31, 2026 versus January 31, 2025, compared with constant currency. The meaning matches.",
+        "correction": "",
+        "source": "three percent [10-K.txt:L1053]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c13"
+        }
+      },
+      {
+        "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L16 gives cRPO at the end of the third quarter of fiscal 2027 (ended October 31, 2026, per L11).",
+        "correction": "",
+        "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c14"
+        }
+      },
+      {
+        "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L16 gives Q3 FY2027 cRPO growth year over year on the nominal (not constant-currency) basis, which is the basis the report uses.",
+        "correction": "",
+        "source": "14% [earnings_release_Ex99-1.txt:L16]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c15"
+        }
+      },
+      {
+        "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L18 gives total remaining performance obligation for Q3 FY2027.",
+        "correction": "",
+        "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c16"
+        }
+      },
+      {
+        "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L18 gives year-over-year growth in total RPO for Q3 FY2027.",
+        "correction": "",
+        "source": "10% [earnings_release_Ex99-1.txt:L18]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c17"
+        }
+      },
+      {
+        "claim": "23 [10-K.txt:L1449]",
+        "status": "correct",
+        "reason": "10-K.txt:L1444-L1449 gives the Growth Rate column for the platform, Slack and Other subscription and support revenue row, FY2026 versus FY2025.",
+        "correction": "",
+        "source": "23 [10-K.txt:L1449]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c18"
+        }
+      },
+      {
+        "claim": "$388 million [10-K.txt:L1474]",
+        "status": "correct",
+        "reason": "Footnote 10-K.txt:L1474 says FY2026 revenue in the platform, Slack and Other offering includes this amount of Informatica subscription and support revenue.",
+        "correction": "",
+        "source": "$388 million [10-K.txt:L1474]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c20"
+        }
+      },
+      {
+        "claim": "3 [10-K.txt:L1455]",
+        "status": "correct",
+        "reason": "10-K.txt:L1450-L1455 gives the Growth Rate column for Agentforce Marketing and Agentforce Commerce, FY2026 versus FY2025.",
+        "correction": "",
+        "source": "3 [10-K.txt:L1455]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c19"
+        }
+      },
+      {
+        "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1125-L1126 is the Apps row, first column, in the growth-by-offering table. The constant-currency regional table follows at L1137. The other visible headers (L1118-L1124) are the July 31, 2026 quarter and the October 31, 2025 quarter. The Total growth row (L1134) matches the Q3 constant-currency subscription and support growth at L20, so the first column is the quarter ended October 31, 2026.",
+        "correction": "",
+        "source": "9% [earnings_release_Ex99-1.txt:L1126]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c21"
+        }
+      },
+      {
+        "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1129-L1130 is the data, platform, and other offering row, first column. That column is the quarter ended October 31, 2026, by the same column reasoning as Research Analyst c21.",
+        "correction": "",
+        "source": "26% [earnings_release_Ex99-1.txt:L1130]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c22"
+        }
+      },
+      {
+        "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L24 gives the Q3 FY2027 GAAP operating margin. The report uses the GAAP figure, not the non-GAAP one.",
+        "correction": "",
+        "source": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c25"
+        }
+      },
+      {
+        "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L39 says premium license mix grew 'nearly' this rate quarter over quarter. The report keeps the qualifier 'nearly'.",
+        "correction": "",
+        "source": "30% [earnings_release_Ex99-1.txt:L39]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c23"
+        }
+      },
+      {
+        "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L39 gives premium licenses as an approximate share of Sales and Service Cloud licenses for Q3 FY2027.",
+        "correction": "",
+        "source": "6% [earnings_release_Ex99-1.txt:L39]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c24"
+        }
+      },
+      {
+        "claim": "177 trillion [earnings_release_Ex99-1.txt:L45]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L45 gives the number of records the data offering ingested in Q3.",
+        "correction": "",
+        "source": "177 trillion [earnings_release_Ex99-1.txt:L45]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c39"
+        }
+      },
+      {
+        "claim": "461% [earnings_release_Ex99-1.txt:L45]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L45 gives year-over-year growth in records ingested by the data offering in Q3.",
+        "correction": "",
+        "source": "461% [earnings_release_Ex99-1.txt:L45]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c40"
+        }
+      },
+      {
+        "claim": "13 [10-K.txt:L1501]",
+        "status": "correct",
+        "reason": "10-K.txt:L1496-L1501 gives the Europe Growth Rate column, FY2026 versus FY2025.",
+        "correction": "",
+        "source": "13 [10-K.txt:L1501]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c41"
+        }
+      },
+      {
+        "claim": "8 [10-K.txt:L1494]",
+        "status": "correct",
+        "reason": "10-K.txt:L1485-L1494 gives the Americas Growth Rate column, FY2026 versus FY2025.",
+        "correction": "",
+        "source": "8 [10-K.txt:L1494]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c42"
+        }
+      },
+      {
+        "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L22 gives Informatica's contribution to Q3 FY2027 total revenue.",
+        "correction": "",
+        "source": "$470 million [earnings_release_Ex99-1.txt:L22]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c32"
+        }
+      },
+      {
+        "claim": "$46.25 billion [earnings_release_Ex99-1.txt:L53]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 gives the low end of updated full-year FY2027 revenue guidance.",
+        "correction": "",
+        "source": "$46.25 billion [earnings_release_Ex99-1.txt:L53]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c33"
+        }
+      },
+      {
+        "claim": "$46.40 billion [earnings_release_Ex99-1.txt:L53]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 gives the high end of updated full-year FY2027 revenue guidance.",
+        "correction": "",
+        "source": "$46.40 billion [earnings_release_Ex99-1.txt:L53]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c34"
+        }
+      },
+      {
+        "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L53 says FY2027 revenue guidance includes 'slightly above' this many points of Informatica contribution. The report keeps the qualifier.",
+        "correction": "",
+        "source": "3 points [earnings_release_Ex99-1.txt:L53]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c35"
+        }
+      },
+      {
+        "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L368-L369 is the Interest expense row, current-year quarter column (quarter ended October 31, 2026), USD millions.",
+        "correction": "",
+        "source": "(467) [earnings_release_Ex99-1.txt:L369]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c28"
+        }
+      },
+      {
+        "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L370 is the Interest expense row, prior-year quarter column (quarter ended October 31, 2025). The report presents it as the year-earlier figure.",
+        "correction": "",
+        "source": "(67) [earnings_release_Ex99-1.txt:L370]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c29"
+        }
+      },
+      {
+        "claim": "$1.6 billion [earnings_release_Ex99-1.txt:L28]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives rounded operating cash flow for Q3 FY2027.",
+        "correction": "",
+        "source": "$1.6 billion [earnings_release_Ex99-1.txt:L28]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c30"
+        }
+      },
+      {
+        "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 FY2027 operating cash flow.",
+        "correction": "",
+        "source": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c31"
+        }
+      },
+      {
+        "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L61 and L75-L77 give Q4 FY27 GAAP (nominal) cRPO growth guidance as approximately this rate, which matches the report's wording.",
+        "correction": "",
+        "source": "9% [earnings_release_Ex99-1.txt:L77]",
+        "target": {
+          "role": "Research Analyst",
+          "claim": "c36"
+        }
+      },
+      {
+        "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json cash_from_operations (NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 operating cash flow.",
+        "correction": "",
+        "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c1"
+        }
+      },
+      {
+        "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json cash_from_operations prior_value (period end 2025-01-31, filing 0001108524-26-000060) supports FY2025 operating cash flow.",
+        "correction": "",
+        "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c2"
+        }
+      },
+      {
+        "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json additions_to_property_and_equipment (PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31) supports FY2026 capital spending.",
+        "correction": "",
+        "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c3"
+        }
+      },
+      {
+        "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json additions_to_property_and_equipment prior_value (period end 2025-01-31) supports FY2025 capital spending.",
+        "correction": "",
+        "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c4"
+        }
+      },
+      {
+        "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics free_cash_flow. The definition is stated in the report: operating cash flow minus PaymentsToAcquirePropertyPlantAndEquipment, both FY2026 from filing 0001108524-26-000060.",
+        "correction": "",
+        "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c5"
+        }
+      },
+      {
+        "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json net_income (NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 net income. facts.json shows net_income_attributable_to_parent uses the same tag.",
+        "correction": "",
+        "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c24"
+        }
+      },
+      {
+        "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics operating_margin: OperatingIncomeLoss divided by total revenue, both FY2026. This is consistent with the 10-K definition at 10-K.txt:L1017.",
+        "correction": "",
+        "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c6"
+        }
+      },
+      {
+        "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics revenue_growth, which uses the same revenue tag for FY2026 versus FY2025 from filing 0001108524-26-000060.",
+        "correction": "",
+        "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c25"
+        }
+      },
+      {
+        "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics return_on_average_equity. The report states the method: NetIncomeLoss divided by the simple average of FY2026 and FY2025 year-end StockholdersEquity. That is the saved method among the alternative ROE definitions.",
+        "correction": "",
+        "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c7"
+        }
+      },
+      {
+        "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json stockholders_equity (StockholdersEquity, period end 2026-01-31) supports year-end equity.",
+        "correction": "",
+        "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c12"
+        }
+      },
+      {
+        "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics quarter_revenue_growth. It is computed from the Total revenues row at earnings_release_Ex99-1.txt:L311-L313, quarters ended October 31, 2026 and 2025. It is consistent with the rounded growth at L22.",
+        "correction": "",
+        "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c17"
+        }
+      },
+      {
+        "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L24 gives the Q3 FY2027 GAAP operating margin. The report labels it quarterly GAAP.",
+        "correction": "",
+        "source": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c22"
+        }
+      },
+      {
+        "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L57 gives updated full-year FY27 GAAP operating margin guidance. The report labels it guidance, not an actual result.",
+        "correction": "",
+        "source": "20.0% [earnings_release_Ex99-1.txt:L57]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c28"
+        }
+      },
+      {
+        "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics debt_to_equity. The definition is stated and matches the saved one: LongTermDebtNoncurrent plus LongTermDebtCurrent over year-end StockholdersEquity, with short-term borrowings excluded. facts.json short_term_borrowings is null, and the report says so without assuming a zero.",
+        "correction": "",
+        "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c8"
+        }
+      },
+      {
+        "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json long_term_debt (LongTermDebtNoncurrent, period end 2026-01-31), labelled long-term debt excluding current maturities.",
+        "correction": "",
+        "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c10"
+        }
+      },
+      {
+        "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json current_portion_of_long_term_debt (LongTermDebtCurrent, period end 2026-01-31), labelled current maturities of long-term debt.",
+        "correction": "",
+        "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c11"
+        }
+      },
+      {
+        "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics long_term_debt_with_current_portion, the noncurrent and current pair from the same 10-K as of 2026-01-31.",
+        "correction": "",
+        "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c9"
+        }
+      },
+      {
+        "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Matches calculated_facts.json metrics pe. The price is facts.json market_price.selected_close (LSEG TR.PriceClose (CRM), close_time 2026-12-02T16:00:00-05:00), strictly before effective_filed_eastern 2026-12-02T16:06:37-05:00. The denominator is FY2026 GAAP diluted EPS (EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060). The report states the fiscal-year EPS basis, not trailing twelve months.",
+        "correction": "",
+        "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c13"
+        }
+      },
+      {
+        "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json diluted_eps (EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060) supports FY2026 GAAP diluted EPS. The 10-K income statement per-share row is not among the saved lines. The MD&A highlight at 10-K.txt:L1023-L1027 gives the same fiscal 2026 diluted figure.",
+        "correction": "",
+        "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c14"
+        }
+      },
+      {
+        "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "facts.json diluted_eps prior_value (period end 2025-01-31) supports FY2025 diluted EPS. This is consistent with 10-K.txt:L1028.",
+        "correction": "",
+        "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c15"
+        }
+      },
+      {
+        "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L32 says the final settlement of an accelerated share repurchase of this size was completed.",
+        "correction": "",
+        "source": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c26"
+        }
+      },
+      {
+        "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L32 gives the reduction in shares outstanding from the ASR.",
+        "correction": "",
+        "source": "14% [earnings_release_Ex99-1.txt:L32]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c27"
+        }
+      },
+      {
+        "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L1551-L1553 is GAAP net cash provided by operating activities for the quarter ended October 31, 2026, in millions per L1543. The report labels it USD millions.",
+        "correction": "",
+        "source": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c21"
+        }
+      },
+      {
+        "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "status": "correct",
+        "reason": "earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 FY2027 operating cash flow.",
+        "correction": "",
+        "source": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "target": {
+          "role": "Financial Analyst",
+          "claim": "c20"
+        }
+      },
+      {
+        "claim": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c1. The source is facts.json revenue for the period ended 2026-01-31, and the report labels it FY2026.",
+        "correction": "",
+        "source": "$41.525 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c25"
+        }
+      },
+      {
+        "claim": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c2. The source is facts.json revenue prior_value for the period ended 2025-01-31.",
+        "correction": "",
+        "source": "$37.895 billion [XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c26"
+        }
+      },
+      {
+        "claim": "ten percent [10-K.txt:L1007]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c3. 10-K.txt:L1007 is the MD&A FY2026 revenue growth figure.",
+        "correction": "",
+        "source": "ten percent [10-K.txt:L1007]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c27"
+        }
+      },
+      {
+        "claim": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c25, calculated_facts.json revenue_growth. It is consistent with the rounded MD&A growth at 10-K.txt:L1007.",
+        "correction": "",
+        "source": "9.58% [saved calculated_facts.json#/metrics/revenue_growth; computed, rechecked given calculations; formula (41525000000 - 37895000000) / 37895000000; inputs: XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c8"
+        }
+      },
+      {
+        "claim": "20 percent [10-K.txt:L1018]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c4. 10-K.txt:L1018 gives the approximate FY2026 operating margin.",
+        "correction": "",
+        "source": "20 percent [10-K.txt:L1018]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c53"
+        }
+      },
+      {
+        "claim": "19 percent [10-K.txt:L1020]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c5. 10-K.txt:L1020 gives the approximate FY2025 operating margin.",
+        "correction": "",
+        "source": "19 percent [10-K.txt:L1020]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c54"
+        }
+      },
+      {
+        "claim": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c6, calculated_facts.json operating_margin, using the same definition as 10-K.txt:L1017.",
+        "correction": "",
+        "source": "20.06% [saved calculated_facts.json#/metrics/operating_margin; computed, rechecked given calculations; formula 8331000000 / 41525000000; inputs: XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c7"
+        }
+      },
+      {
+        "claim": "95 percent [10-K.txt:L1059]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c6. 10-K.txt:L1059 gives the fiscal 2026 share of revenue from subscription and support.",
+        "correction": "",
+        "source": "95 percent [10-K.txt:L1059]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c28"
+        }
+      },
+      {
+        "claim": "eight percent [10-K.txt:L1067]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c8. 10-K.txt:L1067 gives attrition as of January 31, 2026.",
+        "correction": "",
+        "source": "eight percent [10-K.txt:L1067]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c29"
+        }
+      },
+      {
+        "claim": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c1. facts.json cash_from_operations gives FY2026 operating cash flow.",
+        "correction": "",
+        "source": "$14.996 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c1"
+        }
+      },
+      {
+        "claim": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c2. facts.json cash_from_operations prior_value gives FY2025 operating cash flow.",
+        "correction": "",
+        "source": "$13.092 billion [XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c2"
+        }
+      },
+      {
+        "claim": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c3. facts.json PaymentsToAcquirePropertyPlantAndEquipment gives FY2026 capital spending.",
+        "correction": "",
+        "source": "$594 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c3"
+        }
+      },
+      {
+        "claim": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c4. facts.json PaymentsToAcquirePropertyPlantAndEquipment prior_value gives FY2025 capital spending.",
+        "correction": "",
+        "source": "$658 million [XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c4"
+        }
+      },
+      {
+        "claim": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c5, calculated_facts.json free_cash_flow (operating cash flow minus capital spending, FY2026).",
+        "correction": "",
+        "source": "$14.402 billion [saved calculated_facts.json#/metrics/free_cash_flow; computed, rechecked given calculations; formula 14996000000 - 594000000; inputs: XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c5"
+        }
+      },
+      {
+        "claim": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c24. facts.json NetIncomeLoss gives FY2026 net income.",
+        "correction": "",
+        "source": "$7.457 billion [XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c6"
+        }
+      },
+      {
+        "claim": "$72.4 billion [10-K.txt:L1037]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c9. 10-K.txt:L1037 gives total RPO as of January 31, 2026.",
+        "correction": "",
+        "source": "$72.4 billion [10-K.txt:L1037]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c30"
+        }
+      },
+      {
+        "claim": "14 percent [10-K.txt:L1037]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c10. 10-K.txt:L1037 gives year-over-year total RPO growth.",
+        "correction": "",
+        "source": "14 percent [10-K.txt:L1037]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c31"
+        }
+      },
+      {
+        "claim": "$35.1 billion [10-K.txt:L1039]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c11. 10-K.txt:L1039 gives cRPO as of January 31, 2026.",
+        "correction": "",
+        "source": "$35.1 billion [10-K.txt:L1039]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c32"
+        }
+      },
+      {
+        "claim": "16 percent [10-K.txt:L1041]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c12. 10-K.txt:L1041 gives year-over-year cRPO growth.",
+        "correction": "",
+        "source": "16 percent [10-K.txt:L1041]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c33"
+        }
+      },
+      {
+        "claim": "three percent [10-K.txt:L1053]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c13. 10-K.txt:L1053 gives the foreign currency benefit to cRPO growth.",
+        "correction": "",
+        "source": "three percent [10-K.txt:L1053]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c34"
+        }
+      },
+      {
+        "claim": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c14. earnings_release_Ex99-1.txt:L16 gives Q3 FY2027 cRPO.",
+        "correction": "",
+        "source": "$33.6 billion [earnings_release_Ex99-1.txt:L16]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c35"
+        }
+      },
+      {
+        "claim": "14% [earnings_release_Ex99-1.txt:L16]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c15. earnings_release_Ex99-1.txt:L16 gives nominal year-over-year cRPO growth.",
+        "correction": "",
+        "source": "14% [earnings_release_Ex99-1.txt:L16]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c36"
+        }
+      },
+      {
+        "claim": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c16. earnings_release_Ex99-1.txt:L18 gives Q3 FY2027 total RPO.",
+        "correction": "",
+        "source": "$65.3 billion [earnings_release_Ex99-1.txt:L18]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c37"
+        }
+      },
+      {
+        "claim": "10% [earnings_release_Ex99-1.txt:L18]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c17. earnings_release_Ex99-1.txt:L18 gives year-over-year total RPO growth.",
+        "correction": "",
+        "source": "10% [earnings_release_Ex99-1.txt:L18]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c38"
+        }
+      },
+      {
+        "claim": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c17, calculated_facts.json quarter_revenue_growth from earnings_release_Ex99-1.txt:L311-L313. The report notes that Informatica revenue is included, which agrees with L22.",
+        "correction": "",
+        "source": "13.36% [saved calculated_facts.json#/metrics/quarter_revenue_growth; computed, rechecked given calculations; formula (11630.0 - 10259.0) / 10259.0 * 100; inputs: earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"; earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c11"
+        }
+      },
+      {
+        "claim": "$470 million [earnings_release_Ex99-1.txt:L22]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c32. earnings_release_Ex99-1.txt:L22 gives Informatica's contribution to Q3 revenue.",
+        "correction": "",
+        "source": "$470 million [earnings_release_Ex99-1.txt:L22]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c44"
+        }
+      },
+      {
+        "claim": "3 points [earnings_release_Ex99-1.txt:L53]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c35. earnings_release_Ex99-1.txt:L53 says FY27 revenue guidance includes slightly above this many points from Informatica.",
+        "correction": "",
+        "source": "3 points [earnings_release_Ex99-1.txt:L53]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c45"
+        }
+      },
+      {
+        "claim": "9% [earnings_release_Ex99-1.txt:L1126]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c21. earnings_release_Ex99-1.txt:L1126 is Apps constant-currency growth for the quarter ended October 31, 2026.",
+        "correction": "",
+        "source": "9% [earnings_release_Ex99-1.txt:L1126]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c40"
+        }
+      },
+      {
+        "claim": "26% [earnings_release_Ex99-1.txt:L1130]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c22. earnings_release_Ex99-1.txt:L1130 is constant-currency growth for the data, platform, and other offering in the same quarter.",
+        "correction": "",
+        "source": "26% [earnings_release_Ex99-1.txt:L1130]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c41"
+        }
+      },
+      {
+        "claim": "3 [10-K.txt:L1455]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c19. 10-K.txt:L1455 gives FY2026 Agentforce Marketing and Agentforce Commerce growth.",
+        "correction": "",
+        "source": "3 [10-K.txt:L1455]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c42"
+        }
+      },
+      {
+        "claim": "$388 million [10-K.txt:L1474]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c20. 10-K.txt:L1474 gives the Informatica subscription and support revenue inside the platform, Slack and Other offering for FY2026.",
+        "correction": "",
+        "source": "$388 million [10-K.txt:L1474]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c43"
+        }
+      },
+      {
+        "claim": "(4) [10-K.txt:L1403]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c43. 10-K.txt:L1403 is the professional services and other percent change for FY2026.",
+        "correction": "",
+        "source": "(4) [10-K.txt:L1403]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c52"
+        }
+      },
+      {
+        "claim": "30% [earnings_release_Ex99-1.txt:L39]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c23. earnings_release_Ex99-1.txt:L39 gives quarter-over-quarter growth in premium license mix, and the report keeps 'nearly'.",
+        "correction": "",
+        "source": "30% [earnings_release_Ex99-1.txt:L39]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c50"
+        }
+      },
+      {
+        "claim": "6% [earnings_release_Ex99-1.txt:L39]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c24. earnings_release_Ex99-1.txt:L39 gives the premium share of Sales and Service Cloud licenses.",
+        "correction": "",
+        "source": "6% [earnings_release_Ex99-1.txt:L39]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c51"
+        }
+      },
+      {
+        "claim": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c22. earnings_release_Ex99-1.txt:L24 gives the Q3 GAAP operating margin.",
+        "correction": "",
+        "source": "22.8% [earnings_release_Ex99-1.txt:L24]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c12"
+        }
+      },
+      {
+        "claim": "20.0% [earnings_release_Ex99-1.txt:L57]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c28. earnings_release_Ex99-1.txt:L57 gives FY27 GAAP operating margin guidance, and the report labels it guidance.",
+        "correction": "",
+        "source": "20.0% [earnings_release_Ex99-1.txt:L57]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c13"
+        }
+      },
+      {
+        "claim": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c8, calculated_facts.json debt_to_equity. The report states the year-end 2026-01-31 basis and that short-term borrowings are excluded.",
+        "correction": "",
+        "source": "0.244 times [saved calculated_facts.json#/metrics/debt_to_equity; computed, rechecked given calculations; formula (10439000000 + 4000000000) / 59142000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c14"
+        }
+      },
+      {
+        "claim": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c10. facts.json LongTermDebtNoncurrent is as of 2026-01-31.",
+        "correction": "",
+        "source": "$10.439 billion [XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c15"
+        }
+      },
+      {
+        "claim": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c11. facts.json LongTermDebtCurrent is as of 2026-01-31.",
+        "correction": "",
+        "source": "$4 billion [XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c16"
+        }
+      },
+      {
+        "claim": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c9, calculated_facts.json long_term_debt_with_current_portion.",
+        "correction": "",
+        "source": "$14.439 billion [saved calculated_facts.json#/metrics/long_term_debt_with_current_portion; computed, rechecked given calculations; formula 10439000000 + 4000000000; inputs: XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c17"
+        }
+      },
+      {
+        "claim": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c12. facts.json StockholdersEquity is as of 2026-01-31.",
+        "correction": "",
+        "source": "$59.142 billion [XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c10"
+        }
+      },
+      {
+        "claim": "(467) [earnings_release_Ex99-1.txt:L369]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c28. earnings_release_Ex99-1.txt:L369 is interest expense for the quarter ended October 31, 2026, which is after the 2026-01-31 debt date as the report says.",
+        "correction": "",
+        "source": "(467) [earnings_release_Ex99-1.txt:L369]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c48"
+        }
+      },
+      {
+        "claim": "(67) [earnings_release_Ex99-1.txt:L370]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c29. earnings_release_Ex99-1.txt:L370 is interest expense for the quarter ended October 31, 2025.",
+        "correction": "",
+        "source": "(67) [earnings_release_Ex99-1.txt:L370]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c49"
+        }
+      },
+      {
+        "claim": "$9.6 billion [10-K.txt:L1051]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c26. 10-K.txt:L1051 gives the Informatica acquisition consideration.",
+        "correction": "",
+        "source": "$9.6 billion [10-K.txt:L1051]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c46"
+        }
+      },
+      {
+        "claim": "$6.0 billion [10-K.txt:L1718]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c27. 10-K.txt:L1718 gives the borrowing under the Informatica Credit Agreements specifically, and the report limits the statement to those facilities.",
+        "correction": "",
+        "source": "$6.0 billion [10-K.txt:L1718]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c47"
+        }
+      },
+      {
+        "claim": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c21. earnings_release_Ex99-1.txt:L1553 is GAAP operating cash flow for the quarter ended October 31, 2026, in USD millions.",
+        "correction": "",
+        "source": "1,634 [earnings_release_Ex99-1.txt:L1553]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c23"
+        }
+      },
+      {
+        "claim": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c20. earnings_release_Ex99-1.txt:L28 gives the year-over-year decline in Q3 operating cash flow.",
+        "correction": "",
+        "source": "(29%) [earnings_release_Ex99-1.txt:L28]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c24"
+        }
+      },
+      {
+        "claim": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c13, calculated_facts.json pe. The selected close (LSEG TR.PriceClose (CRM), 2026-12-02T16:00:00-05:00) is strictly before the effective filing time 2026-12-02T16:06:37-05:00 in facts.json market_price. The denominator is FY2026 diluted EPS.",
+        "correction": "",
+        "source": "24.663 times [saved calculated_facts.json#/metrics/pe; computed, rechecked given calculations; formula 192.37 / 7.8; inputs: LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00; XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c18"
+        }
+      },
+      {
+        "claim": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c14. facts.json EarningsPerShareDiluted for period end 2026-01-31 is consistent with the MD&A at 10-K.txt:L1027.",
+        "correction": "",
+        "source": "$7.8 [XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c19"
+        }
+      },
+      {
+        "claim": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c15. facts.json EarningsPerShareDiluted prior_value for period end 2025-01-31 is consistent with 10-K.txt:L1028.",
+        "correction": "",
+        "source": "$6.36 [XBRL tag EarningsPerShareDiluted, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c20"
+        }
+      },
+      {
+        "claim": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c26. earnings_release_Ex99-1.txt:L32 gives the size of the accelerated share repurchase.",
+        "correction": "",
+        "source": "$25 billion [earnings_release_Ex99-1.txt:L32]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c21"
+        }
+      },
+      {
+        "claim": "14% [earnings_release_Ex99-1.txt:L32]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c27. earnings_release_Ex99-1.txt:L32 gives the reduction in shares outstanding.",
+        "correction": "",
+        "source": "14% [earnings_release_Ex99-1.txt:L32]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c22"
+        }
+      },
+      {
+        "claim": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+        "status": "correct",
+        "reason": "Reference to Financial Analyst c7, calculated_facts.json return_on_average_equity, using the simple-average equity method.",
+        "correction": "",
+        "source": "12.40% [saved calculated_facts.json#/metrics/return_on_average_equity; computed, rechecked given calculations; formula 7457000000 / ((59142000000 + 61173000000) / 2); inputs: XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060; XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c9"
+        }
+      },
+      {
+        "claim": "9% [earnings_release_Ex99-1.txt:L77]",
+        "status": "correct",
+        "reason": "Reference to Research Analyst c36. earnings_release_Ex99-1.txt:L77 gives nominal Q4 FY27 cRPO growth guidance, labelled approximate.",
+        "correction": "",
+        "source": "9% [earnings_release_Ex99-1.txt:L77]",
+        "target": {
+          "role": "Investment Advisor",
+          "claim": "c39"
+        }
+      }
+    ],
+    "claim_attempts": 2
+  },
+  "verified_report": "verified_report.md"
+}

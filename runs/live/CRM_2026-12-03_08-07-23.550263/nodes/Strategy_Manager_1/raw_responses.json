@@ -1,0 +1,6 @@
+[
+  {
+    "attempt": 1,
+    "raw": "```json\n{\n  \"claims\": [],\n  \"failures\": [],\n  \"sections\": {\n    \"Overview\": {\n      \"file\": \"nodes/Research_Analyst_1/draft.md\",\n      \"start\": 3,\n      \"end\": 5\n    },\n    \"Market Positioning and Growth Outlook\": {\n      \"file\": \"nodes/Research_Analyst_1/draft.md\",\n      \"start\": 9,\n      \"end\": 18\n    },\n    \"Valuation Insights\": {\n      \"file\": \"nodes/Financial_Analyst_1/draft.md\",\n      \"start\": 3,\n      \"end\": 22\n    },\n    \"Future Developments and Strategic Recommendations\": {\n      \"file\": \"nodes/Research_Analyst_1/draft.md\",\n      \"start\": 22,\n      \"end\": 34\n    },\n    \"Investment Recommendation\": {\n      \"file\": \"nodes/Investment_Advisor_1/draft.md\",\n      \"start\": 3,\n      \"end\": 64\n    }\n  }\n}\n```"
+  }
+]

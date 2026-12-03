@@ -1,0 +1,14 @@
+{
+  "part": "Strategy Manager 1",
+  "requested_outputs": [
+    "nodes/Strategy_Manager_1/output.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Strategy_Manager_1/output.json",
+      "sha256": "36a448898bb82e4cc6c08c8536c89443d17387df41b04884acfc241b647ae772"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

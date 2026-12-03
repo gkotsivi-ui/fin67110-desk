@@ -1,0 +1,135 @@
+{
+  "metrics": {
+    "revenue_growth": {
+      "formula": "(41525000000 - 37895000000) / 37895000000",
+      "value": 9.57910014513788,
+      "unit": "%",
+      "sources": [
+        "XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2025-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "operating_margin": {
+      "formula": "8331000000 / 41525000000",
+      "value": 20.06261288380494,
+      "unit": "%",
+      "sources": [
+        "XBRL tag OperatingIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag RevenueFromContractWithCustomerExcludingAssessedTax, period end 2026-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "return_on_average_equity": {
+      "formula": "7457000000 / ((59142000000 + 61173000000) / 2)",
+      "value": 12.395794373103936,
+      "unit": "%",
+      "method": "reported net income fact divided by the simple average of current and prior year-end stockholders' equity",
+      "sources": [
+        "XBRL tag NetIncomeLoss, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag StockholdersEquity, period end 2025-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "debt_to_equity": {
+      "formula": "(10439000000 + 4000000000) / 59142000000",
+      "value": 0.24414121943796288,
+      "unit": "ratio",
+      "definition": "long-term debt with its current portion, the balance sheet's noncurrent and current lines filed as one pair in the same 10-K, divided by year-end stockholders' equity; short-term borrowings are not included",
+      "sources": [
+        "XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag StockholdersEquity, period end 2026-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "long_term_debt_with_current_portion": {
+      "formula": "10439000000 + 4000000000",
+      "value": 14439000000,
+      "unit": "USD",
+      "definition": "long-term debt with its current portion: the balance sheet's noncurrent and current lines, one pair in the same 10-K",
+      "sources": [
+        "XBRL tag LongTermDebtNoncurrent, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag LongTermDebtCurrent, period end 2026-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "free_cash_flow": {
+      "formula": "14996000000 - 594000000",
+      "value": 14402000000,
+      "unit": "USD",
+      "sources": [
+        "XBRL tag NetCashProvidedByUsedInOperatingActivities, period end 2026-01-31, filing 0001108524-26-000060",
+        "XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period end 2026-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "pe": {
+      "formula": "192.37 / 7.8",
+      "value": 24.662820512820513,
+      "unit": "ratio",
+      "price_source": "LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00",
+      "sources": [
+        "LSEG TR.PriceClose (CRM); official close at 2026-12-02T16:00:00-05:00; strictly before filing 2026-12-02T16:06:37-05:00",
+        "XBRL tag EarningsPerShareDiluted, period end 2026-01-31, filing 0001108524-26-000060"
+      ]
+    },
+    "quarter_revenue_growth": {
+      "formula": "(11630.0 - 10259.0) / 10259.0 * 100",
+      "value": 13.363875621405594,
+      "unit": "%",
+      "sources": [
+        "earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"",
+        "earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\""
+      ]
+    }
+  },
+  "quarter_results": {
+    "results": [
+      "Reported revenue, Total revenues (three months ended 2026, USD millions): 11,630",
+      "GAAP diluted EPS, Diluted net income per share (three months ended 2026): $2.47",
+      "Prior-year reported revenue, Total revenues (three months ended 2025, USD millions): 10,259"
+    ],
+    "adjusted_eps_flags": [],
+    "release_file": "earnings_release_Ex99-1.txt",
+    "filing_accession": "0001108524-26-000258",
+    "total_revenue": 11630.0,
+    "total_revenue_printed": "11,630",
+    "revenue_unit": "USD millions",
+    "prior_year_total_revenue": 10259.0,
+    "quarter_revenue_growth_percent": 13.363875621405594,
+    "revenue_source": "earnings_release_Ex99-1.txt:L311-L312; quote: \"Total revenues\\n11,630\"",
+    "prior_revenue_source": "earnings_release_Ex99-1.txt:L311-L313; quote: \"Total revenues\\n11,630\\n10,259\"",
+    "diluted_eps": 2.47,
+    "diluted_eps_source": "earnings_release_Ex99-1.txt:L411-L413; quote: \"Diluted net income per share (3)\\n$\\n2.47\"",
+    "latest_10q_capital_spending": {
+      "value": 168000000,
+      "unit": "USD",
+      "formula": "484000000 - 316000000",
+      "inputs": [
+        {
+          "value": 484000000,
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "unit": "USD",
+          "period_start": "2026-02-01",
+          "period_end": "2026-10-31",
+          "filing": "0001108524-26-000260",
+          "filed": "2026-12-03"
+        },
+        {
+          "value": 316000000,
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "unit": "USD",
+          "period_start": "2026-02-01",
+          "period_end": "2026-07-31",
+          "filing": "0001108524-26-000190",
+          "filed": "2026-08-27"
+        }
+      ],
+      "sources": [
+        "XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period start 2026-02-01, period end 2026-10-31, filing 0001108524-26-000260, filed 2026-12-03, unit USD",
+        "XBRL tag PaymentsToAcquirePropertyPlantAndEquipment, period start 2026-02-01, period end 2026-07-31, filing 0001108524-26-000190, filed 2026-08-27, unit USD"
+      ],
+      "reason": null,
+      "period_end": "2026-10-31",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2026-08-01",
+      "method": "computed: current fiscal-year-to-date amount minus preceding fiscal-year-to-date amount from a different filing"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "part": "pick",
+  "requested_outputs": [
+    "pick.json",
+    "spinoff_status.json"
+  ],
+  "outputs": [
+    {
+      "path": "pick.json",
+      "sha256": "00aa76b1b2d8158806b0a800cfda0ce771f37e1674f62a2050567ea432547347"
+    },
+    {
+      "path": "spinoff_status.json",
+      "sha256": "d37ed0564e6142794921d94f6a2aa113c0a21396a556b9ae318912dddf6c123a"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

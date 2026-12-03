@@ -1,0 +1,14 @@
+{
+  "part": "worksheet model input",
+  "requested_outputs": [
+    "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model input.json"
+  ],
+  "outputs": [
+    {
+      "path": "Spinoff worksheet, CRM, 2026-12-03, 08-07-23.550263, model input.json",
+      "sha256": "f40b10d0649c687f018c6f4c291ef6d63c59056095912bd9608393a370f852c4"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

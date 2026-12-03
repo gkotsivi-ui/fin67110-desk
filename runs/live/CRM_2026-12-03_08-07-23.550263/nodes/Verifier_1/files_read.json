@@ -1,0 +1,52 @@
+{
+  "reads": [
+    {
+      "file": "verifier_input.json",
+      "sha256": "04c25b9855b272b793ff169a4ee1a49956661c729b4429be845e0817987c1fd8"
+    },
+    {
+      "file": "pick.json",
+      "sha256": "00aa76b1b2d8158806b0a800cfda0ce771f37e1674f62a2050567ea432547347"
+    },
+    {
+      "file": "spinoff_status.json",
+      "sha256": "d37ed0564e6142794921d94f6a2aa113c0a21396a556b9ae318912dddf6c123a"
+    },
+    {
+      "file": "facts.json",
+      "sha256": "97c4956335f6e9a0b803128a44df13771c0dfc9db76a7a536a6180f4cc40d302"
+    },
+    {
+      "file": "calculated_facts.json",
+      "sha256": "118b45c4404f74c1241f74c90b84134598ac6ce38d006e3d227eb9294b2b65d0"
+    },
+    {
+      "file": "nodes/Research_Analyst_1/output.json",
+      "sha256": "eefda60d1d3d38697e7534f11648b214d88dcbcf776c92478499c0a710ad6154"
+    },
+    {
+      "file": "nodes/Research_Analyst_1/draft.md",
+      "sha256": "09cee35864e6076ef8cae5f05a2d6a6e5c72a5c052122f2e03d2b325f1d8a9ce"
+    },
+    {
+      "file": "nodes/Financial_Analyst_1/output.json",
+      "sha256": "f2bf1a0d7b672897371d8d709e46023df421a886421229e4ea7671a3af308203"
+    },
+    {
+      "file": "nodes/Financial_Analyst_1/draft.md",
+      "sha256": "b24aeebc7c119f8c9169d424c9d37973df62f39e8ba5db7794f6e4125dda15a6"
+    },
+    {
+      "file": "nodes/Investment_Advisor_1/output.json",
+      "sha256": "0c48f20bcaceb4fb3fc718939cd34209ba69ac017ac7d319555d99f9d1469a64"
+    },
+    {
+      "file": "nodes/Investment_Advisor_1/draft.md",
+      "sha256": "166110963355ee7c2fd2331cbccfae85140d3e060caa6f01edaab8fe60c3382c"
+    },
+    {
+      "file": "report.md",
+      "sha256": "580d55e2e4533d13da294fff1da692b16fb5f558409f1f4ed17976d5c6975cb1"
+    }
+  ]
+}

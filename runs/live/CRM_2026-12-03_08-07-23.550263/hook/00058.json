@@ -1,0 +1,14 @@
+{
+  "part": "final report",
+  "requested_outputs": [
+    "final_report.md"
+  ],
+  "outputs": [
+    {
+      "path": "final_report.md",
+      "sha256": "d945b756274009fc62aad76f44dfd62db6d9e335b21df324c266ad1800b820bc"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

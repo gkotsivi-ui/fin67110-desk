@@ -1,0 +1,14 @@
+{
+  "part": "Data Step 6",
+  "requested_outputs": [
+    "nodes/Data_Step_6/output.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Data_Step_6/output.json",
+      "sha256": "545c8f32384ef556bf85fb7afe9c7f84e91898ed74ed9fa26104a38d316b5c49"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

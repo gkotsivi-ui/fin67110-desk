@@ -1,0 +1,14 @@
+{
+  "part": "Investment Advisor 1",
+  "requested_outputs": [
+    "nodes/Investment_Advisor_1/raw_responses.json"
+  ],
+  "outputs": [
+    {
+      "path": "nodes/Investment_Advisor_1/raw_responses.json",
+      "sha256": "70cc14aa60301f6e849fd5237c33334529e1c9112bb905951a7bc9d23f714514"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

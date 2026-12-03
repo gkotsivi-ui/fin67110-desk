@@ -1,0 +1,34 @@
+{
+  "task": "Form a thesis and Buy, Hold, or Sell recommendation from the two analyst outputs only. Record every reported number as a checked claim and write it in the draft only as its {cN} placeholder. A filing quote must come from its cited line and its complete value must be copied exactly. Use read_assigned_file to read every assigned saved skill file before answering. You may quote its lines with file/line citations. Never recompute, adjust or invent its numerical values.",
+  "context": {
+    "assigned_context": {
+      "analyst_outputs": {
+        "Research Analyst": "nodes/Research_Analyst_1/output.json",
+        "Financial Analyst": "nodes/Financial_Analyst_1/output.json"
+      }
+    },
+    "skill_output_files": [
+      {
+        "file": "nodes/Research_Analyst_1/output.json",
+        "sha256": "eefda60d1d3d38697e7534f11648b214d88dcbcf776c92478499c0a710ad6154",
+        "permission": "quote only; never recompute"
+      },
+      {
+        "file": "nodes/Research_Analyst_1/draft.md",
+        "sha256": "09cee35864e6076ef8cae5f05a2d6a6e5c72a5c052122f2e03d2b325f1d8a9ce",
+        "permission": "quote only; never recompute"
+      },
+      {
+        "file": "nodes/Financial_Analyst_1/output.json",
+        "sha256": "f2bf1a0d7b672897371d8d709e46023df421a886421229e4ea7671a3af308203",
+        "permission": "quote only; never recompute"
+      },
+      {
+        "file": "nodes/Financial_Analyst_1/draft.md",
+        "sha256": "b24aeebc7c119f8c9169d424c9d37973df62f39e8ba5db7794f6e4125dda15a6",
+        "permission": "quote only; never recompute"
+      }
+    ]
+  },
+  "expected_output": "JSON object with claims array and draft string. The draft contains no typed financial numbers, only {cN} placeholders."
+}

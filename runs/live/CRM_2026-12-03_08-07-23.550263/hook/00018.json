@@ -1,0 +1,19 @@
+{
+  "part": "team calculated facts",
+  "requested_outputs": [
+    "facts.json",
+    "calculated_facts.json"
+  ],
+  "outputs": [
+    {
+      "path": "facts.json",
+      "sha256": "97c4956335f6e9a0b803128a44df13771c0dfc9db76a7a536a6180f4cc40d302"
+    },
+    {
+      "path": "calculated_facts.json",
+      "sha256": "118b45c4404f74c1241f74c90b84134598ac6ce38d006e3d227eb9294b2b65d0"
+    }
+  ],
+  "status": "PASS",
+  "errors": []
+}

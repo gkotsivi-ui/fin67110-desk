@@ -1,0 +1,36 @@
+[
+  {
+    "output": {
+      "claims": [],
+      "failures": [],
+      "sections": {
+        "Overview": {
+          "file": "nodes/Research_Analyst_1/draft.md",
+          "start": 3,
+          "end": 5
+        },
+        "Market Positioning and Growth Outlook": {
+          "file": "nodes/Research_Analyst_1/draft.md",
+          "start": 9,
+          "end": 18
+        },
+        "Valuation Insights": {
+          "file": "nodes/Financial_Analyst_1/draft.md",
+          "start": 3,
+          "end": 22
+        },
+        "Future Developments and Strategic Recommendations": {
+          "file": "nodes/Research_Analyst_1/draft.md",
+          "start": 22,
+          "end": 34
+        },
+        "Investment Recommendation": {
+          "file": "nodes/Investment_Advisor_1/draft.md",
+          "start": 3,
+          "end": 64
+        }
+      }
+    },
+    "errors": []
+  }
+]
