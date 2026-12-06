@@ -21,10 +21,10 @@ DATE=r'(?:January|February|March|April|May|June|July|August|September|October|No
 # spending row is "Acquisition of property and equipment", Dell's "Capital expenditures and capitalized software
 # development costs", NVIDIA's "Purchases related to property and equipment and intangible assets" (each company's own
 # capital-spending line, the line its XBRL tags as payments for property or productive assets, checked year by year).
-# HPE's "Investment in property, plant and equipment and software assets" also matches its XBRL, but the hook reads HPE's
-# cash flow statement on to the next statement heading, through notes that print a pound sign, and refuses it as a
-# foreign-currency statement; that row waits until the hook ends a statement where this parser does. Until 2026-12-02 a row that adds other
-# items to depreciation ("Depreciation, amortization, and other") was not read; see WITH_OTHER below.
+# One filer's "Investment in property, plant and equipment and software assets" matches its XBRL, but the hook read its
+# cash flow statement on through notes that print a pound sign and refused it as a foreign-currency statement. Since
+# 2026-12-01 the hook ends a statement no later than this parser does (audit finding S3-01); the row is not read until a
+# test adds it.
 # Since 2026-12-02, on the team's decision: a cash flow row that prints depreciation and amortization together with
 # other items ("Depreciation, amortization, and other") is read as the method's depreciation and amortization, under
 # the filing's own label. A company can file that row in a tag of its own, which SEC's company facts leave out; then

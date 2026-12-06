@@ -358,6 +358,17 @@ def judgment_object(text):
         if isinstance(value,dict):return value
     raise ValueError('The judgment reply holds no JSON object')
 
+# Markdown's asterisks: emphasis around words (*word*, **words**, ***words***), and a "* " that starts a list line.
+EMPHASIS=re.compile(r'(?<![\w*])(\*{1,3})(?=[^\s*])(.+?)(?<=[^\s*])\1(?![\w*])')
+BULLET=re.compile(r'^([ \t]*)\*[ \t]+',re.M)
+
+def plain(text):
+    """The text without Markdown's asterisks: emphasis keeps its words, and a "* " list line becomes a "- " one.
+    Any other asterisk stays, and the judgment check reads it as multiplication."""
+    text=BULLET.sub(r'\1- ',text)
+    while EMPHASIS.search(text):text=EMPHASIS.sub(r'\2',text)
+    return text
+
 # A call that failed on the way: the rule is the agent team's, in model_calls.py at the top of the repository
 # (2026-11-22: the two copies of the rule disagreed, and neither tried a rate limit again).
 calls=load_module('worksheet_model_calls',ROOT/'model_calls.py')
@@ -491,6 +502,11 @@ def build(run,config,persona,registry,reader,model_call=judge_once,now=None):
             judgment=model_call(persona,payload,record_response=record)
         else:judgment=model_call(persona,payload)
         (run/(stem+', model output.json')).write_text(json.dumps(judgment,indent=2), encoding='utf-8')
+        # Markdown is not arithmetic. A model that bolded its labels ("- **Forced seller:** absent.") stopped two desk
+        # runs here after the paid team part (2026-11-28 and 2026-11-29): the check below read the asterisks as
+        # multiplication. The worksheet prints the words without them; the saved model output above keeps them. A
+        # digit, a plus, an equals sign or any other asterisk is still refused.
+        if isinstance(judgment,dict):judgment={key:plain(value) if isinstance(value,str) else value for key,value in judgment.items()}
         # The worksheet prints the label "Insight:" itself. A model that begins its insight with the label had it printed
         # twice in the Workday live run's final report (2026-11-25); the saved model output above keeps what it wrote.
         if isinstance(judgment,dict) and isinstance(judgment.get('insight'),str):
