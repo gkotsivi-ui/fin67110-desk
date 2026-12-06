@@ -85,7 +85,23 @@ if lseg_key:
         lseg_version = importlib.metadata.version("lseg-data")
         report(True, f"LSEG_APP_KEY: set, and lseg-data {lseg_version} is installed. Start the Workspace desktop app before a run.")
     except importlib.metadata.PackageNotFoundError:
-        report(False, f"LSEG_APP_KEY is set, but lseg-data is not installed. Run: {PYTHON} -m pip install lseg-data")
+        # Since 2026-11-21 a closes reader whose own Python has no lseg-data runs its query in the separate LSEG
+        # environment (.venv-lseg, or the Python that LSEG_PYTHON names), and the group desk reads LSEG only there.
+        # Until 2026-12-06 this line still said FIX and "pip install lseg-data" whenever this Python lacked the
+        # library. In the group desk's environment, which never holds it, the check failed on a working setup and
+        # sent its user to install the library, unpinned, into the wrong Python (audit finding B-2). Now the separate
+        # environment's own check decides, the one check_lseg.py runs: it imports the library there, opens no
+        # session and asks no price.
+        import check_lseg
+
+        separate = check_lseg.check({"LSEG_PYTHON": setting("LSEG_PYTHON"), "LSEG_APP_KEY": lseg_key})
+        if separate["ok"]:
+            report(True, "LSEG_APP_KEY: set. This Python has no lseg-data, so closes are read through the separate LSEG "
+                         "environment, and that one passes check_lseg.py's import check. Start the Workspace desktop app before a run.")
+        else:
+            report(False, "LSEG_APP_KEY is set, but no Python here can read LSEG. This one has no lseg-data, and of the "
+                          f"separate LSEG environment check_lseg.py says: {separate['message']} "
+                          f"The setup is in docs/lseg-setup.md; afterward run: {PYTHON} check_lseg.py")
 if closes_file:
     # Only whether the file is there: the export's contents stay out of every tool but your own code.
     found = os.path.exists(os.path.expanduser(closes_file))

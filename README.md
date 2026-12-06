@@ -63,8 +63,9 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    on Mac and Windows. A recognized format does not verify the key or generation quota.
 
    To test the key and model metadata online, run `check_env.py` with your local environment's Python.
-   This legacy checker also checks SEC connectivity and its older LSEG setup; use `check_lseg.py`
-   for the independent LSEG environment. No generation request is made by the metadata check.
+   This legacy checker also checks SEC connectivity. With `LSEG_APP_KEY` set it says whether a Python here
+   can read LSEG: its own, or the independent LSEG environment, which it checks as `check_lseg.py` does.
+   No generation request is made by the metadata check.
 
    Then check the setup. No line may say `FIX`; a `note` line is information (on a Mac, type `.venv-desk/bin/python`):
 
@@ -407,8 +408,10 @@ environment (on a Mac, type `.venv/bin/python` in place of `.venv\Scripts\python
 .venv\Scripts\python -m pip install -r requirements-lseg.txt
 ```
 
-Then start the Workspace desktop app and sign in before each run. `check_env.py` says whether the
-library is there. It cannot tell whether Workspace is running. When Workspace does not answer, the desk
+Then start the Workspace desktop app and sign in before each run. `check_env.py` says whether a Python
+that can read LSEG is there: this one, or the separate LSEG environment of
+[docs/lseg-setup.md](docs/lseg-setup.md), which the reader uses when this one has no library. It cannot
+tell whether Workspace is running. When Workspace does not answer, the desk
 takes the close from financialdatasets.ai if that key is set. The report's second line always names the
 source of its price, so read that line.
 
