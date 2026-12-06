@@ -31,7 +31,7 @@ Windows (`utf8_mode.py`), which covers what they print. The test harness is port
 symlink checks run only where the system permits a symlink, the ordinary secret and excluded-file checks
 always run, and the seeded CrewAI tests allow loopback sockets, which Windows' event loop needs, while
 blocking every external connection. On Windows 11 and Python 3.13 on 2026-12-06, `check_all.py` ran
-1109 tests with no failure; the five that create a symlink were skipped. The macOS run has not been
+1131 tests with no failure; the five that create a symlink were skipped. The macOS run has not been
 redone since 2026-11-21.
 
 Configure only this repo's `.env`. It needs `SEC_USER_AGENT`, `API_KEY`, and an explicit `MODEL`.
@@ -54,6 +54,12 @@ This command prints setup status, not identity or secret values. It makes no ext
 say `FIX`; `note` lines are information. It also checks that `SEC_USER_AGENT`, `API_KEY` and `MODEL` are
 filled in, are not the example's words, and that the key and the model are of one provider. `desk.py` makes
 the same check as its first step, before it fetches anything.
+
+The preflight before the talk or a live run is `check_pipeline.py --online`. It also asks SEC EDGAR for
+`company_tickers.json` once with `SEC_USER_AGENT`, the model provider for at most one output token through the
+team's own client (a fraction of a cent), and LSEG for a session for about 20 seconds, unless
+`LSEG_CLOSES_FILE` names a file. It prints one line for each check, never a value, then `ready` or
+`not ready`; a key with no credit is a `FIX` line. It writes nothing.
 
 ## One command
 

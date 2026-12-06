@@ -1381,6 +1381,43 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
 - **Not done.** No whole run with models was made from this code. The rest of the audit branch is not merged.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-06: the legacy setup check failed a working LSEG setup, and no check asked anyone before a run
+
+- **What went wrong.** Two things a new user meets in the README's step 3, before a first run:
+  - `check_env.py` printed `FIX`, "Run: python -m pip install lseg-data", and ended with exit code 1 whenever
+    `LSEG_APP_KEY` was set and the Python that ran it had no `lseg-data`. The line was right when it was written
+    (2026-11-11, commit `5941fb3`, whose message names Claude as co-author). It stopped being right on 2026-11-21:
+    commit `12b1711` moved LSEG into a separate environment, which a closes reader uses when its own Python has no
+    library, and left this line as it was. That commit's message names no AI tool, so whether AI wrote it is the
+    team's to say. In `.venv-desk`, which never holds the library, the check then failed on a working setup, and
+    its advice put an unpinned library into the environment whose versions are pinned (audit finding B-2; the
+    team's November code audit lists the line as D8).
+  - The group desk had no check that asks anyone. `check_pipeline.py` passed while the model key had no credit:
+    on 2026-11-21 and again on 2026-11-29 a run found that out at its first model call (the README's row on the
+    page; audit findings L7-11 and L7-14).
+- **How we caught it.** The audit's fresh-clone run followed the README with the team's settings (2026-12-01): the
+  step's key check ended with exit code 1 in each of its three attempts. The audit's own runs stopped at their
+  first role call on 2026-11-29, when the key ran out of credit the second time.
+- **What changed.** In `check_env.py`, when its own Python has no `lseg-data`, the separate environment's own check
+  decides, the one `check_lseg.py` runs: it imports the library there, opens no session and asks no price. With the
+  key set and no Python here that can read LSEG, the line is still `FIX`, now with that check's reason and
+  `docs/lseg-setup.md`. The audit's preflight commit was brought to `main` with `git cherry-pick -x` (its message
+  names the original): `check_pipeline.py --online` asks SEC EDGAR once, the model provider for at most one output
+  token, and LSEG for a session for about 20 seconds, then prints `ready` or `not ready`. Without `--online` the
+  check asks no one, as before, and that is the one the page runs.
+- **How we checked.** Seven new tests of the LSEG line and the audit's fifteen of the preflight, on made-up
+  settings with every request, model call and LSEG check stubbed; on the code before the change, four of the seven
+  failed. `python check_all.py`: 1131 tests, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The
+  changed `check_env.py` was run on made-up settings in `.venv-desk`: exit code 0 with a separate environment
+  named, exit code 1 without one. The preflight was run once for real in a fresh clone (2026-12-06, 17:32
+  Eastern): SEC EDGAR answered, the model answered a one-token request, and it printed `ready` after 12 seconds.
+  Nine saved runs were replayed as copies with the network blocked: each passed with its final report unchanged.
+- **Not done.** No whole run with models was made from this code. The preflight's LSEG line has not been seen to
+  pass on this code: the clone had no LSEG environment, so that line was a note. The page does not offer the
+  preflight. The code audit's row D8 still says "open"; that file is the team's to edit. The rest of the audit
+  branch is not merged.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
