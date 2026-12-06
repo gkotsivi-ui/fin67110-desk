@@ -124,3 +124,21 @@ def within_time_limit(call: Callable[[], Any], seconds: float, what: str) -> Any
     if "error" in box:
         raise box["error"]
     return box["value"]
+
+
+# The online preflight, check_pipeline.py --online, asks the model provider for one token before the talk or a live
+# run. Added 2026-11-30 (audit finding L7-11): until then a key with no credit was found by a run's first role call.
+ONE_TOKEN_PROMPT = "Reply with the word ok."
+
+
+def one_token_call(model: str, api_key: str, base_url: str = "", seconds: float = 60) -> str:
+    """One request for at most one output token, through the agent team's model client as Runtime builds it
+    (CrewAI's LLM, with LLM_BASE_URL when it is set). An answer means the provider took the key and the model and
+    the account has credit; a refusal raises the provider's error. It costs a fraction of a cent. The framework is
+    imported here, not at the top, so that loading this file still loads no provider's SDK."""
+    from crewai import LLM
+    arguments: dict[str, Any] = {"model": model, "api_key": api_key, "timeout": seconds, "max_tokens": 1}
+    if base_url:
+        arguments.update({"base_url": base_url, "custom_openai": True})
+    client = LLM(**arguments)
+    return str(within_time_limit(lambda: client.call([{"role": "user", "content": ONE_TOKEN_PROMPT}]), seconds, "The model check"))

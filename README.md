@@ -63,13 +63,23 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    on Mac and Windows. A recognized format does not verify the key or generation quota.
 
    To test the key and model metadata online, run `check_env.py` with your local environment's Python.
-   This legacy checker also checks SEC connectivity and its older LSEG setup; use `check_lseg.py`
-   for the independent LSEG environment. No generation request is made by the metadata check.
+   This legacy checker also checks SEC connectivity. With `LSEG_APP_KEY` set it says whether a Python here
+   can read LSEG: its own, or the independent LSEG environment, which it checks as `check_lseg.py` does.
+   No generation request is made by the metadata check.
 
    Then check the setup. No line may say `FIX`; a `note` line is information (on a Mac, type `.venv-desk/bin/python`):
 
    ```
    .venv-desk\Scripts\python check_pipeline.py
+   ```
+
+   Before the talk or a live run, also run the preflight, `check_pipeline.py --online`. It asks SEC EDGAR
+   once, the model provider for at most one output token (a fraction of a cent) and LSEG for about 20
+   seconds, unless `.env` names a closes file. It prints setting names, never values, writes nothing, and
+   ends with `ready` or `not ready`; a key with no credit is a `FIX` line.
+
+   ```
+   .venv-desk\Scripts\python check_pipeline.py --online
    ```
 
 4. **Run it on a ticker.** `LOW` is an example; use any ticker. On a Mac, type `.venv-desk/bin/python`.
@@ -95,7 +105,8 @@ whose connection drops, or that the provider answers with a server error, is mad
 seconds, and one the provider limits (429) once more after sixty. SEC EDGAR is asked for a page up to three
 times. A role that has not answered in twenty minutes stops the run and is not called again. A setting that
 is empty or still the example, or a key and a model of two providers, stops the run at its first step,
-before anything is fetched; whether the key is valid and has credit is found only by the first model call.
+before anything is fetched; whether the key is valid and has credit is found by the first model call, or
+before the run by the preflight, `check_pipeline.py --online`.
 
 A run that stops in its worksheet or its final report, after the team's report is finished and checked, can
 be finished without running the team again:
@@ -120,9 +131,9 @@ for an intentional custom interpreter. An export file outside this folder can us
 Missing prices or valuation inputs produce a `not computed` view.
 
 **A live run** for the live record adds `--live`; it is saved under `runs/live/`. Read
-[runs/live/README.md](runs/live/README.md) first. Before the push, `python check_public.py` reads what git
-tracks or would add and fails on a key, a value of `.env`, a data file, a list of closes or a home-folder
-path. More: [docs/group-pipeline.md](docs/group-pipeline.md).
+[runs/live/README.md](runs/live/README.md) first, and run the preflight before it. Before the push,
+`python check_public.py` reads what git tracks or would add and fails on a key, a value of `.env`, a data
+file, a list of closes or a home-folder path. More: [docs/group-pipeline.md](docs/group-pipeline.md).
 
 ## Intelligent error review
 
@@ -253,7 +264,7 @@ Checked on 2026-11-19 to 2026-11-21, on Windows 11.
 | The live record | three reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below, and Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`. Its worksheet stopped on a hook refusal and was finished with `desk.py --resume`; the run folder keeps the failed attempt |
 | The hit-rate table | runs; the Cisco and NVIDIA reports predate the worksheet, and Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class), so it scores none yet |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1109 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
+| Tests | `check_all.py`: 1131 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
@@ -407,8 +418,10 @@ environment (on a Mac, type `.venv/bin/python` in place of `.venv\Scripts\python
 .venv\Scripts\python -m pip install -r requirements-lseg.txt
 ```
 
-Then start the Workspace desktop app and sign in before each run. `check_env.py` says whether the
-library is there. It cannot tell whether Workspace is running. When Workspace does not answer, the desk
+Then start the Workspace desktop app and sign in before each run. `check_env.py` says whether a Python
+that can read LSEG is there: this one, or the separate LSEG environment of
+[docs/lseg-setup.md](docs/lseg-setup.md), which the reader uses when this one has no library. It cannot
+tell whether Workspace is running. When Workspace does not answer, the desk
 takes the close from financialdatasets.ai if that key is set. The report's second line always names the
 source of its price, so read that line.
 
@@ -421,8 +434,9 @@ Keep export files outside this folder. `.gitignore` refuses data files as a seco
 ## What can go wrong
 
 Run the setup check first. For the group desk it is `check_pipeline.py`: Python, the packages, the desk's
-files and the settings in `.env`, with no network call. For the legacy desk it is `check_env.py`, which also
-checks SEC EDGAR and the model key.
+files and the settings in `.env`, with no network call; `check_pipeline.py --online`, the preflight, also asks
+SEC EDGAR, the model provider and LSEG. For the legacy desk it is `check_env.py`, which also checks SEC EDGAR
+and the model key.
 
 | What you see | What to do |
 |---|---|
@@ -487,7 +501,7 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-12-06 it ran 1109 tests with no failure. Five tests that create a symlink were
+On Windows 11 on 2026-12-06 it ran 1131 tests with no failure. Five tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 
