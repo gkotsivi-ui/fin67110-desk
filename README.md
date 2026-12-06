@@ -253,7 +253,7 @@ Checked on 2026-11-19 to 2026-11-21, on Windows 11.
 | The live record | three reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below, and Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`. Its worksheet stopped on a hook refusal and was finished with `desk.py --resume`; the run folder keeps the failed attempt |
 | The hit-rate table | runs; the Cisco and NVIDIA reports predate the worksheet, and Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class), so it scores none yet |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1084 tests in four folders, no failure, four symlink tests skipped (Windows 11, 2026-12-02). The macOS run is to be redone |
+| Tests | `check_all.py`: 1109 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
@@ -487,7 +487,7 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-12-02 it ran 1084 tests with no failure. Four tests that create a symlink were
+On Windows 11 on 2026-12-06 it ran 1109 tests with no failure. Five tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 

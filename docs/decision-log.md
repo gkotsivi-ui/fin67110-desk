@@ -1352,6 +1352,35 @@ The saved role attempts record rejected drafts from the Research Analyst, Financ
 
 The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error Documentation Salesforce, Inc., 4.md>) compares the buyback timing and debt discussion with the saved 10-Q and traces the missing worksheet inputs to the annual cash flow statement. The effect on the Hold rating is unknown.
 
+## 2026-12-06: the worksheet's hook ends a statement where its reader does, and Markdown bold is not arithmetic
+
+- **What went wrong.** Three defects that `main` had carried since 2026-11-19 (commit `927033d`, whose message
+  names no AI tool, so whether AI wrote that code is the team's to say), each stopping a run in its worksheet after
+  the paid team part:
+  - the hook read a 10-K's last statement on to the end of the filing, so one non-dollar currency mark in the notes
+    made it refuse every cash-flow number the worksheet cited (audit finding S3-01);
+  - the hook averaged owner cash flow only over fiscal years whose end dates' year numbers differ by exactly one, so
+    it refused a 52/53-week year that ends in early January after one that ended in late December (S3-01);
+  - the worksheet's numeric check read Markdown asterisks in the model's judgment as arithmetic (L2-01).
+
+  A fourth, in a test: a seeded test gave a second Python process 60 seconds, and failed `check_all.py` once on 2026-12-06 when
+  the computer was slow. Why it was slow that once is not known.
+- **How we caught it.** The audit's fresh-clone run on a company the desk had never seen stopped in its worksheet
+  (2026-12-01), and its sweep found the second cause. The test's time limit was caught by running `check_all.py`
+  on `main` before Checkpoint 4 and reading the saved log.
+- **What changed.** Four commits of the audit branch were brought to `main` with `git cherry-pick -x` (their
+  messages name the originals): the hook ends a statement no later than the reader does and counts fiscal years as
+  the reader does; the worksheet ignores Markdown asterisks in its numeric check. The seeded test's limit is 300
+  seconds; what it asserts is unchanged. One comment block conflicted with the 2026-12-02 decision on a depreciation
+  row with other items: both facts are kept, and the row's reading is unchanged.
+- **How we checked.** Each fix came with its tests on made-up filings (15 new tests): a worksheet of that shape
+  passes, and a currency mark inside the statement, a row from the notes and an amount changed by one are still
+  refused. `python check_all.py`: 1109 tests, no failure, five symlink tests skipped (Windows 11, 2026-12-06).
+  Nine saved runs were replayed as copies with the network blocked, among them three with a computed view and the
+  Week 7 live run: each passed with its final report unchanged.
+- **Not done.** No whole run with models was made from this code. The rest of the audit branch is not merged.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
