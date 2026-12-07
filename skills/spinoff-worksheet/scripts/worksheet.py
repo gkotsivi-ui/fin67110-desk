@@ -409,7 +409,10 @@ def judge_once(persona,payload,record_response=None):
     system+='\nCitation contract: use only these exact aliases: '+', '.join(aliases)+'. Never cite missing or not-applicable facts. Describe missing evidence as a limitation without a citation. Registry absence does not establish that an issuer has never had a spinoff; say only that this registry supplies no spinoff evidence. Do not invent bracket references for price_vs_low or value_range; refer to those supplied code results in plain prose. Do not write filing form names containing digits; write annual report, quarterly report or insider report instead. Do not reproduce the persona score list; code prints it. The Insight must cite an allowed filing alias.'
     if not claude:
         from crewai import LLM
-        ask=lambda:LLM(model=configured,api_key=key,max_tokens=4096,timeout=calls.REQUEST_TIME_LIMIT_SECONDS).call([{'role':'system','content':system},{'role':'user','content':json.dumps(payload)}])
+        # The reply's limit goes under the name the model's provider takes (model_calls.reply_limit): an OpenAI
+        # model refused max_tokens, and the run stopped here with the team's report finished (seen by 2026-12-01).
+        limit=calls.reply_limit(configured,4096,(cfg.get('LLM_BASE_URL') or '').strip())
+        ask=lambda:LLM(model=configured,api_key=key,timeout=calls.REQUEST_TIME_LIMIT_SECONDS,**limit).call([{'role':'system','content':system},{'role':'user','content':json.dumps(payload)}])
         # Google's client takes no time limit, so the call also runs under the team's limit for one request.
         text=once_more(lambda:calls.within_time_limit(ask,calls.REQUEST_TIME_LIMIT_SECONDS,'Worksheet'))
         if record_response:record_response({'model':configured,'text':str(text)})

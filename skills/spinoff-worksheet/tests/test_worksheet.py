@@ -166,6 +166,26 @@ class AdditionalContracts(unittest.TestCase):
             self.assertIn('Citation contract:',system['content'])
             self.assertEqual(json.loads(user['content']),payload)
             self.assertEqual(record.call_args.args[0]['model'],model)
+    def test_the_reply_limit_goes_under_the_name_the_provider_takes(self):
+        # A member's run on an OpenAI key stopped here with the team's report finished: OpenAI's newer chat models
+        # refuse max_tokens and take max_completion_tokens (the member's note of 2026-12-01; fixed 2026-12-06).
+        # Every other provider keeps max_tokens, and so does a server of your own that LLM_BASE_URL names.
+        built=[]
+        class FakeLLM:
+            def __init__(self,**kwargs):built.append(kwargs)
+            def call(self,messages):
+                return '```json\n'+json.dumps({'judgment':'Supported.','next_filing_trigger':'Watch earnings.'})+'\n```'
+        payload={'filing_facts':{'facts':{'earnings':{'value':10,'source':'invented filing'}}}}
+        cases=(('openai/gpt-test','sk-invented-test-key','',{'max_completion_tokens':4096}),
+               ('gemini/gemini-test','AIza-invented-test-key','',{'max_tokens':4096}),
+               ('openai/gpt-test','sk-invented-test-key','http://127.0.0.1:9',{'max_tokens':4096}))
+        for model,key,base,limit in cases:
+            built.clear()
+            with patch.dict('os.environ',{'MODEL':model,'API_KEY':key,'ANTHROPIC_API_KEY':'','LLM_BASE_URL':base}),patch('crewai.LLM',FakeLLM),patch('requests.post') as post:
+                self.assertEqual(w.judge_once('Test persona',payload)['judgment'],'Supported.')
+            post.assert_not_called()
+            self.assertEqual({name:value for name,value in built[0].items() if name in ('max_tokens','max_completion_tokens')},limit)
+            self.assertEqual((built[0]['model'],built[0]['api_key']),(model,key))
     def test_a_sentence_after_the_fenced_judgment_is_not_used(self):
         # The shape of a real reply on 2026-11-19: a thinking block, the fenced JSON, then one more sentence.
         judgment={'judgment':'Supported {not a fact}.','next_filing_trigger':'Watch earnings.'}
