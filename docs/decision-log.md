@@ -1418,6 +1418,131 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   branch is not merged.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-06: a reply's length limit went to every provider under one name, and OpenAI refused it
+
+- **What went wrong.** For a model that is not Claude, the worksheet's one model call set the limit on the reply's
+  length as `max_tokens=4096`, whatever the provider (commit `086a312` of 2026-11-22, whose message names Claude as
+  co-author). The preflight's one-token request, brought to `main` on 2026-12-06, did the same. OpenAI's chat
+  models take that limit as `max_completion_tokens`, and its newer ones refuse `max_tokens`. CrewAI 1.15 passes the
+  name on as it is given. A run on an OpenAI key therefore paid for the five roles and the Verifier, finished the
+  team's verified report, and stopped in the worksheet with no final report. The roles' calls set no such limit.
+- **How we caught it.** A member's run on an OpenAI key, on Walmart: the desk produced a verified report, and the
+  worksheet stopped because OpenAI rejected the setting (the member's note in `manual.md`, committed 2026-12-01).
+  The note says the worksheet passed after the setting was changed. That change was not on `main`: on 2026-12-06,
+  in a read of `main` before the talk, both calls still sent the old name.
+- **What changed.** `model_calls.reply_limit` gives the limit under the name the model's provider takes:
+  `max_completion_tokens` for a model written `openai/...`, and `max_tokens` for every other provider and for a
+  server of your own that `LLM_BASE_URL` names. The worksheet's call and the preflight's both use it. Nothing else
+  of the worksheet changed: not its rules, its prompt, its view or its checks.
+- **How we checked.** Eleven tests in `tests/test_reply_limit.py` and one in the worksheet's tests, with made-up
+  model names. Two of them build CrewAI's own client for an OpenAI model, call nothing, and read the limit in the
+  body of the request it would send: `max_tokens` with the old setting, `max_completion_tokens` with the new one.
+  The tests of the desk's two calls failed on the code before the change. `python check_all.py`: 1206 tests, no
+  failure, five symlink tests skipped (Windows 11, 2026-12-06).
+- **Not done.** No run on an OpenAI key was made on this code: the computer the change was made on holds an
+  Anthropic key only. Whether an OpenAI model refuses another setting the desk sends is not known.
+- **What we will not delegate again.** (the team writes this)
+
+## 2026-12-06: the core claims named a tag or line numbers, and no line of the filing
+
+- **What went wrong.** The final report's table of the 11 core claims gave each annual claim's source as an XBRL
+  tag with its period and accession number, each computed claim's as "computed in code" with its formula, and each
+  release claim's as a file name with line numbers (`desk_role_contracts.core_claims_table`, first written in
+  commit `004a1f0` of 2026-11-21, whose message names Claude as co-author). The course's reader spot-checks one
+  core claim of the report the desk writes in the talk, and asks whether it carried a line the filing contains. A
+  tag is not such a line, and neither are line numbers of the desk's own saved text file.
+- **How we caught it.** The team's audit of the desk listed it (finding L7-06). On 2026-12-06 the Week 7 live
+  report was read against the course's ranking questions: none of its eleven claims carried a printed line.
+- **What changed.** `core_claim_lines.py` finds, in the 10-K text a run saved, the row that prints each annual
+  fact: a label of words and the two years' figures, both from the saved facts. It looks for the figures as a
+  statement prints them, in millions (whole or with one decimal), in thousands or in dollars, and uses no list of
+  line names. The figures may stand in three orders: this year then the prior year, the older year first, or one
+  other figure between the two (a statement that prints each year's share of sales beside the year). Cells that
+  print nothing are passed over, and so is a note in brackets between the label and the figures. A label only
+  chooses between rows that print the same two figures: the row that names dilution for diluted EPS, the row that
+  says "current" for the current portion of debt, and a row labelled only "Total" after every other. The desk
+  saves the rows as `core_claim_lines.json`. The final report's table prints each beside its claim's source, and
+  the release claims print the line their saved source quotes. The hook finds the rows again and refuses a saved
+  file that differs. A row that is not found leaves its claim and its source as they were. The team's report,
+  everything a role or the Verifier reads, and every stated value are unchanged. This was one member's decision
+  (gkotsivi-ui, 2026-12-02); its pull request says so, so that the other two members can object.
+- **How we checked.** 49 tests on a made-up 10-K (`tests/test_core_claim_lines.py`); the whole-desk test now
+  asserts the lines in its final report and their absence from the team's report. Nine saved runs, on eight
+  companies, were replayed as copies with the network blocked: each passed with its final report unchanged, since
+  none had saved lines. Each copy was then composed again with lines and replayed: all nine passed, only rows of
+  the core table differed, and `report.md` and `verified_report.md` were byte for byte what they were. The row was
+  found for 74 of the 76 annual facts that have a value, and each of those lines was read: its label names its
+  fact. The finder was then run, with no model and no request, on every 10-K text that earlier runs and data-step
+  sweeps had saved on the computer, with the facts saved beside each: 99 filings of 98 companies. It found the row
+  for 740 of 785 facts, and every row in 65 of the 99 filings. Several of the rules above come from that sweep.
+  The first version looked for this year's figure before the prior year's, in whole millions, thousands or
+  dollars: it missed statements that print the older year first (31 of the rows now found) or millions with one
+  decimal (46), and it quoted a year's repayments of debt as the current portion where the two amounts were
+  equal. Each quote was checked to be the text's own lines. The sweep lists every row whose label holds none of
+  the words expected for its fact: 11 of the 740, each read, each the fact under another name (for example
+  "Operating cash flows", "Long-term obligations", "Earnings before interest and taxes"). The page shows the
+  table with its lines as a table of four columns. `python check_all.py`: 1206 tests, no failure, five symlink
+  tests skipped (Windows 11, 2026-12-06).
+- **Not done.** No whole run with models was made from this code. In the sweep 45 of the 785 facts got no line: 23
+  have a zero in one of the two years (19 of them a current portion of debt, as are the two not found in the nine
+  runs), 8 are two round figures, 9 are figures of two filers that the 10-K text prints in no form tried, 2 are
+  debt figures whose two years the filing prints in no one row, 2 are a total or a per-share row with no label
+  cell, and 1 has no prior year saved. A figure beside a zero or a dash says too little to tell its row from another. A line
+  is no condition for stating a claim; making it one is the team's to decide. The row quoted is the first that
+  prints the two figures, which may stand in a table before the statement itself. The label is quoted and not
+  judged: where a filer files a tag for something other than the claim's name, the line shows it and the claim
+  does not (the next entry). The legacy desk's report is as it was. The table still prints a per-share figure
+  without its last zero ("$7.8" where the filing prints 7.80): the table with lines states every value exactly as
+  the table without them, and a change to how a figure prints changes the text of every report.
+- **What we will not delegate again.** (the team writes this)
+
+## 2026-12-06: a part of a company's revenue was read as its total revenue
+
+- **What went wrong.** The desk reads total revenue as the first tag of its list that states the year, and
+  `Revenues` comes first (the order came with commit `927033d` of 2026-11-19, whose message names no AI tool, so
+  whether AI wrote it is the team's to say). A 10-K can file `Revenues` for a part of the business. NetApp's 10-K
+  for the year ended 2026-04-24 (accession 0001193125-26-259683) does. SEC's company facts hold 6,237 million
+  under `Revenues`, which is the 10-K's row "Hybrid Cloud segment net revenues", and 6,925 million under
+  `RevenueFromContractWithCustomerExcludingAssessedTax`, which is its row "Net revenues". A report on NetApp would
+  have stated total revenue of $6.237 billion, growth of 5.59% and an operating margin of 26.84%, where the
+  filing's total gives $6.925 billion, 5.37% and 24.17%. The hook would have passed all three: each is a filed
+  fact, or computed from filed facts. No report on NetApp was ever written. The company filed an earnings release
+  on 2026-12-01, so it can be the instructor's pick in the talk.
+- **How we caught it.** By the filing lines of the entry above. On 2026-12-06 the line finder was run on every
+  saved 10-K text and the labels of the rows it quotes were read. Beside one "total revenue" the label read
+  "Hybrid Cloud segment net revenues".
+- **What changed.** `Desk.total_revenue`, in `equity_research_desk.py`, checks the first tag's figure against the
+  filer's own arithmetic: gross profit plus cost of revenue, from the same 10-K and the same year. When that sum
+  is larger than the first tag's figure and is exactly what another revenue tag of the list states, the desk reads
+  that tag, with its own prior year from the same 10-K. In every other case the first tag stands. Two simpler
+  rules were considered and not used. "Take the larger tag" would state Brown-Forman's sales including excise
+  taxes (5,082 million, against net sales of 3,928 million), on a filing saved here. "A first tag smaller than
+  the contracts tag is never the total" has no proof behind it: a total that includes a loss on hedges is smaller
+  than the revenue from contracts. The code names no company. The course's rule that a core claim is the filing's
+  own number is the reason for the change; no view, conviction or factor is decided by it.
+- **How we checked.** 14 tests on made-up facts (`tests/test_total_revenue.py`). The part is passed over for the
+  total; either cost tag gives the proof; the prior year, the growth and the margin follow the proven tag; the
+  hook finds the new fact in the saved company facts; and in eight other cases the first tag stands. Five of the
+  14 failed on the code before the change. The code of `main` and the changed code each compiled the annual facts
+  of the 126 distinct SEC company-facts files saved on the computer, of 99 companies: neither raised an error, and
+  the facts of two companies differ, in revenue only. NetApp's are the figures above. Central Garden & Pet's total
+  revenue goes from 2,943.3 million, a rounded figure of its segment table, to 2,943.353 million, its statement's
+  own; its growth (-5.94%) and operating margin (9.70%) print as before. On the 99 saved filings the proof agrees
+  with the first tag in 61, changes the tag in these 2, gives a smaller sum in 1, and is not there in 35, which
+  file no gross profit; none of those 35 files a larger amount under another revenue tag. After the change the
+  filing line beside both companies' total revenue is the statement's own: "Net revenues $ 6,925 $ 6,572" and
+  "Net sales $ 2,943,353 $ 3,129,064". The revenue of the eight companies of the nine saved runs does not change,
+  and the nine runs replayed with their final reports unchanged. `python check_all.py`: 1206 tests, no failure,
+  five symlink tests skipped (Windows 11, 2026-12-06).
+- **Not done.** No whole run with models was made from this code, on NetApp or on any company. A filer that files
+  no gross profit gets no proof: 35 of the 99. The same kind of error stands for operating income. Two of the 87
+  saved filings with an operating income file `OperatingIncomeLoss` for the total of their segments' operating
+  income, and two for earnings before interest and taxes. No arithmetic of the filed facts tells these apart, so
+  the README lists it as a known limit and the filing line shows the label. Where a filer's top line includes
+  other income, total revenue is that line (one saved filing's row reads "Total Revenues and Other Income"). The
+  legacy desk reads revenue as before.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

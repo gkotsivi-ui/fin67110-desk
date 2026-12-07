@@ -22,8 +22,12 @@ runs too: its spinoff parts say "not applicable".
 **What you need.** Python 3.13 (CrewAI 1.15 needs 3.10 to 3.13), git, your name and email for SEC EDGAR
 (no account), and one model key with a model of the same provider that your account can use. Anthropic has
 been run end to end; Google AI Studio and OpenAI keys go through the same CrewAI calls but have not been run end
-to end yet. A run costs a few dollars of model use. Practice runs on 2026-11-19 and 2026-11-20 took from about
-10 to 35 minutes, the longer ones when a role needed its repairs.
+to end yet. On an OpenAI key, a member's run finished the team's verified report and then stopped in the
+worksheet: OpenAI refused the setting that limits a reply's length, under the name the desk gave it (the member's
+note in `manual.md`). Since 2026-12-06 the worksheet and the preflight give that setting the name OpenAI takes.
+Tests cover it on CrewAI's own client; no run on an OpenAI key has been made on that code. A run costs a few
+dollars of model use. Fifteen whole runs between 2026-11-22 and 2026-12-03, all with Claude Opus 5.5, took from
+about 6 to 14 minutes each, and five of them took more than 10.
 Prices are optional: without one, the report has no P/E and the worksheet's view says "not computed".
 
 1. **Get the code.** On Windows keep the folder's full path short, under about 100 characters.
@@ -90,7 +94,10 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
 
    Each part prints its name and its seconds. The last lines give the run folder, under `runs/practice/`.
    Read `final_report.md` there: the agent team's verified report, with the Verifier's marks under its
-   first line, and the worksheet's view under the report.
+   first line, and the worksheet's view under the report. Under the Overview, the table of the 11 core claims
+   gives each claim's source and, beside it, the line of the filing that prints the figure: the 10-K's row with
+   this year's figure and the prior year's, or the release's own line. Open `10-K.txt` or
+   `earnings_release_Ex99-1.txt` in the run folder at the line numbers the table names to check one.
 
    **Without a terminal:** double-click `start_page.bat` (Windows) or `start_page.command` (Mac), open
    http://127.0.0.1:8765, type a ticker and press Run. After a successful run, use **Download report**
@@ -252,19 +259,19 @@ Missing or invalid evidence is excluded and never counted as a correct predictio
 
 ## What works today, and what does not
 
-Checked on 2026-11-19 to 2026-11-21, on Windows 11.
+Checked on Windows 11 between 2026-11-19 and 2026-12-06; each row gives its own dates.
 
 | Part | State |
 |---|---|
-| The one command, `desk.py`: the pick, the agent team with its Verifier, the worksheet, the final report, and the hook after each part | whole practice runs passed all six parts on Lowe's (LOW, 2026-11-22, about 9 minutes) and on Dell (DELL, 2026-11-23 on `main` at `bb7fc74`, about 14 minutes); each stop the earlier runs found is fixed and has a test, as the decision log records |
-| The 11 core claims | printed by code under the Overview from the saved facts; the quarter's three from the release's table. All eleven stated in the Dell run's report (2026-11-23). On 2026-11-25 the data steps ran, with no model, on 22 more companies: no stated claim was wrong, and the quarter's three were stated for 14 of them after that day's fixes (11 before); the layouts not read are listed in the decision log |
+| The one command, `desk.py`: the pick, the agent team with its Verifier, the worksheet, the final report, and the hook after each part | whole practice runs passed all six parts on Lowe's (LOW, 2026-11-22, about 9 minutes) and on Dell (DELL, 2026-11-23 on `main` at `bb7fc74`, about 14 minutes); each stop the earlier runs found is fixed and has a test, as the decision log records. Through 2026-12-03, fifteen whole runs finished, on Lowe's, Dell, Workday, NVIDIA, Cisco and Salesforce, two of them live reports. The last was made on 2026-12-03; no whole run with models has been made on the code merged since |
+| The 11 core claims | printed by code under the Overview from the saved facts; the quarter's three from the release's table. All eleven stated in the Dell run's report (2026-11-23). On 2026-11-25 the data steps ran, with no model, on 22 more companies: no stated claim was wrong, and the quarter's three were stated for 14 of them after that day's fixes (11 before); the layouts not read are listed in the decision log. Since 2026-12-06 the final report's table also prints, beside each claim's source, the row of the 10-K that prints the fact (its label and the two years' figures, found by the figures and not by a list of line names) and the release's own line for the quarter's claims. On the saved files of nine finished runs, on eight companies, the row was found for 74 of the 76 facts that have a value; the two not found are a current portion of debt whose prior year is zero. On every 10-K text that earlier runs and data-step sweeps saved on one computer (99 filings of 98 companies, read with no model), it was found for 740 of 785 facts; known limit 10 says which rows are not found. A fact whose row is not found keeps its claim and its source and gets no line. Also since 2026-12-06, total revenue is read from the tag that states the company's total where the first tag states a part of it (known limit 8): this changed the revenue of 2 of those 99 filings. No whole run with models has been made on this code yet |
 | The worksheet's values | reads three years of owner cash flow and the cover page's share count from the filings. On 2026-11-23 the reader established both for 6 of 16 companies tried (Lowe's, Walmart, Best Buy, Dell, Dollar Tree, Agilent), each input matching the company's XBRL facts; the others' views say "not computed", with the reason (known limit 7). Since 2026-11-25 that match is a rule of every run: a statement row is used only when the company's saved XBRL facts hold it for its year, and a share count is not used when a later cover has replaced it. Since 2026-12-02 the reader also reads a cover page that words its count ("24.1 billion") and one that gives a count for each of two classes and no total, which it adds; such a count is the cover's own, the worksheet prints it with its citation, and its "Not known" list says the exact count is not stated |
 | The page: run the desk and read the report without a terminal | starts a run. On 2026-11-21 two runs from the page on Lowe's passed the inputs, the pick, the seven data steps and every hook check, then stopped at the first model call: the provider refused it because the model account was out of credit. A whole run from the page is still to be checked |
 | The closes reader, for one price | reads LSEG Workspace, or a file of closes named by `LSEG_CLOSES_FILE`. With neither there is no price: the report has no P/E and the worksheet's view is "not computed". Since 2026-12-02 a ticker is converted to its U.S. instrument before any close is asked for, and closes that are not in U.S. dollars are refused: the run then has no price. The worksheet's daily closes and volumes stay in `sources/licensed/` of the run folder, which is never committed; the report prints the liquidity result only |
-| The live record | three reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below, and Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`. Its worksheet stopped on a hook refusal and was finished with `desk.py --resume`; the run folder keeps the failed attempt |
-| The hit-rate table | runs; the Cisco and NVIDIA reports predate the worksheet, and Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class), so it scores none yet |
+| The live record | four reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below; Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`, whose worksheet stopped on a hook refusal and was finished with `desk.py --resume` (the run folder keeps the failed attempt); and Week 7 (Salesforce, 2026-12-03), which ran without a stop |
+| The hit-rate table | runs, and scores none yet (0 of 0 on 2026-12-06): the Cisco and NVIDIA reports predate the worksheet; Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class); Salesforce's is "not computed" too (its worksheet lists after-tax earnings, depreciation and amortization, and capital spending as not known) |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1131 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
+| Tests | `check_all.py`: 1206 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
@@ -457,7 +464,7 @@ and the model key.
 | `The Gemini API is limiting this key` | Wait a minute and run again. |
 | `Could not locate an Exhibit 99 with the earnings release` | The 8-K has no Exhibit 99 that the desk can read. Choose another company. |
 
-Known limits, as of 2026-11-22. The details are in [docs/decision-log.md](docs/decision-log.md).
+Known limits, as of 2026-12-06. The details are in [docs/decision-log.md](docs/decision-log.md).
 
 1. The quarter's revenue, growth and diluted EPS (claims 9 to 11) are read from the release's income
    statement by rules. When the rules cannot read a claim, the report says "not found" or "not computed",
@@ -487,6 +494,27 @@ Known limits, as of 2026-11-22. The details are in [docs/decision-log.md](docs/d
    2026-12-02, on the team's decision, a row "Depreciation, amortization, and other" (Cisco) is read as the
    method's depreciation and amortization under the filing's own label, and the worksheet's "Not known" list says
    the row holds other items; a row that adds accretion (Autodesk) is still not read.
+8. Total revenue is the first revenue tag of the desk's list that states the year, and `Revenues` comes first. A
+   10-K can file that tag for a part of the business. Since 2026-12-06 the desk reads another revenue tag
+   instead when the filer's own gross profit plus cost of revenue, from the same 10-K and year, is larger than
+   the first tag's figure and is exactly what the other tag states. A filer that files no gross profit gives no
+   such proof, and the first tag stands. Of the 99 saved filings read on 2026-12-06, the proof agreed with the
+   first tag in 61 and changed the tag in 2; in 1 the sum was smaller than the first tag's figure, which stands;
+   35 file no gross profit, and none of those files a larger amount under another revenue tag. Read the filing
+   line beside claim 1: its label should name the company's total.
+9. Operating income is the tag `OperatingIncomeLoss`. Some filers print no operating income in their statement
+   of income and file that tag for the total of their segments' operating income: two of the 87 filings with an
+   operating income among the 99 saved filings read on 2026-12-06. Two more file it for the row their statement
+   calls earnings, or income, before interest and taxes. The desk does not tell these apart from an operating
+   income. The filing line beside claim 3 then reads, for example, "Segment operating income" or "Earnings
+   before interest and taxes": read that label before you mark the claim, since the total of the segments
+   under the name "operating income" is another definition.
+10. The filing line beside an annual claim is the first row of the 10-K that prints the fact's two years, and it
+   can stand in a table before the statement itself. A row that prints the older year first, or one whose
+   label is only "Total", is quoted only when no other row prints the two figures. No line is printed for a
+   fact whose other year is zero, or whose two figures are both round: such figures say too little to tell
+   their row from another. On the 99 saved filings, 45 of 785 facts got no line, and 23 of those are a current
+   portion of long-term debt. The claim and its source are then printed as before.
 
 ## Tests
 
@@ -501,17 +529,19 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-12-06 it ran 1131 tests with no failure. Five tests that create a symlink were
+On Windows 11 on 2026-12-06 it ran 1206 tests with no failure. Five tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 
-They cover the XBRL tag choice, the full-year filter, each formula of the eleven core claims, the release's
+They cover the XBRL tag choice, a filer's total revenue where the first tag states a part of it, the full-year
+filter, each formula of the eleven core claims, the release's
 tables (a loss, change columns, three dated columns, a non-GAAP table), the facts of the chosen 10-K, the
 quote and number checks, the calculator, the fixed order of the parts, the single send-back, and the
 Verifier's marks on a seeded EPS, an invented growth rate, a price and an unsourced number. They also cover
 the setup, the page, the closes reader on made-up files, a model call that fails on the way, a run that stops
-and is resumed, the live record on a made-up repository, and one whole run from a ticker to its final report
-on made-up SEC pages (`tests/test_whole_desk.py`).
+and is resumed, the live record on a made-up repository, the filing's printed line for each core claim on a
+made-up 10-K, the name each provider takes for the limit on a reply's length, and one whole run from a ticker to
+its final report on made-up SEC pages (`tests/test_whole_desk.py`).
 
 ## The live record
 

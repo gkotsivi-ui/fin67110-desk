@@ -31,13 +31,16 @@ Windows (`utf8_mode.py`), which covers what they print. The test harness is port
 symlink checks run only where the system permits a symlink, the ordinary secret and excluded-file checks
 always run, and the seeded CrewAI tests allow loopback sockets, which Windows' event loop needs, while
 blocking every external connection. On Windows 11 and Python 3.13 on 2026-12-06, `check_all.py` ran
-1131 tests with no failure; the five that create a symlink were skipped. The macOS run has not been
+1206 tests with no failure; the five that create a symlink were skipped. The macOS run has not been
 redone since 2026-11-21.
 
 Configure only this repo's `.env`. It needs `SEC_USER_AGENT`, `API_KEY`, and an explicit `MODEL`.
 Use the CrewAI model prefix, such as `anthropic/` followed by a model ID available to your account.
 The worksheet's judgment uses the same `MODEL` and `API_KEY` as the agent team. A Claude model is one HTTP
 request to Anthropic, as before; any other model goes through CrewAI's LLM, as the team's roles do.
+The limit on that reply's length goes under the name the model's provider takes (`model_calls.reply_limit`):
+`max_completion_tokens` for an OpenAI model, `max_tokens` for every other provider and for a server of your own
+that `LLM_BASE_URL` names. The preflight's one-token request follows the same rule.
 The closes reader uses this repo's `.env` too. No price or volume source is copied from the personal repo.
 Its optional LSEG worker defaults to this repo's `.venv-lseg`, not a workspace environment.
 The default is `.venv-lseg/bin/python` on macOS/Linux and `.venv-lseg\Scripts\python.exe` on Windows.
@@ -143,12 +146,36 @@ a later report can change it. Failed new runs retain `not computed` when no pred
 leaving older runs without a view unscored. A worksheet view is relative value versus price; its
 direction mapping measures agreement with the reaction, not proof of a correct investment decision.
 
+Since 2026-12-06 the final report's table of the 11 core claims carries the filing's own lines. Before the
+final report is composed, code finds in the saved `10-K.txt` the row that prints each annual fact: a label and
+the two years' figures, both taken from `facts.json`. The row is found by the two figures, not by a list of
+line names. The figures are looked for as a statement prints them, in millions (whole or with one decimal), in
+thousands or in dollars, and in three orders: this year then the prior year, the older year first, or one other
+figure between the two. A label only chooses between rows that print the same two figures: a row that says
+"diluted" for diluted EPS, one that says "current" for the current portion of debt, and a row labelled only
+"Total" last. A fact whose other year is zero, or whose two figures are both round, is not looked for. The
+desk saves the rows as `core_claim_lines.json`, and the table prints each beside its claim's source; the
+release claims print the line their saved source quotes. The hook finds the rows again from the saved files and
+refuses a saved file that differs. A row that is not found leaves the claim and its source as they were: a line
+is an aid to the reader and no condition for stating a claim. `report.md` and `verified_report.md`, and so
+everything a role or the Verifier reads, do not carry the lines. A run saved before that date has no
+`core_claim_lines.json`, and is composed and replayed as it was.
+
+Also since 2026-12-06, total revenue is checked against the filer's own gross profit
+(`Desk.total_revenue` in `equity_research_desk.py`). The desk takes the first revenue tag of its list that
+states the year, and a 10-K can file that tag, `Revenues`, for a part of the business. When the filer's gross
+profit plus its cost of revenue, from the same 10-K and year, is larger than that figure and is exactly what
+another revenue tag of the list states, the desk reads the other tag, with that tag's own prior year. Growth
+and operating margin are then computed from it. In every other case the first tag stands: no gross profit or
+cost filed, a sum that is not larger, or a sum that no revenue tag states.
+
 ## Files and evidence
 
 - `desk.py`, `desk_parts.py`: group command and adapters.
 - `equity_research_desk.py`, `equity_research_agent_team.py`: copied data layer, team, and Verifier.
 - `desk_claims.py`, `desk_role_contracts.py`, `desk_quantities.py`: checked claims and numerical contracts.
 - `desk_hook.py`, `hooks/`: blocking numerical checks and worksheet checks.
+- `core_claim_lines.py`: the filing's printed line for each core claim, in the final report's table.
 - `desk_sources.py`, `desk_files.py`, `desk_timing.py`: saved evidence, assigned files, and timing.
 - `closes_reader.py`: local reader supporting the pipeline's price and volume contract.
 - `skills/us-spinoff-seeker/`, `skills/spinoff-worksheet/`: group-local copies, including tests.
