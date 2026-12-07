@@ -131,13 +131,27 @@ def within_time_limit(call: Callable[[], Any], seconds: float, what: str) -> Any
 ONE_TOKEN_PROMPT = "Reply with the word ok."
 
 
+def reply_limit(model: str, tokens: int, base_url: str = "") -> dict[str, int]:
+    """The setting that limits the length of a reply, under the name the model's provider takes.
+
+    OpenAI's chat models take max_completion_tokens, and its newer ones refuse max_tokens (HTTP 400). Until
+    2026-12-06 the worksheet's model call and the preflight's sent max_tokens to every provider: a member's run on
+    an OpenAI key finished the team's verified report and then stopped in the worksheet, with no final report
+    (the member's note of 2026-12-01 in manual.md). CrewAI 1.15 sends an OpenAI model the name it is given, and
+    renames nothing. Every other provider's client takes max_tokens, and so does a server of your own that
+    LLM_BASE_URL names: most of those know no other name."""
+    if model.strip().lower().startswith("openai/") and not base_url:
+        return {"max_completion_tokens": tokens}
+    return {"max_tokens": tokens}
+
+
 def one_token_call(model: str, api_key: str, base_url: str = "", seconds: float = 60) -> str:
     """One request for at most one output token, through the agent team's model client as Runtime builds it
     (CrewAI's LLM, with LLM_BASE_URL when it is set). An answer means the provider took the key and the model and
     the account has credit; a refusal raises the provider's error. It costs a fraction of a cent. The framework is
     imported here, not at the top, so that loading this file still loads no provider's SDK."""
     from crewai import LLM
-    arguments: dict[str, Any] = {"model": model, "api_key": api_key, "timeout": seconds, "max_tokens": 1}
+    arguments: dict[str, Any] = {"model": model, "api_key": api_key, "timeout": seconds, **reply_limit(model, 1, base_url)}
     if base_url:
         arguments.update({"base_url": base_url, "custom_openai": True})
     client = LLM(**arguments)

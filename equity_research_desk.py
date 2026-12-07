@@ -71,9 +71,13 @@ DEBT_PRINCIPAL, DEBT_COSTS = "DebtInstrumentCarryingAmount", "DebtInstrumentUnam
 NEGATIVE_EQUITY_ROE = ("average stockholders' equity is negative (a deficit), so the sign is reversed: a loss gives a positive "
                        "figure and a profit a negative figure; it is not a return on the owners' capital")
 NEGATIVE_EQUITY_DEBT = "stockholders' equity is negative (a deficit), so the ratio is negative; it does not measure leverage"
+# The lines of cost of revenue a 10-K can file. Gross profit plus one of them is the revenue the filer computes its
+# gross profit from: the proof by which Desk.total_revenue tells a filer's total revenue from a part of it.
+REVENUE_COST_TAGS = ("CostOfRevenue", "CostOfGoodsAndServicesSold")
 CONCEPTS: dict[str, dict[str, Any]] = {
     # Prefer total Revenues when a filer reports it. Fall back to other
     # standard revenue concepts when that tag is unavailable for a peer.
+    # A filer can file Revenues for a part of its business; Desk.total_revenue then reads the tag that states the total.
     "revenue": {"tags": ["Revenues", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "RevenueFromContractWithCustomerIncludingAssessedTax"], "kind": "duration", "unit": "USD"},
     "operating_income": {"tags": ["OperatingIncomeLoss"], "kind": "duration", "unit": "USD"},
     "net_income": {"tags": ["ProfitLoss", "NetIncomeLoss"], "kind": "duration", "unit": "USD"},
@@ -853,6 +857,7 @@ class Desk:
             output[metric] = {"tag": tag, "period_end": current.get("end") if current else target_end, "fy": target_fy, "filing": current.get("accn") if current else None, "value": current.get("val") if current else None, "prior_period_end": prior.get("end") if prior else None, "prior_filing": prior.get("accn") if prior else None, "prior_value": prior.get("val") if prior else None}
             if spec.get("label"):
                 output[metric]["label"] = spec["label"]
+        output["revenue"] = self.total_revenue(facts, target_end, output["revenue"])
         output["long_term_debt"], output["current_portion_of_long_term_debt"] = self.debt_pair(
             facts, target_end, target_fy, output["long_term_debt"], output["current_portion_of_long_term_debt"])
         parent = output["net_income_attributable_to_parent"]
@@ -885,6 +890,54 @@ class Desk:
                 if consolidated["prior_value"] is not None:
                     parent["prior_inputs"] = [fact_input(consolidated, 1, prior=True)]
         return output, target_end, target_fy
+
+    def total_revenue(self, facts: dict[str, Any], target_end: str, default: dict[str, Any]) -> dict[str, Any]:
+        """The filer's total revenue, where the first revenue tag that states the year is not it.
+
+        The desk reads the first tag of CONCEPTS["revenue"] that states the newest year, and Revenues is first. A
+        filer can file Revenues for a part of its business. On 2026-12-06 a sweep of saved filings met a 10-K that
+        files it for one segment, and files the company's net revenues as revenue from contracts with customers:
+        until then the desk stated the segment's figure as total revenue, and computed growth and margin from it.
+
+        The proof is the filer's own arithmetic, from the same 10-K and the same year. Gross profit plus cost of
+        revenue is the revenue the gross profit is computed from, and a total is never smaller than that. When the
+        sum is larger than the figure the default tag states, and another revenue tag states exactly the sum, the
+        other tag is read, with its prior year from the same filing. In every other case the default stands: no
+        gross profit or no cost of revenue filed (a bank, a filer that prints no gross profit), a sum that is not
+        larger (a total that holds other revenue, with a gross margin computed from net sales), or a sum that no
+        revenue tag states. A larger tag alone proves nothing: a total can be smaller than its contract revenue
+        when a loss on hedges is counted in revenue.
+        """
+        filing, stated = default.get("filing"), default.get("value")
+
+        def amount(value: Any) -> bool:
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+        def filed(tag: str) -> Any:
+            """The tag's one amount for this year in this filing; None when it states none there, or more than one."""
+            values = {row.get("val") for row in self.fact_rows(facts, tag, "USD", "duration")
+                      if row.get("end") == target_end and row.get("accn") == filing}
+            value = values.pop() if len(values) == 1 else None
+            return value if amount(value) else None
+
+        if not filing or not amount(stated):
+            return default
+        gross = filed("GrossProfit")
+        if gross is None:
+            return default
+        for cost_tag in REVENUE_COST_TAGS:
+            cost = filed(cost_tag)
+            if cost is None or gross + cost <= stated:
+                continue
+            for tag in CONCEPTS["revenue"]["tags"]:
+                if tag == default.get("tag") or filed(tag) != gross + cost:
+                    continue
+                current, prior = self.fact_pair(self.fact_rows(facts, tag, "USD", "duration"), target_end)
+                if current and current.get("accn") == filing and current.get("val") == gross + cost:
+                    return {**default, "tag": tag, "period_end": current.get("end"), "filing": filing, "value": current.get("val"),
+                            "prior_period_end": prior.get("end") if prior else None, "prior_filing": prior.get("accn") if prior else None,
+                            "prior_value": prior.get("val") if prior else None}
+        return default
 
     def debt_pair(self, facts: dict[str, Any], target_end: str, target_fy: int,
                   noncurrent_default: dict[str, Any], current_default: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
