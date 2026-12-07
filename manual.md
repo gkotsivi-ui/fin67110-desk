@@ -71,8 +71,7 @@ are in [runs/live](runs/live).
 |---|---|---|---|
 | Week 4, Cisco (ours) | 0 | 0 | Elliot Lee |
 | Week 5, NVIDIA (ours) | 9 (0 wrong, 9 unsupported) | 0 | Elliot Lee |
-| [Other team], [company 1] | [ ] | [ ] | us, at the exchange |
-| [Other team], [company 2] | [ ] | [ ] | us, at the exchange |
+
 
 The tables are in [audits.md](audits.md). Why these two of our own: [the team's reason; on 2026-11-19 they
 were the only two live reports].
