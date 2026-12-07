@@ -1543,6 +1543,10 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   legacy desk reads revenue as before.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-06 — NVIDIA audit marks reconciled for Checkpoint 4
+
+The draft's headline counted nine unsupported entries, but its table put the PP&E label on operating income, net income and diluted EPS. Rechecking the saved 10-K at lines 887, 894 and 897 reproduced all three growth rates. Line 1024 combines purchases of property and equipment with intangible assets. The [reconciled audit](../audits.md#2-week-5-live-report-nvidia-nvda) now marks the two spending amounts, their growth, five free-cash-flow measures and the recommendation that uses annual free cash flow. The totals remain nine unsupported and zero missing.
+
 ## 2026-12-07: release layouts that an audit branch read and `main` did not
 
 - **What the AI got wrong.** Three fixes to the release reader were written and tested on a local audit branch
