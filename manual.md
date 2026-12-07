@@ -119,4 +119,4 @@ This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex.
 
-Any remaining errors are my own.
+I verified the sources myself; the judgments are mine. Any remaining errors are my own.
