@@ -119,8 +119,8 @@ What we would not delegate again: [the team writes this].
 
 ## The roles
 
-- gkotsivi-ui: [ ]
-- jcleeper65: [ ]
+- gkotsivi-ui: I prepared first draft of the desk using Claude Code and ran the four live records within the 24-hour deadline, and built the hand-drawn diagram submitted in Checkpoint 3. I supported the refinement process by debugging and finalizing the desk specifically for Windows. 
+- jcleeper65: Focused on debugging the first drafts of the desk and ensured that the desk would run on Mac. Further, I spent time revising by running the desk from the Readme during several trial runs to identify bugs and communicate the gaps that needed to be filled with my teammates.  
 - lee4276: Test how our desk worked with OpenAI. I ran Walmart and the desk produced a verified report, but the worksheet stopped because OpenAI rejected the setting we used to limit the response length. I tested the worksheet again on the same Walmart filings after that setting changed. It produced a judgment and passed our checks. Hand audited Cisco and Nvidia reports.
 
 This is a learning exercise, not financial advice.
