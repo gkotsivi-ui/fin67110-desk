@@ -1547,6 +1547,39 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
 
 The draft's headline counted nine unsupported entries, but its table put the PP&E label on operating income, net income and diluted EPS. Rechecking the saved 10-K at lines 887, 894 and 897 reproduced all three growth rates. Line 1024 combines purchases of property and equipment with intangible assets. The [reconciled audit](../audits.md#2-week-5-live-report-nvidia-nvda) now marks the two spending amounts, their growth, five free-cash-flow measures and the recommendation that uses annual free cash flow. The totals remain nine unsupported and zero missing.
 
+## 2026-12-07: release layouts that an audit branch read and `main` did not
+
+- **What the AI got wrong.** Three fixes to the release reader were written and tested on a local audit branch
+  between 2026-11-30 and 2026-12-02 and never reached `main`. The coding agent (Claude Code) then proved later
+  changes on lists of companies it had picked by hand, and every company on those lists had a layout `main`
+  already read, so the gap did not show.
+- **How it was caught.** On 2026-12-06 the data steps of `main` were run, with no model and no price, on 76
+  companies that had reported recently. Nine had the quarter's three claims left out ("the release reader found
+  no table row"), and seven printed the quarter's revenue as "USD as shown". The audit branch's code, run on the
+  same saved SEC answers, read five of the nine and every unit.
+- **What changed.** The reader's part of `equity_research_desk.py` was merged with the audit branch's (its
+  commits c6f0f93, e4f398a, cb83018 and cbca680), keeping the layouts `main` had added since. It now reads: change
+  columns by their place in the header; a span named in the title above a table or without "Ended"; a cell that
+  names its span and its date; an indented label; "assuming dilution"; a revenue section's "Total" row when the
+  table names no total of revenues; and the unit in the forms filers print it. The audit branch's other changes
+  (claims 7 and 8, the revenue tags, the filings line) were not taken. The code names no company.
+- **How we checked.** 39 tests on made-up tables (`tests/test_release_layouts.py`, `tests/test_revenue_total_row.py`,
+  `tests/test_statement_unit.py`); one expectation in `tests/test_quarter_layouts.py` changed, because a row
+  labelled "Total sales" is now read from the table itself. `python check_all.py`: 1245 tests, no failure, five
+  symlink tests skipped (Windows 11, 2026-12-07). The same 76 companies were read again from the same saved SEC
+  answers: 60 unchanged in every claim, 16 changed. Claims 9 to 11 are now stated for 72 (67 before), for five
+  more companies, each from a row of its release (43,398; 3,638; 1,994; 2,283.2; 6,594,879). Ten print the unit
+  the release states in place of "USD as shown", with the figure unchanged. One stated value changed: a release
+  whose revenue section lists net sales, finance income and other income now gives the section's total (12,115
+  and 12,394) where it gave net sales (10,514 and 10,579). No claim 1 to 8 changed. An independent recomputation
+  of the claims matched 814 (797 before) and differed in 12 (15): three on a segment revenue tag, three on a
+  rounded summary table, two on the section total above, four on a unit label or a cited line. Eight saved runs
+  replayed with the network blocked, with their final reports unchanged.
+- **Not done.** No whole run with models was made from this code. Four of the 76 releases are still not read.
+  For two companies the line cited beside the quarter's EPS is a nearby line that holds the same figure, not the
+  statement's own row.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

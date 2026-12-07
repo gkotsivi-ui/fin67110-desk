@@ -117,7 +117,7 @@ class Filing:
 
 DATE_CELL = re.compile(r"([A-Z][a-z]+)\.?\s+(\d{1,2}),?\s+(20\d{2})")
 YEAR_CELL = re.compile(r"(20\d{2})")
-# A column dated in figures, month first: "8/2/26" or "8/2/2026" (PVH's release of 2026-09-02). Until 2026-11-30
+# A column dated in figures, month first: "8/2/26" or "8/2/2026" (a release of 2026-09-02). Until 2026-11-30
 # such a column was not a period, and the release's three claims were lost.
 NUMERIC_DATE_CELL = re.compile(r"(\d{1,2})/(\d{1,2})/(20\d{2}|\d{2})")
 MONTHS = {name: number for number, name in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
@@ -127,37 +127,67 @@ MONTHS = {name: number for number, name in enumerate(("jan", "feb", "mar", "apr"
 AMOUNT_CELL = re.compile(r"\$?\s*(\()?\s*\$?\s*([-−–])?\s*\$?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*\)?")
 DASH_CELL = re.compile(r"[-–—−]+")
 # The labels of a quarter's revenue, the first tier first. The last two are read only when a table has none of the
-# others: Copart's total is "Total service revenues and vehicle sales", and Kroger's top line is "Sales" (their
-# releases of 2026-09-10 and 2026-09-11; until 2026-11-30 neither was read). Brown-Forman prints "Sales" above
-# "Net sales", which is its revenue, and the earlier tier wins.
+# others: one filer's total is "Total service revenues and vehicle sales", and another's top line is "Sales" (their
+# releases of 2026-09-10 and 2026-09-11; until 2026-11-30 neither was read). A third filer prints "Sales" above
+# "Net sales", which is its revenue, and the earlier tier wins. "Sales" alone is the last: a retailer's only revenue
+# row ("SALES"), read since 2026-11-30 (L2-03 too).
 REVENUE_TIERS = (r"total\s+(?:net\s+)?revenues?|revenues?,?\s+total", r"(?:net\s+)?revenues?(?:,\s+net)?", r"total\s+net\s+sales|net\s+sales",
                  r"total\s+(?:[a-z]+\s+){1,3}revenues?\s+and\s+(?:[a-z]+\s+){1,3}sales", r"(?:total\s+)?sales")
+# A heading that opens the section of revenues: "Revenues", "Net revenues", "Net Sales and Revenues". The row of that
+# section labelled only "Total" is the quarter's revenue when the table names no total of revenues: it ranks after
+# the first tier above ("Total revenues") and before every other tier (SECTION_TOTAL). Until 2026-12-06 the desk took
+# the section's first row, "Net sales", a part of the revenue that claim 1 totals (audit finding L7-01). The audit's
+# first fix, of 2026-12-01 on its own branch, put the section's total before "Total revenues" too, and a section that
+# is a part of revenue ("Net sales" of equipment and parts, then other revenue, then "Total revenues") gave its
+# subtotal as claims 9 and 10 (its review finding R-3, corrected there on 2026-12-02); that version never reached
+# `main`. "Cost of revenues" and "Costs and Expenses" are no such heading.
+REVENUE_SECTION = re.compile(r"(?:net\s+)?(?:sales|revenues?)(?:\s+and\s+(?:net\s+)?(?:sales|revenues?))?", re.I)
+SECTION_TOTAL = 0.5   # the rank of the section's total among REVENUE_TIERS: after tier 0, before tier 1
 # A row or a per-share heading with one of these words is another measure, never GAAP diluted EPS.
 NOT_GAAP = re.compile(r"adjusted|non-?\s?gaap|\bcore\b|excluding|continuing|discontinued", re.I)
 # A table under one of these headings is not the income statement.
 # "Adjusted EBITDA" and "adjusted results" name other measures; "per share amounts adjusted for the stock split"
 # does not, and until 2026-11-22 that note in a statement's title made the desk skip the statement.
 NOT_THE_STATEMENT = re.compile(r"non-?\s?gaap|reconciliation|\badjusted\s+(?!for\b)\w|outlook|guidance|forecast", re.I)
-# A group of period columns. Kroger heads its columns "SECOND QUARTER" and "YEAR-TO-DATE", with no "Ended"
-# (release of 2026-09-11); until 2026-11-30 its table had no header the desk knew.
-SPAN = re.compile(r"\b(?:(?:[A-Za-z-]+|\d+)\s+(?:Months|Weeks)|Quarter|(?:Fiscal\s+)?Year)s?\s+Ended\b"
-                  r"|\b(?:First|Second|Third|Fourth|1st|2nd|3rd|4th)\s+Quarter\b|\bYear[-\s]to[-\s]Date\b", re.I)
+# The words over a group of period columns that end with "Ended": "Three Months Ended", "13 Weeks Ended", "Quarter
+# Ended", "Quarters Ended", "Three Fiscal Quarters Ended", "Year Ended". Until 2026-12-06 "Quarters Ended" was read as
+# a span the desk could not size, and a release whose header said "Quarters Ended" gave no quarter (audit finding L2-03).
+ENDED = r"(?:(?:[A-Za-z-]+|\d+)\s+(?:Months|Weeks)|(?:(?:Two|Three)\s+)?(?:Fiscal\s+)?Quarter|(?:Fiscal\s+)?Year)s?\s+Ended"
+SPAN = re.compile(rf"\b{ENDED}\b", re.I)
+# A header without "Ended": "Second Quarter" beside "Year-to-Date" or "First Two Quarters", "Fourth Quarter" beside
+# "Full Year". One filer heads its columns "SECOND QUARTER" and "YEAR-TO-DATE" (release of 2026-09-11); until 2026-11-30
+# such a table had no header the desk knew. Since 2026-12-06 it is read only when no row of the table says "Ended", so
+# a title row such as "Third Quarter Results" never takes the place of the column header (L2-03).
+LOOSE_SPAN = re.compile(rf"\b(?:{ENDED}|(?:First|Second|Third|Fourth|1st|2nd|3rd|4th)\s+(?:Fiscal\s+)?Quarter"
+                        r"|First\s+(?:Two|Three)\s+(?:Fiscal\s+)?Quarters|Year[-\s]to[-\s]Date|Full\s+Year)\b", re.I)
 SPAN_WORDS = {"three": 3, "six": 6, "nine": 9, "twelve": 12, "thirteen": 13, "fourteen": 14, "sixteen": 16, "seventeen": 17}
+QUARTER_COUNTS = {"two": 2, "three": 3}   # "First Two Quarters", "Three Fiscal Quarters Ended"
+# The words a cell of span and end date starts with: "13 Weeks Ended August 1, 2026" is the column of August 1, 2026.
+ENDED_PREFIX = re.compile(r"^.*\bended\s+", re.I)
+# A column of change beside the period columns: "% Change", "Percent Change", "Inc/ (Dec)", "Increase (Decrease)".
+CHANGE_COLUMN = re.compile(r"change|growth|increase|decrease|\binc\b|\bdec\b|\bvar|\bvs\b|y/y|yoy|better|worse", re.I)
 QUARTER_TOKEN = re.compile(r"(?:Q([1-4])\s*['’]?\s*(\d{2})|([1-4])\s*Q\s*['’]?\s*(\d{2}))", re.I)
 # "Diluted earnings per share", and the same label with the word at its end: "Net income per share - diluted".
 # A company with a loss prints one row for both, because they are equal: "Net loss per share, basic and diluted",
 # also with "attributable to ... common stockholders" before the comma or the dash. That row is GAAP diluted EPS
 # too. Until 2026-11-25 it was not read, and with it the quarter's revenue was lost (three of the 22 companies swept).
-# Four more forms were found on 2026-11-30 and are read since: "Net earnings attributable to The Kroger Co. per
-# diluted common share", "Net Income Per Diluted Share Attributable to Victoria's Secret & Co.", "Net EPS –
-# diluted" (Donaldson), and the other word in parentheses before the amount's name, "Diluted net (loss) income per
-# common share" (PVH), as well as after it, "income (loss)".
+# Four more forms were found in the dry run of 2026-11-30 and are read since: "Net earnings attributable to <company>
+# per diluted common share", "Net Income Per Diluted Share Attributable to <company>", "Net EPS – diluted", and the
+# other word in parentheses before the amount's name, "Diluted net (loss) income per common share", as well as after
+# it, "income (loss)". Three more come from the audit's saved releases (finding L2-03) and are read since 2026-12-06:
+# the holders named before "per share" ("Net income attributable to ... stockholders per share, basic and diluted",
+# "Net income applicable to common shareholders per common share - Diluted"), and "assuming dilution" for "diluted"
+# ("Net income per common share - assuming dilution").
+DILUTED = r"(?:diluted\b|assuming\s+dilution)"
 EPS_WORD = r"(?:\((?:loss|income|earnings)\)\s+)?(?:earnings|income|loss)(?:\s+\((?:loss|income|earnings)\))?"
+EARNINGS = rf"(?:net\s+)?{EPS_WORD}(?:\s+(?:attributable|applicable|available)\s+to\s+.{{1,100}}?)?"
 EPS_ROW = re.compile(rf"(?:basic\s+and\s+)?diluted\s+(?:net\s+)?{EPS_WORD}\s+per\s+(?:common\s+)?share"
-                     rf"|(?:net\s+)?{EPS_WORD}\s+per\s+(?:common\s+)?share"
-                     r"(?:\s+attributable\s+to\s+.{1,100}?)?\s*(?:[-–—:,]\s*|\()(?:basic\s+and\s+)?diluted\b\)?"
-                     rf"|(?:net\s+)?{EPS_WORD}(?:\s+attributable\s+to\s+.{{1,100}}?)?\s+per\s+diluted\s+(?:common\s+)?share\b"
-                     r"|(?:net\s+)?EPS\s*(?:[-–—:,]\s*|\()diluted\b\)?|diluted\s+(?:net\s+)?EPS\b", re.I)
+                     rf"|{EARNINGS}\s+per\s+diluted\s+(?:common\s+)?share"
+                     rf"|{EARNINGS}\s+per\s+(?:common\s+)?share(?:\s+(?:attributable|applicable|available)\s+to\s+.{{1,100}}?)?"
+                     rf"\s*(?:[-–—:,]\s*|\()(?:basic\s+and\s+)?{DILUTED}\)?"
+                     r"|(?:net\s+)?EPS\s*(?:[-–—:,]\s*|\()diluted\b\)?|diluted\s+(?:net\s+)?EPS\b", re.I | re.S)   # re.S: a label may wrap
+# A heading over per-share rows that says diluted: "Diluted income (loss) per share:" or "Per share - assuming dilution".
+DILUTED_HEADING = re.compile(rf"{DILUTED}.*per\s+(?:common\s+)?share|^per\s+(?:common\s+)?share.*{DILUTED}", re.I | re.S)
 PER_SHARE_HEADING = re.compile(r"(?:earnings|income).*per\s+(?:common\s+)?share|per\s+share", re.I)
 # A heading that counts shares. "Shares used in computing net income per share:" says "per share" and heads the
 # rows "Basic" and "Diluted" of a share count: until 2026-11-22 the desk published that count as diluted EPS.
@@ -168,6 +198,14 @@ BACK_TO_GAAP = re.compile(r"(?:U\.S\.\s+)?GAAP\b|as\s+reported\b", re.I)
 # How many title lines above a table are read: a company's name, the statement's title, its unit, "(Unaudited)"
 # and a date line are five already.
 TITLE_LINES = 8
+# A table's unit as filers print it: "(In millions, ...)" and "Dollars in thousands", "(millions, except per share
+# data)", "($ millions)", "(US$ thousands)", "$ Millions", "millions of dollars", "($000, except ...)". The word counts
+# only in such a phrase: a sentence about "thousands of customers" states no unit.
+UNIT = re.compile(r"\bin\s+(millions|thousands|billions)\b"
+                  r"|\(\s*(?:u\.?s\.?\s*)?\$?\s*(millions|thousands|billions)\b"
+                  r"|\$\s*(millions|thousands|billions)\b"
+                  r"|\b(millions|thousands|billions)\s+of\s+(?:u\.?s\.?\s+)?dollars\b"
+                  r"|\(\s*\$\s*(000)(?:'?s)?\b", re.I)
 BLOCKS = ["p", "div", "li", "center", "h1", "h2", "h3", "h4", "h5", "h6"]
 
 
@@ -188,7 +226,8 @@ def row_amounts(cells: list[str], keep_percent: bool = False) -> list[str | None
     row with a loss held one amount fewer and the year-ago figure was read as the quarter's.
 
     keep_percent keeps each percentage in its place, for a table that prints every amount beside its share of
-    sales: there the shares are half the cells, whether or not a percent sign follows each one.
+    sales: there the shares are half the cells, whether or not a percent sign follows each one, in the same cell
+    or in the next.
     """
     cells = [cell.strip() for cell in cells]
     if keep_percent:
@@ -209,10 +248,13 @@ def row_amounts(cells: list[str], keep_percent: bool = False) -> list[str | None
     return amounts
 
 
-def cell_period(cell: str) -> tuple[int, Any] | None:
+def cell_period(cell: str, spans: bool = False) -> tuple[int, Any] | None:
     """A period column's label: (year, date) for "October 30, 2026", "Oct. 30, 2026" or "10/30/26", (year, None) for
-    "2026"."""
+    "2026". With spans, also a cell that names its span before its end date: "13 Weeks Ended August 1, 2026" is the
+    column of August 1, 2026 (span_date)."""
     text = cell.strip()
+    if spans:
+        text = span_date(text) or text
     found = DATE_CELL.fullmatch(text)
     if found:
         month = MONTHS.get(found.group(1)[:3].lower())
@@ -233,11 +275,13 @@ def cell_period(cell: str) -> tuple[int, Any] | None:
 
 def span_date(cell: str) -> str | None:
     """The date in a header cell that names its span and its date together: "August 1, 2026" in "13 Weeks Ended
-    August 1, 2026". Macy's heads each column so (release of 2026-09-10); until 2026-11-30 the desk found no row of
-    period columns under that header, and the release's three claims were lost."""
-    found = SPAN.match(cell.strip())
-    rest = cell.strip()[found.end():].strip() if found else ""
-    return rest if rest and cell_period(rest) is not None and cell_period(rest)[1] is not None else None
+    August 1, 2026" (ENDED_PREFIX). One filer heads each column so (release of 2026-09-10); until 2026-11-30 the desk
+    found no row of period columns under that header, and the release's three claims were lost (also L2-03). None
+    when no whole date follows "Ended": "Three Months Ended", "13 Weeks Ended 2026"."""
+    text = cell.strip()
+    rest = ENDED_PREFIX.sub("", text)
+    found = cell_period(rest) if rest != text else None
+    return rest if found is not None and found[1] is not None else None
 
 
 def latest_and_year_ago(periods: list[tuple[int, Any]]) -> tuple[int, int | None] | None:
@@ -288,7 +332,7 @@ def uneven_groups(periods: list[tuple[int, Any]], groups: int) -> list[tuple[int
     return [(edges[k], edges[k + 1] - edges[k]) for k in range(groups)]
 
 
-def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
+def quarter_group(header: str, spans: re.Pattern = SPAN) -> tuple[int, int, list[str]] | None:
     """Which group of period columns is the quarter, how many groups there are, and the header's words for it.
 
     A header names its groups in order: "Three Months Ended" then "Nine Months Ended", or "12 Weeks Ended" then
@@ -298,18 +342,19 @@ def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
     words of its own: "17 Weeks Ended" beside "16 Weeks Ended", then "53 Weeks Ended" beside "52 Weeks Ended".
     Spans one week apart are one group. Until 2026-11-25 they were two, the shorter was chosen, and last year's
     quarter was published as the latest. The words are returned for each column of the group, in order.
+    spans is SPAN (words that end with "Ended") or LOOSE_SPAN (also "Second Quarter", "Year-to-Date").
     """
     def weeks(span: str) -> float:
-        first, unit = span.split()[0].lower(), span.lower()
-        if first == "quarter" or (unit.endswith("quarter") and "year" not in unit):   # "Quarter Ended", "Second Quarter"
-            return 13
-        number = int(first) if first.isdigit() else SPAN_WORDS.get(first)
-        if number is None or "year" in unit:
+        words = span.lower().split()
+        if "quarter" in words or "quarters" in words:   # "Quarter Ended", "Second Quarter", "First Two Quarters"
+            return 13 * next((QUARTER_COUNTS[word] for word in words if word in QUARTER_COUNTS), 1)
+        number = int(words[0]) if words[0].isdigit() else SPAN_WORDS.get(words[0])
+        if number is None or "year" in span.lower():
             return 99
-        return number * 13 / 3 if "month" in unit else number
+        return number * 13 / 3 if "month" in span.lower() else number
 
     groups: list[list[str]] = []
-    for span in (found.group(0) for found in SPAN.finditer(header)):
+    for span in (found.group(0) for found in spans.finditer(header)):
         last = groups[-1][-1] if groups else None
         if last is not None and span.lower() == last.lower():
             continue                         # one cell for each column repeats the words
@@ -324,43 +369,67 @@ def quarter_group(header: str) -> tuple[int, int, list[str]] | None:
     return chosen, len(groups), [" ".join(span.lower().split()) for span in groups[chosen]]
 
 
+def per_share_under_diluted(label: str, heading: str) -> bool:
+    """A row of earnings per share under a heading that says diluted: "Net income per share" under "Diluted income
+    (loss) per share:", or "Net earnings attributable to ..." under "Per share - assuming dilution". The dollars of a
+    computation ("Net income" under "Computation of diluted earnings per share") are not: the row must say "per
+    share", or the heading must start with it."""
+    if not DILUTED_HEADING.search(heading) or NOT_GAAP.search(heading) or SHARE_COUNT_HEADING.search(heading):
+        return False
+    return bool(re.fullmatch(rf"{EARNINGS}\s+per\s+(?:common\s+)?share", label, re.I | re.S)
+                or (re.match(r"per\s+(?:common\s+)?share", heading, re.I) and re.fullmatch(EARNINGS, label, re.I | re.S)))
+
+
 def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, Any] | None:
     """The latest quarter's revenue, the same quarter's revenue a year before, and GAAP diluted EPS, from one release
     table whose period columns carry dates or years under a "Three Months Ended", "Quarter Ended" or "N Weeks Ended" header.
 
-    On 2026-11-20 step 6 read no quarter from Lowe's or Walmart: Lowe's dates its columns and pairs each amount with
-    its percentage of sales, and Walmart's year cells do not line up with its merged header cells. Total revenues
+    On 2026-11-20 step 6 read no quarter from two filers' releases: one dates its columns and pairs each amount with
+    its percentage of sales, and the other's year cells do not line up with its merged header cells. Total revenues
     come before revenues, and revenues before net sales. A row is read only when it holds one amount for each period
     column (row_amounts), so a loss, a dash or a change column never moves a figure into another period's place.
     None when the table does not give the quarter's revenue and its diluted EPS.
 
-    heading is the title printed above the table (table_heading). Brown-Forman names the span there, "For the Three
-    Months Ended July 31, 2025 and 2026", and its table holds only the years: the title's span is used when the
-    table has none of its own and the title names exactly one group, a quarter (2026-11-30).
+    heading is the title printed just above the table (table_heading). One filer names the span there, "For the
+    Three Months Ended July 31, 2025 and 2026", and its table holds only the years: the title's span is used when no
+    row of the table names a span of its own and the title names exactly one group, a quarter (2026-11-30, L2-03).
     """
     texts = [" ".join(row) for row in rows]
-    head = next((i for i, text in enumerate(texts) if quarter_group(text)), None)
+    # The row of span words: one whose words end with "Ended"; only when there is none, one without ("Second Quarter"
+    # beside "Year-to-Date"), so a title row such as "Third Quarter Results" never stands in for the header.
+    head, spans = next((i for i, text in enumerate(texts) if quarter_group(text)), None), SPAN
     if head is None:
-        titled = quarter_group(heading) if heading else None
-        if not titled or titled[1] != 1:
-            return None
-        group, groups, words = titled
-        head = 0
+        head, spans = next((i for i, text in enumerate(texts) if quarter_group(text, LOOSE_SPAN)), None), LOOSE_SPAN
+    if head is not None:
+        group, groups, words = quarter_group(texts[head], spans)
     else:
-        group, groups, words = quarter_group(texts[head])
-    period_row = next((i for i in range(head, min(head + 4, len(rows))) if sum(cell_period(c) is not None for c in rows[i]) >= 2), None)
+        # No row of the table names a span: the title above may name one, ending with "Ended", and it must be the
+        # quarter alone. Then every period column is the quarter's. Until 2026-11-30 such a table was not read (L2-03).
+        title = quarter_group(heading)
+        if title is None or title[1] != 1 or any(LOOSE_SPAN.search(text) for text in texts):
+            return None
+        (group, groups, words), head = title, 0
+    # The row of period columns: dates or years; only when there is none, cells that name their span before their
+    # end ("13 Weeks Ended August 1, 2026", span_date), which are then read as their dates.
+    for with_spans in (False, True):
+        period_row = next((i for i in range(head, min(head + 4, len(rows))) if sum(cell_period(c, with_spans) is not None for c in rows[i]) >= 2), None)
+        if period_row is not None:
+            break
     if period_row is None:
-        # The header's own cells may carry the dates: "13 Weeks Ended August 1, 2026" (span_date).
-        dated = [span_date(c) for c in rows[head]]
-        if sum(d is not None for d in dated) < 2:
-            return None
-        period_row, labels = head, [d for d in dated if d is not None]
-    else:
-        labels = [c.strip() for c in rows[period_row] if cell_period(c) is not None]
+        return None
     # The rows down to the period columns are the table's own title. A statement that calls itself non-GAAP there
     # is not the income statement, wherever the lines above the table point (2026-11-22).
     if NOT_THE_STATEMENT.search(" ".join(texts[:period_row + 1])):
         return None
+    cells = [c.strip() for c in rows[period_row]]
+    labels = [(span_date(c) or c) if with_spans else c for c in cells if cell_period(c, with_spans) is not None]
+    # The period row's columns from its first period on: a period, or a column of change ("% Change"). A release that
+    # prints the change with "%" on some rows only gives the other rows one amount more for each change column; until
+    # 2026-12-06 those rows were skipped and the quarter's EPS was lost (audit finding L2-03, seen in its sweep of
+    # 2026-11-28). Now they are read by these places.
+    opening = next(k for k, c in enumerate(cells) if cell_period(c, with_spans) is not None)
+    kinds = ["period" if cell_period(c, with_spans) is not None else "change" for c in cells[opening:]
+             if cell_period(c, with_spans) is not None or CHANGE_COLUMN.search(c)]
     count = len(labels)
     periods = [cell_period(c) for c in labels]
     if count % groups:
@@ -384,40 +453,46 @@ def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, An
     # One span for each column ("17 weeks ended", "16 weeks ended"): the latest column's own words name the quarter.
     span = words[columns[0]] if len(words) == size else words[0]
     latest, prior = first + columns[0], None if columns[1] is None else first + columns[1]
-    # Lowe's prints each period's amount and then its percentage of sales; only a header that says so pairs them.
+    # A filer may print each period's amount and then its percentage of sales; only a header that says so pairs them.
     # A column of change is not a share of sales: "% Change" beside "% Change in Constant Currency" made two "%"
     # cells for two periods, the rows were read as pairs, and last year's revenue became 11.1 (2026-11-22).
+    # A header cell of shares has words ("% Sales", "% of Net"); a row of bare "%" signs is a row of figures.
     def share_of_sales(cell: str) -> bool:
-        return "%" in cell and not re.search(r"change|growth|increase|decrease|\bvar|\bvs\b|currency|y/y|yoy", cell, re.I)
+        return "%" in cell and bool(re.search(r"[A-Za-z]", cell)) and not re.search(r"change|growth|increase|decrease|\bvar|\bvs\b|currency|y/y|yoy", cell, re.I)
     paired = any(sum(share_of_sales(c) for c in row) >= count and not row_amounts(row[1:]) for row in rows[head:period_row + 3])
 
     def amounts(row: list[str]) -> list[str | None] | None:
         values = row_amounts(row[1:])
-        if paired:
-            # Every share kept in its place: Dollar General prints "100.00 %" beside its first period's net sales and
-            # "100.00" beside the second's, so one share was dropped and the row held three amounts (2026-11-30).
-            shares_kept = row_amounts(row[1:], keep_percent=True)
-            if len(shares_kept) == 2 * count:
-                values = shares_kept[::2]
-            elif len(values) == 2 * count:
-                values = values[::2]
+        if paired and values and len(values) not in (count, 2 * count):
+            # One share of sales printed with "%" and the next without it: one filer prints "100.00 %" beside its
+            # first period's net sales and "100.00" beside the second's, so one share was dropped and the row held
+            # three amounts. When the row, every share kept in its place, holds an amount and a share for each period,
+            # every other one is the amount (2026-11-30; L2-03 too).
+            both = row_amounts(row[1:], keep_percent=True)
+            values = both if len(both) == 2 * count else values
+        if paired and len(values) == 2 * count:
+            values = values[::2]
+        elif len(values) == len(kinds) != count:
+            values = [value for value, kind in zip(values, kinds) if kind == "period"]
         return values if len(values) == count else None
 
-    revenue: dict[int, tuple[str, list[str | None]]] = {}
+    revenue: dict[float, tuple[str, list[str | None]]] = {}
     eps = None
     heading = ""
     other_measures = False
     for row in rows[period_row + 1:]:
         if not row:
             continue
-        # NVIDIA indents "Basic" and "Diluted" under "Net income per share:" with an empty first cell, so the label is
-        # the second cell (release of 2026-11-17; read since 2026-12-01). Only words are a label: an amount, a
-        # currency sign or a dash after empty cells leaves the row without one, as before.
+        # A row's label is its first cell that is not empty. One live release indents "Basic" and "Diluted" under "Net
+        # income per share:" with an empty first cell (release of 2026-11-17), and other releases put the indent in a
+        # cell of its own ("", "Diluted", "$", "0.98"). Until 2026-12-01 such a row had no label and the quarter's EPS
+        # was lost (the audit found the same, L2-03). Only words are a label: an amount, a currency sign or a dash after
+        # empty cells leaves the row without one, as before.
         named = next((i for i, cell in enumerate(row) if cell.strip()), 0)
         if named and re.match(r"[A-Za-z]", row[named].strip()):
             row = row[named:]
-        label = re.sub(r"\s*\(\w{1,2}\)$", "", row[0].strip().rstrip(":").strip())  # a footnote mark after the label
         values = amounts(row)
+        label = re.sub(r"\s*\(\w{1,2}\)$", "", row[0].strip().rstrip(":").strip())  # a footnote mark after the label
         if not values:
             heading = label or heading
             if label:
@@ -428,13 +503,18 @@ def read_quarter_table(rows: list[list[str]], heading: str = "") -> dict[str, An
         for tier, pattern in enumerate(REVENUE_TIERS):
             if tier not in revenue and re.fullmatch(pattern, label, re.I) and values[latest] and not values[latest].startswith("-"):
                 revenue[tier] = (label, values)
-        # Under a per-share heading, "Diluted", or "Basic and diluted" when a loss makes the two equal (Asana,
-        # "Net loss per share:" then "Basic and diluted", release of 2026-09-03; read since 2026-11-30).
+        # The section's total, ranked SECTION_TOTAL and printed with its heading ("Net Sales and Revenues: Total").
+        if (SECTION_TOTAL not in revenue and re.fullmatch(r"total", label, re.I) and REVENUE_SECTION.fullmatch(heading)
+                and values[latest] and not values[latest].startswith("-")):
+            revenue[SECTION_TOTAL] = (f"{heading}: {label}", values)
+        # Under a per-share heading, "Diluted", "Assuming dilution", or "Basic and diluted" when a loss makes the two
+        # equal (one filer, "Net loss per share:" then "Basic and diluted", release of 2026-09-03; read since 2026-11-30).
         if eps is None and values[latest] is not None and not NOT_GAAP.search(label) and (
                 EPS_ROW.match(label)
-                or (re.fullmatch(r"(?:basic\s+and\s+)?diluted", label, re.I) and PER_SHARE_HEADING.search(heading)
+                or (re.fullmatch(r"(?:basic\s+and\s+)?diluted|assuming\s+dilution", label, re.I) and PER_SHARE_HEADING.search(heading)
                     and not NOT_GAAP.search(heading) and not SHARE_COUNT_HEADING.search(heading))
-                or (re.fullmatch(r"GAAP", label, re.I) and EPS_ROW.search(heading))):
+                or (re.fullmatch(r"GAAP", label, re.I) and EPS_ROW.search(heading))
+                or per_share_under_diluted(label, heading)):
             eps = (label if EPS_ROW.match(label) else f"{heading}: {label}", values)
     if not revenue or eps is None:
         return None
@@ -494,6 +574,12 @@ def read_quarter_token_table(rows: list[list[str]]) -> dict[str, Any] | None:
             "revenue_label": revenue[0], "eps_label": eps[0], "span": "quarter", "latest": labels[latest], "prior": labels[prior] if prior is not None else None}
 
 
+def title_table(table: Any) -> bool:
+    """A table of a few rows that holds no figures: a statement's title printed as a table of its own."""
+    rows = [[cell.get_text(" ", strip=True) for cell in row.find_all(["th", "td"])] for row in table.find_all("tr")]
+    return len(rows) <= 6 and not any(row_amounts(row[1:]) for row in rows)
+
+
 def table_heading(table: Any) -> str:
     """The title lines printed just above a release table, up to TITLE_LINES, in the order the page prints them:
     its title, and often its unit.
@@ -502,16 +588,22 @@ def table_heading(table: Any) -> str:
     neither is a footnote of the table before; what stands above either belongs to it. The paragraph before a
     release's statements usually speaks of outlook, guidance and non-GAAP measures: on 2026-11-22 the desk took
     those words for the table's title and skipped the income statement itself. It also read only four pieces of
-    text, so a title five lines up, or one that tags had cut in pieces, was not seen at all.
+    text, so a title five lines up, or one that tags had cut in pieces, was not seen at all. A block that holds
+    other blocks is not one line: until 2026-12-06 a page section of paragraphs and contact lines was read as one
+    line above the title, its "non-GAAP" made the desk skip the statement, and the quarter was lost (audit finding
+    L2-03). A small table that holds no figures is read as lines too: some releases print the company's name, the
+    statement's title and its unit in a table of their own just above the statement. Until 2026-12-06 the desk
+    stopped there, so it read no unit for such a statement, and no "Non-GAAP" in such a title (audit finding L3-03).
     """
     lines: list[str] = []
     seen: set[int] = set()
     if table is not None:
         for text in table.find_all_previous(string=True, limit=120):
-            if text.find_parent("table") is not None:
-                break  # an earlier table: its heading is not this one's
+            holder = text.find_parent("table")
+            if holder is not None and not title_table(holder):
+                break  # an earlier table of figures: its heading is not this one's
             block = text.find_parent(BLOCKS)
-            if block is not None and block.find(["table", "br"]) is None:
+            if block is not None and block.find(["table", "br", *BLOCKS]) is None:
                 if id(block) in seen:
                     continue
                 seen.add(id(block))
@@ -529,22 +621,41 @@ def table_heading(table: Any) -> str:
     return " ".join(reversed(lines))
 
 
-def table_unit(table: Any, rows: list[list[str]]) -> str:
-    """A release table's unit: "in millions" in the table's own title rows, or else in the lines printed just above it.
+def introduction(table: Any) -> str:
+    """The sentence just above a table when it introduces the table ("The following table summarizes ... (in
+    millions, ...)."). table_heading stops at a sentence, so the unit such a sentence states was not read (L3-03)."""
+    text = next((s for s in table.find_all_previous(string=True, limit=40) if s.strip()), None) if table is not None else None
+    if text is None or text.find_parent("table") is not None:
+        return ""
+    block = text.find_parent(BLOCKS)
+    line = " ".join((block.get_text(" ") if block is not None and block.find(["table", *BLOCKS]) is None else text).split())
+    return line if re.search(r"\b(?:following|below)\b.{0,80}\btable\b|\btable\b.{0,80}\b(?:following|below)\b", line, re.I) else ""
 
-    On 2026-11-21 Lowe's printed "In Millions, Except Per Share and Percentage Data" above its table, not in it, and
+
+def table_unit(table: Any, rows: list[list[str]]) -> str:
+    """A release table's unit: in the table's own title rows, or else in the lines printed just above it, or in the
+    sentence that introduces it.
+
+    On 2026-11-21 one filer printed "In Millions, Except Per Share and Percentage Data" above its table, not in it, and
     the desk called its net sales "USD as shown"; an analyst who guessed the unit would write a wrong claim. The
-    title rows end with the row of period columns (one filer prints its unit beside its years), or, in a table
-    without one, before the first row of amounts. A row's own unit below them ("Weighted average shares (in
-    thousands)") is that row's: until 2026-11-22 it was printed as the unit of the whole table.
+    title rows run down to the first row of figures under the row of period columns (one filer prints its unit
+    beside its years, another in a row of its own under them), or, in a table without one, to the first row of
+    amounts. A row's own unit below them ("Weighted average shares (in thousands)") is that row's: until 2026-11-22
+    it was printed as the unit of the whole table. The unit is read in the forms filers print (UNIT); until
+    2026-12-06 only the form "in millions" was, and a statement "(millions, except per share amounts)" was "USD as
+    shown" (audit finding L3-03).
     """
-    pattern = r"\bin (millions|thousands|billions)\b"
     first_amounts = next((i for i, row in enumerate(rows) if any(amount is not None for amount in row_amounts(row[1:]))), len(rows))
     periods = next((i for i, row in enumerate(rows) if sum(cell_period(cell) is not None for cell in row) >= 2), None)
-    end = periods + 1 if periods is not None and periods <= first_amounts else first_amounts
+    end = first_amounts
+    if periods is not None and periods <= first_amounts:
+        end = next((i for i in range(periods + 1, len(rows)) if any(amount is not None for amount in row_amounts(rows[i][1:]))), len(rows))
     title = " ".join(cell for row in rows[:end] for cell in row)
-    found = re.search(pattern, title, re.I) or re.search(pattern, table_heading(table), re.I)
-    return f"USD {found.group(1).lower()}" if found else "USD as shown"
+    found = UNIT.search(title) or UNIT.search(table_heading(table)) or UNIT.search(introduction(table))
+    if not found:
+        return "USD as shown"
+    word = next(group for group in found.groups() if group).lower()
+    return "USD thousands" if word == "000" else f"USD {word}"
 
 
 def filings_line(filings: dict[str, Any], cik: str) -> str:
@@ -1244,7 +1355,9 @@ class Desk:
             if found["prior_revenue"]:
                 table_prior_revenue_hit = f"Prior-year reported revenue, {found['revenue_label']} ({found['span']} {found['prior']}, {quarter_unit}): {found['prior_revenue']}"
             table_eps_hit = f"GAAP diluted EPS, {found['eps_label']} ({found['span']} {found['latest']}): {money(found['eps'])}"
-            revenue_label = re.escape(found["revenue_label"])
+            # The quote starts at the row's own label: a section's total is printed "Net Sales and Revenues: Total",
+            # and its line in the release says "Total".
+            revenue_label = re.escape(found["revenue_label"].rsplit(": ", 1)[-1])
 
         revenue_hits = [] if table_revenue_hit else [line for line in lines if not re.search(r"fiscal year|annual|forecast|guidance|expect|project", line, re.I) and (re.search(r"quarter(?:ly)?\s+(?:net\s+)?revenue", line, re.I) or re.search(r"(?:net\s+)?revenues?\s+of\s+\$\s*[\d,.]+\s*(?:billion|million)", line, re.I)) and re.search(r"\$\s*[\d,.]+", line)]
         eps_hits = [] if table_eps_hit else [line for line in lines if not re.search(r"forecast|guidance|expect|project", line, re.I) and (re.search(r"diluted", line, re.I) and re.search(r"earnings\s+per\s+share|per\s+diluted\s+share|per-share", line, re.I) or re.search(r"\bEPS\s+of\s+\$", line, re.I)) and re.search(r"\$\s*[\d,.]+|\b\d+\.\d+\b", line)]
@@ -1318,7 +1431,7 @@ class Desk:
             "revenue_source": revenue_source,
             "prior_revenue_source": prior_revenue_source,
             "diluted_eps": diluted_eps_value,
-            "diluted_eps_source": exact_quote(eps_printed, r"diluted|per\s+diluted\s+share|GAAP"),
+            "diluted_eps_source": exact_quote(eps_printed, r"diluted|dilution|GAAP"),
             # Label this separately: the latest 10-Q can cover a different
             # quarter from the earnings release. Never label YTD cash flow QTD.
             "latest_10q_capital_spending": self.quarterly_capex(),

@@ -271,7 +271,7 @@ Checked on Windows 11 between 2026-11-19 and 2026-12-06; each row gives its own 
 | The live record | four reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below; Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`, whose worksheet stopped on a hook refusal and was finished with `desk.py --resume` (the run folder keeps the failed attempt); and Week 7 (Salesforce, 2026-12-03), which ran without a stop |
 | The hit-rate table | runs, and scores none yet (0 of 0 on 2026-12-06): the Cisco and NVIDIA reports predate the worksheet; Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class); Salesforce's is "not computed" too (its worksheet lists after-tax earnings, depreciation and amortization, and capital spending as not known) |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1206 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-06). The macOS run is to be redone |
+| Tests | `check_all.py`: 1245 tests in four folders, no failure, five symlink tests skipped (Windows 11, 2026-12-07). The macOS run is to be redone |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
@@ -469,6 +469,10 @@ Known limits, as of 2026-12-06. The details are in [docs/decision-log.md](docs/d
 1. The quarter's revenue, growth and diluted EPS (claims 9 to 11) are read from the release's income
    statement by rules. When the rules cannot read a claim, the report says "not found" or "not computed",
    with the reason. The figures are not yet checked against XBRL, so check them against the release.
+   On 2026-12-07 the data steps read the releases of 76 companies that had reported recently: the three
+   claims were stated for 72 and left out, with the reason, for 4. The unit beside the quarter's revenue is
+   read in the forms filers print it ("in millions", "(millions, except per share)", "$000"); where none is
+   found the report says "USD as shown".
 2. Debt to equity says "not computed" when the 10-K does not tag both parts of its long-term debt in
    the way the desk reads. That is a missing claim, not an error. Since 2026-11-30 it is also stated from a
    pair of convertible-note lines, from a current line filed as zero, and as zero when the 10-K files its total
@@ -529,7 +533,7 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-12-06 it ran 1206 tests with no failure. Five tests that create a symlink were
+On Windows 11 on 2026-12-07 it ran 1245 tests with no failure. Five tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 
