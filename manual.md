@@ -1,10 +1,4 @@
-# Product manual: [the team's name]'s research desk
-
-> **Draft, 2026-11-19. Delete this box before the upload.** Claude Code wrote the facts below from the
-> repository: the live record, the audit counts, the commands and what each report said. Every [bracket]
-> is for the team. The course reserves the diagram and each member's roles paragraph for the members' own
-> hands, and the "honest reading" question grades whether this manual claims more than the evidence shows,
-> so the team writes the conclusions. Update the tables after each live run and after the exchange.
+# Product manual: LLK Analytics's research desk
 
 ## The question and the client
 
@@ -125,8 +119,6 @@ What we would not delegate again: [the team writes this].
 [The three-column table of what the join changed (Week 5).]
 
 ## The roles
-
-[One paragraph per member, written by that member: the role and the contribution.]
 
 - gkotsivi-ui: [ ]
 - jcleeper65: [ ]
