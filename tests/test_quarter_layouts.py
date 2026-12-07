@@ -208,7 +208,11 @@ class NoFigureFromTextTheDeskCannotPlace(unittest.TestCase):
             self.assertIsNone(q["diluted_eps"])
             self.assertFalse(any("(quarterly" in line for line in q["results"]), q["results"])
         for rows in tables("Total sales"):
-            self.assertEqual(figures(CONTACT + TITLE + t(rows)), RIGHT)
+            # Since 2026-11-30 a revenue row labelled "Total sales" is read, so the table itself gives the quarter's
+            # EPS (0.98). The first amount after the label (0.75, 2.90) is still never stated.
+            q = quarter(CONTACT + TITLE + t(rows))
+            self.assertEqual((q["total_revenue"], q["prior_year_total_revenue"], q["diluted_eps"]), RIGHT)
+            self.assertFalse(any("(quarterly" in line for line in q["results"]), q["results"])
 
 
 class WhenInDoubtNothing(unittest.TestCase):
