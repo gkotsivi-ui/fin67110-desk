@@ -195,6 +195,9 @@ A role response is accepted only after every assigned file has been read and its
 If the response omits files, the desk names the missing files and permits one additional response.
 Both raw replies and the missing-file list are saved. A second omission, an access violation, or a
 changed file still stops the run. This correction does not remove files from the assignment.
+The role's task gives the count and the exact names of its assigned files. The Strategy Manager is also
+shown each author's `output.json` and `draft.md` as one pair (`assigned_role_files`), made by the same
+function that makes the required list. The correction names the reads already recorded.
 
 The claims checker also checks explicit guidance ranges written with two claim placeholders joined
 by `to`, a dash, or `between ... and`. Both endpoints must form one range on the same cited filing

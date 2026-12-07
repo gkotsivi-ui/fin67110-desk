@@ -24,9 +24,17 @@ def reply_with_required_reads(store, request, on_missing=None):
                 on_missing(attempt + 1, error.missing)
             if attempt:
                 raise
+            # The files already read are named too, so a role cannot take reading them again for reading the
+            # missing ones (2026-12-07: a teammate reported a role that read each draft twice and no output).
+            # A correction starts a new conversation, which does not hold their text, so they may be read again.
+            done = sorted({item['file'] for item in store.reads})
             feedback = ('Your reply is not accepted. Use read_assigned_file to read each missing file: '
                         + ', '.join(error.missing)
-                        + '. Then return a complete response. Do not bypass this requirement.')
+                        + '. Call the tool once for each of these exact names.'
+                        + (' These reads are already recorded, and reading them again does not replace reading'
+                           ' the missing files: ' + ', '.join(done) + '. You may read a recorded file again if you'
+                           ' need its text; this conversation does not hold it.' if done else '')
+                        + ' Then return a complete response. Do not bypass this requirement.')
         else:
             return reply
 

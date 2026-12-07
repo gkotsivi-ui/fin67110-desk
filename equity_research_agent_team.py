@@ -23,7 +23,7 @@ from equity_research_desk import Desk
 from desk_files import AssignedFiles, file_tool, reply_with_required_reads
 from desk_timing import timed_role, elapsed
 from desk_claims import load_sources, parse_response, with_repairs
-from desk_role_contracts import validate as validate_role,latest,report_text,report_catalog,code_marks as ledger_marks,verified_text,manager_contract,published_sections,published_verified_text
+from desk_role_contracts import author_files,validate as validate_role,latest,report_text,report_catalog,code_marks as ledger_marks,verified_text,manager_contract,published_sections,published_verified_text
 
 
 SECTIONS = (
@@ -252,16 +252,21 @@ class Runtime:
         store=None
         assigned=list(self.skill_files)
         if contract_role in ('Investment Advisor','Strategy Manager','Verifier'):
-            required=('Research Analyst','Financial Analyst') if contract_role=='Investment Advisor' else ('Research Analyst','Financial Analyst','Investment Advisor')
             assigned=[] if contract_role in ('Investment Advisor','Strategy Manager') else assigned
-            for author in required:
-                source,_=latest(self.output_dir,author)
-                assigned.extend([source,source.with_name('draft.md')])
+            # The same pairs the Strategy Manager is shown (author_files): each author's checked output and draft.
+            for pair in author_files(self.output_dir,contract_role).values():
+                assigned.extend([self.output_dir/pair['output'],self.output_dir/pair['draft']])
             if contract_role=='Verifier':assigned.extend([self.output_dir/'report.md',self.output_dir/'verifier_input.json'])
         if assigned:
             folder=re.sub(r"[^A-Za-z0-9_-]+", "_", node)
             store=AssignedFiles(self.output_dir,assigned,self.output_dir/'nodes'/folder/'files_read.json')
-            envelope={**envelope,"task":envelope["task"]+" Use read_assigned_file to read every assigned saved skill file before answering. You may quote its lines with file/line citations. Never recompute, adjust or invent its numerical values.",
+            # The task names every file the check requires. Until 2026-12-07 it said "every assigned file" and left
+            # the names to the context, where a role could take another list for the whole of it.
+            names=[item['file'] for item in store.manifest()]
+            envelope={**envelope,"task":envelope["task"]+" Use read_assigned_file to read every assigned saved skill file before answering."
+                      +f" There are {len(names)} assigned files. Read every one of them, by these exact names: "+", ".join(names)
+                      +". Your reply is accepted only after all of them are read; reading one file does not count for another."
+                      +" You may quote their lines with file/line citations. Never recompute, adjust or invent their numerical values.",
                       "context":{"assigned_context":envelope["context"],"skill_output_files":store.manifest()}}
         print(f"Node starting: {node}", flush=True)
         self.save_node(node, "input", envelope)
@@ -271,12 +276,16 @@ class Runtime:
 
         def ask(current: dict[str, Any]) -> dict[str, Any]:
             def request(read_feedback):
+                # The correction for unread files leads the packet and joins the role's goal, as well as following
+                # the task. Until 2026-12-07 it stood only between the task and the previous reply.
+                goal = envelope['task'] if read_feedback is None else envelope['task'] + '\n\n' + read_feedback
                 packet = current if read_feedback is None else {
+                    'read_correction': read_feedback,
                     **current, 'task': current['task'] + '\n\n' + read_feedback
                     + '\nPrevious unaccepted reply:\n' + raw_replies[-1]}
                 prompt = json.dumps(packet, ensure_ascii=False)
                 try:
-                    result = within_time_limit(lambda: kickoff(prompt), CALL_TIME_LIMIT_SECONDS, node)
+                    result = within_time_limit(lambda: kickoff(prompt, goal), CALL_TIME_LIMIT_SECONDS, node)
                 except Exception as error:
                     reason = retry_reason(error)
                     if reason is None:
@@ -291,7 +300,7 @@ class Runtime:
                     what = "the provider is limiting this key" if reason == "rate limit" else "the connection to the model dropped"
                     print(f"{node}: {what} ({type(error).__name__}: {error}); trying once more in {wait} seconds.", flush=True)
                     time.sleep(wait)
-                    result = within_time_limit(lambda: kickoff(prompt), CALL_TIME_LIMIT_SECONDS, node)
+                    result = within_time_limit(lambda: kickoff(prompt, goal), CALL_TIME_LIMIT_SECONDS, node)
                 # Save every reply verbatim before parsing, so a malformed one can be inspected.
                 raw_replies.append(str(result.raw))
                 self.save_node(node, "raw_responses", [{"attempt": i + 1, "raw": r} for i, r in enumerate(raw_replies)])
@@ -304,7 +313,7 @@ class Runtime:
             result = reply_with_required_reads(store, request, record_missing)
             return parse_response(str(result.raw), role)
 
-        def kickoff(prompt: str) -> Any:
+        def kickoff(prompt: str, goal: str) -> Any:
             agent = Agent(
                 role=role,
                 goal="{role_task}",
@@ -334,7 +343,7 @@ class Runtime:
             )
             # Interpolate these fields once. Claims placeholders and JSON in
             # their values must not become CrewAI input-variable names.
-            return crew.kickoff(inputs={"payload": prompt,"role_task":envelope['task'],
+            return crew.kickoff(inputs={"payload": prompt,"role_task":goal,
                 "role_instructions":(self.instructions(instruction_file) if contract_role!='Legacy Verifier' else
                     'Verify the supplied historical report. Return checks with claim, status, reason, correction and source. Preserve exact saved source values; never calculate or invent them.'),
                 "role_expected_output":envelope['expected_output']})
@@ -860,8 +869,9 @@ class EquityResearchFlow(Flow):
     def _manager_call(self, task: str, failures: Any = None) -> dict[str, Any]:
         assert self.runtime and self.runtime.output_dir
         envelope = self.runtime.envelope(
-            f"{task}. Check all five requested report parts and consistency. Require exactly one Insight: line per analyst role, three total. Place the Research Analyst Insight only at the end of Future Developments and Strategic Recommendations, the Financial Analyst Insight at the end of Valuation Insights, and the Investment Advisor Insight at the end of Investment Recommendation. Overview and Market Positioning and Growth Outlook must have no Insight line. Fail the responsible role if its Insight count is not one, is misplaced, or only repeats a figure in the earnings release first narrative paragraph. Return role, part, and feedback for each failure. Do not calculate or add facts.",
-            {"role_files":{r:latest(self.runtime.output_dir,r)[0].with_name('draft.md').relative_to(self.runtime.output_dir).as_posix() for r in self.role_outputs}, "required_sections": list(SECTIONS), "previous_failures": failures or [], "earnings_release": numbered_lines(self.runtime.output_dir / "earnings_release_Ex99-1.txt")},
+            f"{task}. Check all five requested report parts and consistency. Require exactly one Insight: line per analyst role, three total. Place the Research Analyst Insight only at the end of Future Developments and Strategic Recommendations, the Financial Analyst Insight at the end of Valuation Insights, and the Investment Advisor Insight at the end of Investment Recommendation. Overview and Market Positioning and Growth Outlook must have no Insight line. Fail the responsible role if its Insight count is not one, is misplaced, or only repeats a figure in the earnings release first narrative paragraph. Return role, part, and feedback for each failure. Do not calculate or add facts. Before you answer, read both files of every role in assigned_role_files with the file tool: its output, which holds the checked claims, and its draft. Select each section from the draft files that role_files names.",
+            {"assigned_role_files":author_files(self.runtime.output_dir,'Strategy Manager'),
+             "role_files":{r:latest(self.runtime.output_dir,r)[0].with_name('draft.md').relative_to(self.runtime.output_dir).as_posix() for r in self.role_outputs}, "required_sections": list(SECTIONS), "previous_failures": failures or [], "earnings_release": numbered_lines(self.runtime.output_dir / "earnings_release_Ex99-1.txt")},
             "JSON with claims, failures, and sections keyed by exact part names; each section is a saved file/start/end range. Do not rewrite any role text.",
         )
         self.runtime.save_node("Strategy Manager", "input", envelope)

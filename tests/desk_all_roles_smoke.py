@@ -73,6 +73,12 @@ with tempfile.TemporaryDirectory() as tmp:
     manager_node=run/'nodes/Strategy_Manager_1'
     raws=json.loads((manager_node/'raw_responses.json').read_text(encoding='utf-8'))
     attempts=json.loads((manager_node/'claim_attempts.json').read_text(encoding='utf-8'))
+    # The real role chain shows the Manager one paired list, and it is the list the required-read check enforced.
+    shown=json.loads((manager_node/'input.json').read_text(encoding='utf-8'))
+    pairs=shown['context']['assigned_context']['assigned_role_files']
+    listed=sorted(name for pair in pairs.values() for name in (pair['output'],pair['draft']))
+    assert listed==sorted(author_files(all_authors))==sorted(item['file'] for item in shown['context']['skill_output_files'])
+    assert all(name in shown['task'] for name in listed)
     assert len(raws)==2 and raws[0]['raw']==malformed
     assert len(attempts)==2 and attempts[0]['output']['unparsed_response']==malformed
     assert attempts[0]['errors'] and not attempts[1]['errors']

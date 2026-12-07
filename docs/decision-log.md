@@ -1580,6 +1580,37 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
   statement's own row.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-07: the Strategy Manager was shown three files and required to read six
+
+- **What the AI got wrong.** The desk's code gave the Strategy Manager two lists. `role_files` named the three
+  drafts. The required-read check wanted six files: each author's checked `output.json` and its `draft.md`. The
+  six were named only in a manifest at the end of the context, after the whole earnings release.
+  When a role skipped the three outputs on 2026-11-21, the fix added one correction and left the two lists as
+  they were. The seeded tests could not show the fault: their scripted model was given the list the check
+  enforces, not the list the packet shows.
+- **How it was caught.** On 2026-12-07 a teammate ran the README setup on an OpenAI key on a practice company
+  and reported the result. The record of that run is on the teammate's computer and was not read for this
+  change. As reported: the preflight passed, the seven data steps finished and the three analysts wrote their
+  drafts; the Strategy Manager read each draft twice and no `output.json`; and the run stopped before
+  `final_report.md`. One saved practice run of 2026-11-23 on an Anthropic model
+  (`runs/practice/DELL_2026-11-23_11-30-56.311187`, node `Strategy_Manager_2`; practice runs are not in the
+  repository) has the same first omission and recovered on the correction.
+- **What changed.** One function, `author_files` in `desk_role_contracts.py`, pairs each author's `output.json`
+  and `draft.md`. The role call builds the required list from it, and the Manager is shown the same pairs as
+  `assigned_role_files`, with a sentence that says to read both files of every role. `role_files` keeps its
+  saved shape, because a saved manager output is checked against it. For every role with assigned files, the
+  task now gives the count and the exact names. The correction for unread files names the reads already
+  recorded, says they may be read again, leads the packet and joins the role's goal. The check is as strict as it was: every assigned file,
+  one correction, then the run stops. No role instruction file changed.
+- **How we checked.** Eleven tests on made-up files (`tests/test_manager_read_list.py`): the list shown equals the
+  list enforced for the Investment Advisor, the Strategy Manager and the Verifier; a reader of the list shown is
+  accepted; a reader of each draft twice still stops the run. The seeded role chain on the real CrewAI loop now
+  compares the Manager's saved input with the files the check enforced.
+- **Not done.** No run with a model was made from this code, on any provider. That a model on an OpenAI key now
+  reads all six files is not shown until such a run writes `final_report.md`. The Investment Advisor's
+  `analyst_outputs` still names two of its four files beside the full list in its task.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

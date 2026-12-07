@@ -31,6 +31,27 @@ def latest(run,role):
     raise ValueError('No saved checked output for '+role)
 
 
+# The authors whose saved files each later role must read before it answers.
+READS={'Investment Advisor':AUTHORS[:2],'Strategy Manager':AUTHORS,'Verifier':AUTHORS}
+
+
+def author_files(run,role):
+    """The saved files of each author that this role must read: the checked output and the draft, as a pair.
+
+    The role call builds the required-read list from these pairs (desk_files.AssignedFiles), and the Strategy
+    Manager is shown the same pairs, so the two cannot differ. A Verifier is assigned other files as well.
+    On 2026-12-07 a Strategy Manager was shown role_files, which names the three drafts only, while the check
+    required the three checked outputs too. On one provider it read each draft twice and no output, and the run
+    stopped before the report. role_files stays as it was: it records the drafts the sections are selected from
+    (given_drafts)."""
+    run=Path(run);files={}
+    for author in READS.get(role,()):
+        source,_=latest(run,author)
+        files[author]={'output':source.relative_to(run).as_posix(),
+                       'draft':source.with_name('draft.md').relative_to(run).as_posix()}
+    return files
+
+
 def given_drafts(run,node):
     """The author drafts one Strategy Manager call was given, as its saved input records them (role_files), or None
     when the node saved no such input. A saved manager output is checked against these drafts, not against whatever
