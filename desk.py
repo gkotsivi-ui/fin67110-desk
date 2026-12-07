@@ -19,6 +19,7 @@ from dotenv import dotenv_values
 from desk_sources import ROOT,Sources,digest,inside,kept_out_of_the_record,no_fetch,write_json
 from desk_rules import course_footer
 from desk_hook import Hook
+import core_claim_lines
 from desk_timing import elapsed
 
 EASTERN=ZoneInfo('America/New_York')
@@ -190,6 +191,9 @@ class DeskRun:
             self.state['worksheet']=Path(worksheet).relative_to(self.run).as_posix();self.save()
         final=self.run/'final_report.md'
         def compose():
+            # Each core claim's printed row of the 10-K is found in the saved text and saved before the final report
+            # is composed with it (core_claim_lines.py). Looking for a row never stops a run.
+            core_claim_lines.save(self.run)
             final.write_text(self.hook.compose(verified,worksheet),encoding='utf-8')
             return final
         self.part('final report',compose,verified=verified,worksheet=worksheet)

@@ -221,6 +221,16 @@ class WholeDesk(unittest.TestCase):
             "Latest quarter's revenue": "300 (USD millions), as the release table prints it",
             "Quarter growth versus the same quarter last year": "20.00%", "Latest quarter's diluted EPS, GAAP": "$2.50"})
 
+        # Since 2026-12-06 the final report's core table carries the filing's own line beside each source the desk
+        # found one for (core_claim_lines.py): here the release's rows, quoted. The run saved what it found, the
+        # replay above checked it again, and the team's report, which the Verifier read, is printed without them.
+        self.assertEqual(json.loads((runner.run / "core_claim_lines.json").read_text(encoding="utf-8"))["file"], "10-K.txt")
+        for quoted in (': "Total revenue 300" |', '; release line earnings_release_Ex99-1.txt:', ': "Total revenue 300 250" |', ': "Diluted earnings per share 2.50" |'):
+            self.assertIn(quoted, text)
+        for name in ("report.md", "verified_report.md"):
+            self.assertNotIn(': "Total revenue 300', (runner.run / name).read_text(encoding="utf-8"))
+        self.assertIn("core_claim_lines.json", [item["path"] for item in state["parts"][-1]["outputs"]])
+
         # The roles' text holds only numbers that code rendered from a claim, each with its citation.
         self.assertIn(f"Net sales reached $93.9 billion [10-K.txt:L{model.line('10-K.txt', SALES_LINE)}].", text)
         self.assertIn("Hold. Free cash flow of $90 million [saved calculated_facts.json#/metrics/free_cash_flow", text)

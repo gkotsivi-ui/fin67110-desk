@@ -17,7 +17,8 @@ from worksheet_numbers import (Auditor,NUM,DATE,ACCESSION,TEXT_DATE,FORM_ID,PERI
 from worksheet_format import arithmetic
 from desk_quantities import quantities,matches,source_quantities,enumeration_spans,heading_spans
 from desk_claims import verify_saved
-from desk_role_contracts import verify_output,verify_team_file,PREFIX
+from desk_role_contracts import verify_output,verify_team_file,PREFIX,core_claims_table
+import core_claim_lines
 
 XBRL=re.compile(r'\[XBRL\s+tag\s+([^,\]]+),\s*period end\s+(\d{4}-\d{2}-\d{2}),\s*filing\s+([^\]]+)\]',re.I)
 REF=re.compile(r'([\w./-]+\.(?:txt|json|md)):L(\d+)')
@@ -239,6 +240,8 @@ class Hook:
                         if not path.with_suffix('.md').is_file() or rendered!=path.with_suffix('.md').read_text(encoding='utf-8'):
                             raise ValueError('Worksheet JSON does not match the actual saved worksheet')
                     if path.name=='calculated_facts.json':check_calculations(self.run,path)
+                    # Each core claim's printed row must be the one the saved 10-K text prints for the saved fact.
+                    if path.name==core_claim_lines.NAME:core_claim_lines.check(self.run,data)
                     if isinstance(data,dict) and isinstance(data.get('registry'),dict) and data.get('run_time'):
                         check_screen(self.run,path)
                     ledger=(self.run/'team_report.json').exists()
@@ -292,6 +295,9 @@ class Hook:
                             if not worksheet or not verified:raise ValueError('Final report has no source report and worksheet')
                             expected=self.compose(Path(verified),Path(worksheet))
                             if text!=expected:raise ValueError('Final report differs from the saved report/worksheet composition')
+                            # The lines its core table prints are found again in the saved 10-K text, in a replay too.
+                            lines=core_claim_lines.saved(self.run)
+                            if lines is not None:core_claim_lines.check(self.run,lines)
                             # Both actual source files are independently rechecked;
                             # the byte comparison above includes every final line.
                             if (self.run/'team_report.json').exists():verify_team_file(self.run,verified)
@@ -319,6 +325,13 @@ class Hook:
         if not report or not report[0].startswith('Filings read:'):
             raise ValueError('The verified report has no "Filings read:" first line, so the final report cannot name its filings')
         first,body=report[0],'\n'.join(report[1:])
+        # The final report's core table carries each claim's printed filing line (core_claim_lines.py; audit finding
+        # L7-06). The table is code's own text, so it is replaced whole by the same table with its lines. A run that
+        # saved no lines, which is every run before 2026-12-06, is composed as it was.
+        lines=core_claim_lines.saved(self.run)
+        if lines is not None:
+            plain=core_claims_table(self.run)
+            if plain and plain in body:body=body.replace(plain,core_claims_table(self.run,lines),1)
         text=first+'\n'+body.rstrip()+'\n\n## Worksheet view and evidence\n\n'+worksheet.read_text(encoding='utf-8').rstrip()+'\n'
         # The course's three lines end the final report. The run saved them at its start (desk_run.json), so a replay
         # on another computer writes the same text; a run saved before 2026-11-22 has none, and replays as it was.

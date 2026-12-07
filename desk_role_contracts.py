@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from desk_claims import Result,check,load_sources,PLACEHOLDER,format_fact
 from desk_sources import inside
+import core_claim_lines
 from insight_layout import PART_OWNERS,insight_failures
 
 AUTHORS=('Research Analyst','Financial Analyst','Investment Advisor')
@@ -233,10 +234,17 @@ def report_text(run,sections=None):
     return '\n'.join(content)
 
 
-def core_claims_table(run):
+def core_claims_table(run,lines=None):
     """The course's 11 core claims, printed by code from the run's saved facts, so that every report states them and
     any two reports compare (the base desk printed them the same way). On 2026-11-20 a report left out revenue growth,
-    which the desk had computed: the roles chose which numbers to state. '' for a run without saved facts."""
+    which the desk had computed: the roles chose which numbers to state. '' for a run without saved facts.
+
+    With lines (the run's saved core_claim_lines.json), each source also carries the filing's own printed line: the
+    10-K row of each annual fact, and the quoted release line of claims 9 to 11. Until 2026-12-06 the annual claims
+    named an XBRL tag and no line, and the release claims named line numbers without the line (audit finding L7-06),
+    while the course's reader checks that a core claim carries a line the filing contains. Only the final report is
+    composed with lines (desk_hook.Hook.compose). Without them the table is byte for byte what it was, so the team's
+    report, the Verifier's input and every run saved before that day are unchanged."""
     run=Path(run)
     try:
         payload=json.loads((run/'facts.json').read_text(encoding='utf-8'));facts=payload.get('facts',{})
@@ -247,20 +255,29 @@ def core_claims_table(run):
     # Why no annual fact is stated, when the company facts are not those of the 10-K the desk read (compile_facts).
     annual_problem=payload.get('annual_problem') or ''
     def cell(text):return str(text).replace('|','/').replace('\n',' ')
+    def printed(*names):
+        # The 10-K's printed rows of these facts, as the run saved them. '' without lines, and for a row not found.
+        rows=[row for row in (core_claim_lines.shown(lines,name) for name in names) if row] if lines is not None else []
+        return ('; filing line'+('s' if len(rows)>1 else '')+' '+'; '.join(rows)) if rows else ''
     def fact(key):
         item=facts.get(key) or {}
         if item.get('value') is None or not item.get('tag') or not item.get('filing'):return missing,annual_problem or 'no saved fact'
-        return format_fact(key,item,'value'),f"XBRL tag {item['tag']}, period end {item['period_end']}, filing {item['filing']}"
+        return format_fact(key,item,'value'),f"XBRL tag {item['tag']}, period end {item['period_end']}, filing {item['filing']}"+printed(key)
     def metric(key):
         item=metrics.get(key) or {};value=item.get('value')
         if value is None:return missing,(annual_problem if key!='quarter_revenue_growth' and annual_problem else 'no saved calculation')
         unit=item.get('unit')
         shown=f'{float(value):.2f}%' if unit=='%' else f'{float(value):.3f}' if unit=='ratio' else format_fact(key,item,'value')
         # What a ratio over negative equity means, as step 5 saved it (2026-11-30): the figure stays the definition's.
-        return shown,'computed in code: '+str(item.get('formula',''))+(f"; {item['note']}" if item.get('note') else '')
+        source='computed in code: '+str(item.get('formula',''))+(f"; {item['note']}" if item.get('note') else '')
+        # The quarter's growth rests on the release's revenue line with both of its columns.
+        if lines is not None and key=='quarter_revenue_growth' and quarter.get('prior_revenue_source'):
+            source+='; release line '+core_claim_lines.release_line(quarter['prior_revenue_source'])
+        return shown,source+printed(*core_claim_lines.INPUTS.get(key,()))
     def release(value_key,source_key,eps=False):
-        value=quarter.get(value_key);source=str(quarter.get(source_key) or '').split('; quote:')[0]
+        value=quarter.get(value_key);whole=str(quarter.get(source_key) or '');source=whole.split('; quote:')[0]
         if value is None or not source or source=='source unavailable':return missing,'the release reader found no table row'
+        if lines is not None:source=core_claim_lines.release_line(whole)  # the line itself, beside its line numbers
         # A loss per share is printed as a loss. The quarter's revenue is printed as the release table prints it, with
         # that table's unit: on 2026-11-22 a table in billions ("18.5") was printed as "18".
         if eps:return ('-' if float(value)<0 else '')+f'${abs(float(value)):,.2f}',source
