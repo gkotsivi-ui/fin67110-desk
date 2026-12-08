@@ -1,5 +1,33 @@
 # Decision log
 
+## 2026-12-08: the page's new charts counted time twice and claimed more than the code guarantees
+
+- **What the AI got wrong.** The first version of the page's "Report at a glance" (written with Claude Code)
+  had faults that its own tests and a look at the page did not show. (1) The time chart added every file in a
+  run's `timings` folder, but a code check or a price read is timed inside the role or data step that asked for
+  it, so those seconds were in two bars and in the total. (2) Two lines of wording said more than the code
+  guarantees: the marks chart said a row not marked correct is left out of the report, which is true of a group
+  desk final report and not of an older base-desk report the page also shows, and the annual chart said its
+  figures come from "the latest 10-K" when they come from the 10-K that run read. (3) A damaged run file could
+  stop the route: a whole number of several hundred digits, a timing file whose name ends in a digit Python
+  cannot read as a number, or seconds that add up past what a number can hold. (4) Figures were rounded after
+  their unit was chosen, so a value just under a billion read "$1,000 million", and a small negative read
+  "-0.0%". (5) On a phone the charts' text shrank with the chart.
+- **How it was caught.** Six independent reviews of the uncommitted change, one each for security, the data
+  module, the chart code, the tests, contrast and layout, and this repository's rules. Each finding was then
+  checked by a second reviewer told to refute it. 21 of 24 findings were confirmed.
+- **What changed.** A check or price read timed inside a part is taken out of that part, so the bars add up to
+  the time recorded. The sentence about claims left out is shown only for a group desk final report, and the
+  tiles are not drawn for a report whose figures the page cannot read. A number that is too large, not finite
+  or not a number is left out, and the route still answers. Figures are rounded before their unit and sign are
+  chosen. A chart is drawn at its box's own width.
+- **How we checked.** Seventeen tests on made-up files (`tests/test_page_summary.py`), and the page viewed at
+  desktop and phone width, in light and dark mode, on three tracked reports.
+- **Not done.** No run was started from the restyled page, so its progress panel is checked only by the tests
+  the page already had. A base-desk report saves its figures in another form and shows only the Verifier's
+  marks.
+- **What we will not delegate again.** (the team writes this)
+
 ## 2026-12-07: the error review's model call sent nothing, and its input left out the final report
 
 - **What the AI got wrong.** Three faults in the error review, all older than the change that starts a review
