@@ -30,6 +30,8 @@ def load(text,now=None):
       'price_mode':'worksheet_date','price_currency':'USD','auto_statement_facts':True,
       'liquidity':{'start':start,'end':end,'purchase_size':portfolio/positions,'currency':'USD','observations':observations,
                    'participation_rate':participation,'max_trading_days':days},'facts':{},
+      # The positions count that divides the client portfolio above, as a whole number, for the portfolio check.
+      'positions_count':int(positions),
       'valuation':{case:{'formula':'owner_cash_flow / discount_rate / shares_outstanding','rates':{'discount_rate':rate}} for case,rate in [('low',low),('mid',mid)]},
       'conviction':{'mode':'worksheet_evidence'},'negative_cash_flow_method':'net_cash',
       'assumption_sources':{'rates':'Value range','average':'Owner cash flow input','purchase':'Client purchase size','conviction':'Conviction rule'}}

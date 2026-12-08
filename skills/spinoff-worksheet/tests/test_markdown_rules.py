@@ -106,3 +106,37 @@ class MarkdownRulesTests(unittest.TestCase):
         with patch.dict('os.environ',{'MODEL':'claude-test','API_KEY':'invented-test-key'}),patch('requests.post',return_value=response) as post:
             with self.assertRaisesRegex(ValueError,'truncated'):w.judge_once('persona',{},record_response=record)
         self.assertEqual(post.call_count,1);record.assert_called_once_with(raw)
+    def test_positions_count_is_one_key_more_and_equals_the_hooks_count(self):
+        # The portfolio check reads the positions count from this parser; the hook reads it from the same line.
+        from decimal import Decimal
+        from types import SimpleNamespace
+        hooks=Path(__file__).resolve().parents[3]/'hooks'
+        if str(hooks) not in sys.path:sys.path.insert(0,str(hooks))
+        from worksheet_format import WorksheetFormat
+        rules=w.load_module('test_markdown_rules_parser',P.with_name('markdown_rules.py'))
+        now=datetime.fromisoformat('2027-02-02T12:00:00-05:00')
+        # Made up for this test, to exercise the parser: these are not the team's rules.
+        text='\n'.join(['Owner cash flow: after-tax earnings plus depreciation and amortization, the average of the last 4 fiscal years.',
+                        'Negative owner cash flow: Low case = net cash.',
+                        'Low case: owner cash flow ÷ 12%','Mid case: owner cash flow ÷ 9%',
+                        'Client portfolio: $90,000','Purchase size: $90,000 ÷ 6 positions = $15,000',
+                        'Liquidity: median daily dollar volume over the last 20 trading days; purchase size ≤ 5% of it, completed within 2 trading days.',
+                        'Price at or below the low case.','No conviction: otherwise.'])+'\n'
+        # What load() returned for this text before the key was added (checked on the unedited parser).
+        old={'rules_format':'author_markdown','rules_text':text,'owner_cash_flow_years':4,'include_amortization':True,
+             'price_mode':'worksheet_date','price_currency':'USD','auto_statement_facts':True,
+             'liquidity':{'start':'2026-02-02','end':'2027-02-02','purchase_size':15000.0,'currency':'USD','observations':20,
+                          'participation_rate':.05,'max_trading_days':2},'facts':{},
+             'valuation':{'low':{'formula':'owner_cash_flow / discount_rate / shares_outstanding','rates':{'discount_rate':.12}},
+                          'mid':{'formula':'owner_cash_flow / discount_rate / shares_outstanding','rates':{'discount_rate':.09}}},
+             'conviction':{'mode':'worksheet_evidence'},'negative_cash_flow_method':'net_cash',
+             'assumption_sources':{'rates':'Value range','average':'Owner cash flow input','purchase':'Client purchase size','conviction':'Conviction rule'}}
+        self.assertEqual(rules.load(text,now=now),{**old,'positions_count':6})
+        with tempfile.TemporaryDirectory() as d:
+            Path(d,'spinoff-rules.md').write_text(text,encoding='utf-8',newline='\n')
+            self.assertEqual(WorksheetFormat.rules(SimpleNamespace(workspace=Path(d)))['positions'],Decimal(6))
+        # The team's rules text, read and never written: one key more than before, and the count the hook reads.
+        cfg=rules.load((w.ANALYST/'spinoff-rules.md').read_text(encoding='utf-8'),now=now)
+        self.assertEqual(set(cfg),set(old)|{'positions_count'})
+        self.assertIs(type(cfg['positions_count']),int)
+        self.assertEqual(cfg['positions_count'],WorksheetFormat.rules(SimpleNamespace(workspace=w.ANALYST))['positions'])
