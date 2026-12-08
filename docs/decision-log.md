@@ -1,5 +1,52 @@
 # Decision log
 
+## 2026-12-07: the error review's model call sent nothing, and its input left out the final report
+
+- **What the AI got wrong.** Three faults in the error review, all older than the change that starts a review
+  from the page. (1) The review calls a model through `lab03_app.Model`, which was written for the `anthropic`
+  package that `requirements.txt` pins. The group desk's environment (`requirements-pipeline.txt`) installs an
+  older one through CrewAI, and its `stream()` has no argument named `output_config` or `fallbacks`. The call
+  stopped with a `TypeError` before anything was sent. The tests used made-up models and never met the real
+  client. (2) The model input put `report.md`, `ratios.json`, `facts.json` and filings saved under the base
+  desk's names first, then every earlier review, then all other files by the alphabet. A group desk run saves
+  `final_report.md`, `calculated_facts.json`, `10-K.txt`, `10-Q.txt` and `earnings_release_Ex99-1.txt`, so the
+  size limit could be reached before the published report was added. An earlier review was sent twice, under
+  its folder name and under the name it had before reports moved into run folders. Each file left out or cut
+  got a notice of its own. (3) The calculation check looked for `ratios.json` only, so a group desk run got
+  "No valid saved ratios list" and none of its calculations was redone.
+- **How it was caught.** A teammate ran two practice companies from the page on 2026-12-07 and reported that the
+  review printed "Model review unavailable (TypeError)" and 142 notices beside three confirmed findings. That
+  run's folder is on the teammate's computer and was not read for this change. Both faults were reproduced here
+  without a model call: on the group desk's environment the unchanged client raised the `TypeError` with
+  nothing sent, and on a saved practice run of the same day (practice runs are not in the repository) the input
+  left out `final_report.md` and `verified_report.md` and added 110 notices.
+- **What changed.** `start_stream` in `lab03_app.py` puts a field the installed `stream()` does not name into
+  the request body through `extra_body`; with the transport replaced by one that answers by itself, both
+  packages produced a request with the same fields and the same beta header. The input is now built in this
+  order: the final report, the code's saved numbers, the filings, the run's other top-level files, its folders,
+  earlier reviews, the hook's records. Beside a final report, the verified report and the team's report wait
+  with the other files, because the final report repeats them. The final report and the numbers go in whole.
+  The total limit rose from 160,000 to 360,000 characters, on the order of 90,000 tokens, so a model review
+  costs more than it would have. One text saved in two places is sent once. There is one notice for each kind
+  of gap, and it names the files or counts them by folder. When the model call fails, the notices about an
+  input no model read are dropped with the model's findings. For a run with `calculated_facts.json` the review
+  redoes each metric from its printed formula, by the rule the hook uses (`calculation_difference` in
+  `desk_hook.py`), and reports each one that differs.
+- **How we checked.** Twenty-five tests on made-up files (`tests/test_review_model_input.py`): the same request on
+  the older and the newer package's `stream()`; the final report, the numbers and the three filings inside the
+  input and ahead of earlier reviews; every file either sent whole or covered by a notice; one notice where
+  there were dozens; a metric that differs from its formula reported with its line; and the hook refusing the
+  same file by the same rule. On the saved practice run the input now holds the final report whole, the
+  numbers, the release whole and windows of the 10-K and 10-Q, with four notices in place of 110. No earlier
+  review fits beside them on that run; their error headings are still sent as leads, as before.
+- **Not done.** No model review was run from this code: that the API accepts the request from the older
+  package, and that a model's review of the larger input is better, are not shown. The three role drafts the
+  teammate's run rejected for typing a year were recovered by the desk's own check and are not changed here.
+  The fallback for a failed model call still catches every kind of error, so a fault in the code reads
+  as "unavailable". The check of a metric redoes its printed formula and does not trace the formula's inputs
+  to the filing.
+- **What we will not delegate again.** (the team writes this)
+
 ## 2026-12-07: one UI Run also starts intelligent error review
 
 - The user expected one click to produce the research report and both error-review documents. The old
