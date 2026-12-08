@@ -1,4 +1,5 @@
 # Audits
+Ready check — 2026-12-07. Elliot Lee ran `.\.venv-desk\Scripts\python.exe desk.py PG` from a fresh clone on his laptop and opened `runs/practice/PG_2026-12-07_21-02-19.175530/final_report.md`. Help received: Codex helped troubleshoot an earlier rehearsal and identified the uv setup command. I entered the commands and verified this report myself.
 
 This checkpoint includes our two live-report audits. Each report is audited against the filings it names on its first line, as the course's
 [report audit](https://cinderzhang.github.io/FIN67110-Fall2026/reference/audit-checklist.html) says. Marks:
