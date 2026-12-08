@@ -112,6 +112,12 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    Research status and saved predictions are preserved. The server starts review even if you close the
    browser tab. The terminal commands continue to run research and review separately.
 
+   Above a final report the page shows **Report at a glance**: tiles for the run's key figures and three
+   charts (annual results against the year before, what the Verifier marked, where the run's time went),
+   with the table of numbers behind them. Every figure is read from the files that run saved; none is
+   estimated, and a figure the page cannot read there says "Not stated". A report from the older base
+   desk shows only the Verifier's marks.
+
 **When something stops.** A part that fails stops the command, prints which part and the error, and keeps
 the run folder. A claim the Verifier does not mark correct does not stop it: that line is left out of the
 published report, the marks table still lists it, and a line under the table names it. A claim that still

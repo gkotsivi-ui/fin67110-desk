@@ -28,6 +28,8 @@ from urllib.parse import parse_qs, urlparse, quote
 
 import markdown
 
+import page_summary
+
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "output"
 DESK_COMMAND = ROOT / "desk.py"
@@ -470,7 +472,7 @@ class Page(BaseHTTPRequestHandler):
         if not self.from_here():
             return
         url = urlparse(self.path)
-        routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/report/download": self.route_report_download, "/runs": self.route_runs, "/setup": self.route_setup,
+        routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/report/download": self.route_report_download, "/runs": self.route_runs, "/setup": self.route_setup, "/summary": self.route_summary,
                   "/review/status": self.route_review_status, "/review/download": self.route_review_download,
                   "/review/saved": self.route_review_saved}
         handler = routes.get(url.path)
@@ -709,6 +711,14 @@ class Page(BaseHTTPRequestHandler):
             # Until 2026-11-22 a report that was not UTF-8 closed the connection, and the page kept the report before it.
             self.send_json({"error": f"{path.name} is not UTF-8 text, so the page cannot show it."}, HTTPStatus.UNPROCESSABLE_ENTITY)
 
+    def route_summary(self, query: dict[str, list[str]]) -> None:
+        """The saved figures behind a report the page may show: the same check as viewing, then saved files only."""
+        path = safe_report(query.get("path", [""])[0])
+        if path is None:
+            self.send_json({"error": "That report is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
+        self.send_json(page_summary.summary(path))
+
     def route_runs(self, query: dict[str, list[str]]) -> None:
         """The saved runs that have a verified report, newest first, each with its newest verified report."""
         found = []
@@ -751,68 +761,136 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equity research desk</title>
 <style>
-:root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8; --accent: #1f5fbf;
-        --ok: #1b7a3d; --ok-bg: #e7f5ec; --bad: #b3261e; --bad-bg: #fbeaea; --warn: #8a5a00; --warn-bg: #fdf3dc; --now: #fff4cc; }
+/* A black, white and stone palette. Colour is kept for the Verifier's marks and the setup notice, where it carries meaning. */
+:root { color-scheme: light dark;
+        --bg: #f3f2ef; --card: #ffffff; --text: #161616; --muted: #615f5a; --line: #d9d6cf; --soft: #f7f6f3;
+        --ink: #111111; --on-ink: #f5f4f1; --accent: #1a1a1a; --on-accent: #ffffff; --rule: #8c8880;
+        --series-latest: #2e2e2e; --series-prior: #8f8c85; --grid: #e7e4de;
+        --ok: #2f6b4a; --ok-bg: #e9f1ec; --bad: #9b2c24; --bad-bg: #f7eae8; --warn: #7a5a12; --warn-bg: #f6f0df; --now: #efece5;
+        --serif: Georgia, "Times New Roman", serif; --sans: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #14171c; --card: #1c2027; --text: #e6e9ef; --muted: #9aa3b2; --line: #2e3440; --accent: #7aa8ff;
-          --ok: #6fd18f; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1c1c; --warn: #f2c66d; --warn-bg: #3a2f14; --now: #3a3416; }
+  :root { --bg: #111110; --card: #1a1a19; --text: #eceae6; --muted: #a29f99; --line: #33322f; --soft: #20201e;
+          --ink: #000000; --on-ink: #eceae6; --accent: #eceae6; --on-accent: #111110; --rule: #6f6c66;
+          --series-latest: #e2dfd9; --series-prior: #7d7a74; --grid: #2a2927;
+          --ok: #8cc9a4; --ok-bg: #1b2a21; --bad: #f0958c; --bad-bg: #331d1b; --warn: #e3c277; --warn-bg: #2e2814; --now: #2a2927; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 24px; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 20px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-.card h2 { font-size: 16px; margin: 0 0 12px; }
-form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-label span { font-weight: 400; color: var(--muted); }
-input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
-.buttons { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-button { padding: 8px 18px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-button.quiet { background: transparent; color: var(--accent); }
-button:disabled { opacity: .5; cursor: default; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); font-variant-numeric: tabular-nums; }
+header.masthead { background: var(--ink); color: var(--on-ink); border-bottom: 3px solid var(--rule); }
+header.masthead .inner { max-width: 1240px; margin: 0 auto; padding: 18px 20px 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+header.masthead .firm { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+header.masthead h1 { font: 400 28px/1.15 var(--serif); margin: 0; letter-spacing: .01em; }
+header.masthead .sub { margin: 6px 0 0; font-size: 13px; opacity: .8; }
+header.masthead nav a { color: var(--on-ink); font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+header.masthead nav a:hover, header.masthead nav a:focus-visible { border-bottom-color: var(--on-ink); }
+main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 48px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 2px; padding: 20px 22px; margin-bottom: 18px; }
+@media (prefers-color-scheme: dark) { .card { border-top-color: var(--rule); } }
+.card h2 { font: 400 20px/1.25 var(--serif); margin: 0 0 14px; }
+.card h3 { font: 600 12px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+label { display: block; font-weight: 600; font-size: 12px; letter-spacing: .03em; margin-bottom: 5px; }
+label span { font-weight: 400; color: var(--muted); letter-spacing: 0; }
+input { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--soft); color: var(--text); font: inherit; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+input[type=checkbox] { accent-color: var(--accent); }
+.buttons { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+button { padding: 9px 22px; border-radius: 2px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 13px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+button.quiet { background: transparent; color: var(--text); border-color: var(--rule); }
+button:disabled { opacity: .45; cursor: default; }
 .hint { color: var(--muted); font-size: 13px; }
-.message { margin-top: 10px; padding: 8px 10px; border-radius: 6px; }
+.message { margin-top: 12px; padding: 9px 12px; border-radius: 2px; border-left: 3px solid currentColor; }
 .message.bad { background: var(--bad-bg); color: var(--bad); }
 .message.ok { background: var(--ok-bg); color: var(--ok); }
-.setup { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.setup { padding: 10px 14px; border-radius: 2px; margin-bottom: 18px; font-size: 14px; border-left: 3px solid currentColor; }
 .setup.good { background: var(--ok-bg); color: var(--ok); }
 .setup.bad { background: var(--warn-bg); color: var(--warn); }
 .setup ul { margin: 6px 0 0 18px; padding: 0; }
-ol.graph { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 12px; }
-ol.graph li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--muted); font-size: 14px; }
-ol.graph li .n { font-weight: 700; margin-right: 6px; }
-ol.graph li.ran { border-color: var(--ok); color: var(--ok); }
-ol.graph li.now { border-color: var(--warn); color: var(--text); background: var(--now); }
-ol.timeline { margin: 0; padding-left: 22px; }
+ol.graph { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 14px; }
+ol.graph li { border: 1px solid var(--line); border-radius: 2px; padding: 5px 12px; color: var(--muted); font-size: 13px; background: var(--soft); }
+ol.graph li .n { font-weight: 700; margin-right: 8px; }
+ol.graph li.ran { border-color: var(--text); color: var(--text); background: var(--card); }
+ol.graph li.ran .n::after { content: " ✓"; }
+ol.graph li.now { border-color: var(--text); color: var(--on-accent); background: var(--accent); }
+ol.timeline { margin: 0; padding-left: 22px; font-size: 14px; }
 ol.timeline li { margin: 2px 0; }
 ol.timeline li time { color: var(--muted); font-size: 12px; margin-left: 8px; }
-.command { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--muted); margin: 0 0 8px; word-break: break-all; }
-details summary { cursor: pointer; color: var(--accent); }
-pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
-.report-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.report-head a { padding: 6px 10px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-weight: 600; text-decoration: none; }
-.report-head select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; max-width: 100%; }
-#report { overflow-x: auto; }
-#report table { border-collapse: collapse; font-size: 13px; margin: 8px 0 16px; }
-#report th, #report td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; text-align: left; }
-#report th { background: var(--bg); }
-#report h1 { font-size: 22px; } #report h2 { font-size: 18px; margin-top: 28px; } #report h3 { font-size: 15px; }
-#report p.insight { border-left: 4px solid var(--accent); padding: 6px 10px; background: var(--bg); border-radius: 4px; }
+.command { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); margin: 0 0 10px; word-break: break-all; }
+details summary { cursor: pointer; color: var(--text); font-size: 13px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+pre.log { max-height: 320px; overflow: auto; background: var(--soft); border: 1px solid var(--line); border-radius: 2px; padding: 10px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.report-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.report-head h2 { margin: 0; }
+.report-head a { padding: 7px 12px; border: 1px solid var(--rule); border-radius: 2px; color: var(--text); font: 600 12px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.report-head a:hover { border-color: var(--text); }
+.report-head select { padding: 7px 8px; border-radius: 2px; border: 1px solid var(--line); background: var(--soft); color: var(--text); font: inherit; max-width: 100%; }
+#report, #review-results { overflow-x: auto; }
+#report table, #review-results table, .numbers table { border-collapse: collapse; font-size: 13px; margin: 10px 0 18px; }
+#report th, #report td, #review-results th, #review-results td, .numbers th, .numbers td { border-bottom: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+#report th, #review-results th, .numbers th { border-bottom: 2px solid var(--text); font: 600 11px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#report tbody tr:nth-child(even), .numbers tbody tr:nth-child(even) { background: var(--soft); }
+.numbers td.num, .numbers th.num { text-align: right; }
+#report h1 { font: 400 26px/1.2 var(--serif); margin: 18px 0 8px; }
+#report h2 { font: 400 20px/1.25 var(--serif); margin: 30px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+#report h3 { font: 600 12px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#report p.insight { border-left: 3px solid var(--text); padding: 8px 12px; background: var(--soft); }
 .mark-correct { color: var(--ok); } .mark-wrong { color: var(--bad); } .mark-unsupported { color: var(--warn); } .mark-not-checked { color: var(--muted); }
 .empty { color: var(--muted); }
+/* Report at a glance */
+.glance-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.glance-head h2 { font-size: 26px; margin: 0 0 4px; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { border: 1px solid var(--rule); border-radius: 2px; padding: 4px 10px; font: 600 11px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 18px 0 6px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.tile { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tile .label { font: 600 11px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.tile .value { font: 400 26px/1.1 var(--serif); margin: 0; }
+.tile .value.none { font: 400 15px/1.6 var(--sans); color: var(--muted); }
+.tile .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 14px; }
+@media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+figure.chart { margin: 0; min-width: 0; }
+figure.chart figcaption { font: 400 17px/1.3 var(--serif); margin: 0 0 2px; }
+figure.chart .unit { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+figure.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.chart svg text { font: 12px var(--sans); fill: var(--text); }
+figure.chart svg text.quiet { fill: var(--muted); }
+figure.chart svg .bar { cursor: default; }
+figure.chart svg .bar:hover { opacity: .88; }
+figure.chart svg .bar:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+figure.chart svg .hit { fill: transparent; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text); margin: 0 0 6px; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend .swatch { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+.headline { font: 400 15px/1.4 var(--sans); margin: 0 0 10px; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--on-ink); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 9px; font-size: 12px; line-height: 1.4; max-width: 280px; white-space: pre-line; }
+@media print { header.masthead { background: none; color: #000; } header.masthead nav, button, form, #tip { display: none !important; } .card { border: 0; padding: 0; }
+  .legend .swatch, figure.chart svg rect { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.f-latest { fill: var(--series-latest); } .f-prior { fill: var(--series-prior); }
+.f-ok { fill: var(--ok); } .f-bad { fill: var(--bad); } .f-warn { fill: var(--warn); } .f-muted { fill: var(--series-prior); }
+.b-latest { background: var(--series-latest); } .b-prior { background: var(--series-prior); }
+.b-ok { background: var(--ok); } .b-bad { background: var(--bad); } .b-warn { background: var(--warn); } .b-muted { background: var(--series-prior); }
+.s-axis { stroke: var(--rule); stroke-width: 1; }
 </style>
 </head>
 <body>
-<main>
+<header class="masthead"><div class="inner">
+<div>
+<p class="firm">LLK Analytics</p>
 <h1>Equity research desk</h1>
 <p class="sub">Run this repository's seeker, team, worksheet, and blocking hook from one command.</p>
-<p><a href="#intelligent-review">Intelligent review assistant and downloads</a></p>
+</div>
+<nav><a href="#intelligent-review">Intelligent review assistant and downloads</a></nav>
+</div></header>
+<main>
 <div id="setup" class="setup" hidden></div>
 
+<div class="columns">
 <section class="card">
+<p class="eyebrow">New research</p>
 <h2>Run the group desk</h2>
 <form id="form" autocomplete="off">
 <div class="row">
@@ -834,6 +912,7 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 </section>
 
 <section class="card">
+<p class="eyebrow">Progress</p>
 <h2>Desk execution order</h2>
 <p id="command" class="command"></p>
 <ol id="graph" class="graph"></ol>
@@ -841,9 +920,31 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 <p id="idle" class="empty">Each desk part appears here when it starts.</p>
 <details><summary>Everything the run prints</summary><pre id="log" class="log"></pre></details>
 </section>
+</div>
+
+<section class="card" id="glance" hidden aria-labelledby="glance-company">
+<div class="glance-head">
+<div><p class="eyebrow">Report at a glance</p><h2 id="glance-company"></h2><p id="glance-meta" class="hint"></p></div>
+<div id="glance-badges" class="badges"></div>
+</div>
+<div id="glance-tiles" class="tiles"></div>
+<div class="charts">
+<figure class="chart" id="chart-annual-box"><figcaption>Annual results, latest year against the year before</figcaption>
+<p class="unit" id="chart-annual-unit"></p><ul class="legend" id="chart-annual-legend"></ul><div id="chart-annual"></div></figure>
+<div>
+<figure class="chart" id="chart-marks-box"><figcaption>What the Verifier marked</figcaption>
+<p class="headline" id="chart-marks-headline"></p><div id="chart-marks"></div><ul class="legend" id="chart-marks-legend"></ul></figure>
+<figure class="chart" id="chart-timing-box" style="margin-top:22px"><figcaption>Where the run's time went</figcaption>
+<p class="unit" id="chart-timing-unit"></p><div id="chart-timing"></div></figure>
+</div>
+</div>
+<details class="numbers"><summary>The numbers behind these charts</summary><div id="glance-numbers"></div></details>
+<p class="hint">Every figure above is read from this run's saved files. A figure this page could not read there says "Not stated"; none is estimated.</p>
+</section>
+<div id="tip" role="tooltip" hidden></div>
 
 <section class="card">
-<div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><a href="#intelligent-review">Error review reports</a><select id="saved"><option value="">Open a saved report</option></select></div>
+<div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><a href="#intelligent-review">Error review reports</a><select id="saved" aria-label="Open a saved report"><option value="">Open a saved report</option></select></div>
 <div id="report"><p class="empty">The verified team report and worksheet view appear here after the final output check passes.</p></div>
 </section>
 <section class="card" id="intelligent-review">
@@ -945,19 +1046,255 @@ async function showReport(path) {
     if (!r.ok) throw new Error('Report unavailable');
     text = await r.text();
   } catch {
-    if (request === reportRequest) $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>';
+    if (request === reportRequest) { $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>'; hideSummary(); }
     return;
   }
   if (request !== reportRequest) return;
   $('#report').innerHTML = text;  // The server escapes the report's text before it renders the Markdown.
   const marks = { 'correct': 'mark-correct', 'wrong': 'mark-wrong', 'unsupported': 'mark-unsupported', 'not checked': 'mark-not-checked' };
   document.querySelectorAll('#report strong').forEach((s) => { const c = marks[s.textContent.trim()]; if (c) s.classList.add(c); });
+  document.querySelectorAll('#report td').forEach((td) => { const c = marks[td.textContent.trim()]; if (c) td.classList.add(c); });
   document.querySelectorAll('#report p').forEach((p) => { if (p.textContent.startsWith('Insight:')) p.classList.add('insight'); });
   $('#saved').value = path;
   const link = $('#download-report');
   link.href = '/report/download?path=' + encodeURIComponent(path);
   link.hidden = false;
+  showSummary(path, request);
 }
+
+// ----- Report at a glance: tiles and charts drawn from the run's saved figures (/summary). -----
+// Every value is placed with textContent or an attribute, never as markup.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const NEW_LINE = String.fromCharCode(10);
+const MARK_NAMES = [['correct', 'Correct', 'ok'], ['wrong', 'Wrong', 'bad'], ['unsupported', 'Unsupported', 'warn'], ['not checked', 'Not checked', 'muted']];
+let glance = null;
+
+function svg(tag, attrs, text) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function node(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function fixed(v, places) {
+  const rounded = Number(v.toFixed(places));  // rounded first, so a value that rounds to zero carries no minus sign
+  return (rounded === 0 ? 0 : rounded).toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
+}
+
+function dollars(v, text) { return (v < 0 && Number(text.split(',').join('')) !== 0 ? '-' : '') + '$' + text; }
+
+function money(v, short) {
+  const a = Math.abs(v);  // the unit and the decimals are chosen from the rounded figure
+  if (a >= 999.5e6) return dollars(v, fixed(a / 1e9, a >= 99.95e9 ? 1 : 2)) + (short ? ' bn' : ' billion');
+  if (a >= 999999.5) return dollars(v, fixed(a / 1e6, a >= 99.95e6 ? 0 : 1)) + (short ? ' mm' : ' million');
+  return dollars(v, fixed(a, 0));
+}
+
+function shown(v, unit) {
+  if (typeof v !== 'number' || !isFinite(v)) return 'Not stated';
+  if (unit === '%') return fixed(v, 1) + '%';
+  if (unit === 'ratio') return fixed(v, 2) + 'x';
+  if (unit === 'USD') return money(v);
+  if (unit === 'USD per share') return dollars(v, fixed(Math.abs(v), 2));
+  return fixed(v, 2);
+}
+
+function duration(s) {
+  if (s < 9.95) return fixed(s, 1) + ' s';
+  const whole = Math.round(s);
+  return whole < 60 ? whole + ' s' : Math.floor(whole / 60) + ' min ' + (whole % 60) + ' s';
+}
+
+function share(count, total) {
+  // A share below 100 never reads 100, and a count above zero never reads 0.
+  if (!total || !count) return '0%';
+  if (count === total) return '100%';
+  const p = count / total * 100;
+  return p < 0.1 ? 'under 0.1%' : p > 99.9 ? '99.9%' : fixed(p, p < 10 || p > 99 ? 1 : 0) + '%';
+}
+
+function clip(text, units) {
+  const room = Math.max(6, Math.floor(units / 6.6));
+  return text.length > room ? text.slice(0, room - 1) + String.fromCharCode(8230) : text;
+}
+
+function tipFor(mark, text) {
+  mark.classList.add('bar'); mark.setAttribute('tabindex', '0'); mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', text.split(NEW_LINE).join(', '));
+  const tip = $('#tip');
+  const show = (x, y) => {
+    tip.textContent = text; tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - 300)) + 'px';
+    tip.style.top = Math.max(8, y + 16) + 'px';
+  };
+  mark.addEventListener('mousemove', (e) => show(e.clientX, e.clientY));
+  mark.addEventListener('focus', () => { const r = mark.getBoundingClientRect(); show(r.left, r.bottom - 10); });
+  mark.addEventListener('mouseleave', () => { tip.hidden = true; });
+  mark.addEventListener('blur', () => { tip.hidden = true; });
+}
+
+function legend(box, items) {
+  box.replaceChildren();
+  for (const [cls, text] of items) {
+    const li = node('li'); li.append(node('span', 'swatch b-' + cls), node('span', '', text)); box.append(li);
+  }
+}
+
+// A chart is drawn at its box's own width, one unit to a pixel, so its text is never scaled down.
+function widthOf(box) { return Math.max(260, Math.min(720, Math.floor(box.clientWidth || 460))); }
+
+function annualChart(annual) {
+  const box = $('#chart-annual-box');
+  box.hidden = !annual;
+  if (!annual) return;
+  const values = annual.rows.flatMap((r) => [r.latest, r.prior]).filter((v) => typeof v === 'number');
+  const top = Math.max(0, ...values), bottom = Math.min(0, ...values);
+  const span = (top - bottom) || 1;
+  const W = widthOf(box), labelW = Math.min(150, Math.round(W * 0.34)), valueW = 78;
+  const x0 = labelW + (bottom < 0 ? valueW : 0), x1 = W - valueW, barH = 14, groupH = 2 * barH + 2, gap = 18;
+  const zero = x0 + (0 - bottom) / span * (x1 - x0);
+  const H = annual.rows.length * (groupH + gap) + 4;
+  const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Annual results, latest year against the year before' });
+  const latestName = annual.latest_period ? 'Year ended ' + annual.latest_period : 'Latest year';
+  const priorName = annual.prior_period ? 'Year ended ' + annual.prior_period : 'Year before';
+  annual.rows.forEach((row, i) => {
+    const y = i * (groupH + gap) + 2;
+    root.append(svg('text', { x: 0, y: y + groupH / 2 + 4 }, clip(row.label, labelW)));
+    [[row.prior, 'prior', priorName], [row.latest, 'latest', latestName]].forEach(([value, cls, name], j) => {
+      const by = y + j * (barH + 2);
+      if (typeof value !== 'number') { root.append(svg('text', { x: zero + 6, y: by + 11, class: 'quiet' }, 'Not stated')); return; }
+      // A bar starts at zero and runs toward its value; a very small one keeps a visible width on its own side of zero.
+      const width = Math.max(1.5, Math.abs(value) / span * (x1 - x0)), left = value < 0 ? zero - width : zero;
+      const bar = svg('rect', { x: left, y: by, width: width, height: barH, rx: 2, class: 'f-' + cls });
+      tipFor(bar, row.label + NEW_LINE + name + ': ' + money(value));
+      root.append(bar);
+      const label = svg('text', value < 0 ? { x: left - 6, y: by + 11, 'text-anchor': 'end' } : { x: left + width + 6, y: by + 11 }, money(value, true));
+      if (cls === 'prior') label.setAttribute('class', 'quiet');
+      root.append(label);
+    });
+  });
+  root.append(svg('line', { x1: zero, x2: zero, y1: 0, y2: H - gap + 6, class: 's-axis' }));
+  $('#chart-annual').replaceChildren(root);
+  $('#chart-annual-unit').textContent = 'US dollars, from the XBRL facts of the 10-K this run read';
+  legend($('#chart-annual-legend'), [['prior', priorName], ['latest', latestName]]);
+}
+
+function segments(counts, room, least) {
+  // Widths in proportion to the counts, except that a count above zero is at least `least` wide; the rest share what is left.
+  const total = counts.reduce((sum, c) => sum + c, 0);
+  let widths = counts.map((c) => (c > 0 ? c / total * room : 0));
+  for (let pass = 0; pass < counts.length; pass++) {
+    const small = widths.map((w, i) => counts[i] > 0 && w <= least);
+    const kept = small.filter(Boolean).length * least;
+    const large = counts.reduce((sum, c, i) => sum + (c > 0 && !small[i] ? c : 0), 0);
+    const next = counts.map((c, i) => (c <= 0 ? 0 : small[i] ? least : c / large * Math.max(0, room - kept)));
+    if (next.every((w, i) => Math.abs(w - widths[i]) < 1e-9)) break;
+    widths = next;
+  }
+  return widths;
+}
+
+function marksChart(marks, groupDesk) {
+  const box = $('#chart-marks-box');
+  box.hidden = !marks;
+  if (!marks) return;
+  const counts = MARK_NAMES.map(([key]) => marks[key] || 0), total = counts.reduce((sum, c) => sum + c, 0);
+  const W = widthOf(box), H = 22, gapW = 2, present = counts.filter((c) => c > 0).length;
+  const widths = segments(counts, W - gapW * Math.max(0, present - 1), 3);
+  const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Verifier marks' });
+  let x = 0;
+  const items = [];
+  MARK_NAMES.forEach(([key, name, cls], i) => {
+    items.push([cls, name + ' ' + counts[i] + ' (' + share(counts[i], total) + ')']);
+    if (!counts[i]) return;
+    const bar = svg('rect', { x: x, y: 0, width: widths[i], height: H, rx: 2, class: 'f-' + cls });
+    tipFor(bar, name + ': ' + counts[i] + ' of ' + total + ' marked rows');
+    root.append(bar); x += widths[i] + gapW;
+  });
+  $('#chart-marks').replaceChildren(root);
+  $('#chart-marks-headline').textContent = counts[0] + ' of ' + total + ' marked rows are correct.'
+    + (groupDesk ? ' The final report leaves out of its text a claim the Verifier did not mark correct.' : '');
+  legend($('#chart-marks-legend'), items);
+}
+
+function timingChart(timing) {
+  const box = $('#chart-timing-box');
+  box.hidden = !timing.length;
+  if (!timing.length) return;
+  const total = timing.reduce((sum, t) => sum + t.seconds, 0), top = Math.max(...timing.map((t) => t.seconds)) || 1;
+  const W = widthOf(box), x0 = Math.min(150, Math.round(W * 0.36)), x1 = W - 86, barH = 14, gap = 8, H = timing.length * (barH + gap);
+  const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Seconds by part of the run' });
+  timing.forEach((t, i) => {
+    const y = i * (barH + gap), width = Math.max(1.5, t.seconds / top * (x1 - x0));
+    root.append(svg('text', { x: 0, y: y + 11 }, clip(t.part, x0)));
+    const bar = svg('rect', { x: x0, y: y, width: width, height: barH, rx: 2, class: 'f-latest' });
+    tipFor(bar, t.part + NEW_LINE + duration(t.seconds) + ' (' + share(t.seconds, total) + ' of the time recorded)');
+    root.append(bar, svg('text', { x: x0 + width + 6, y: y + 11, class: 'quiet' }, duration(t.seconds)));
+  });
+  $('#chart-timing').replaceChildren(root);
+  $('#chart-timing-unit').textContent = duration(total) + ' recorded in all, each second counted once; roles run one after another';
+}
+
+function numbersTable(title, head, rows) {
+  const wrap = node('div'); wrap.append(node('h3', '', title));
+  const table = node('table'), thead = node('thead'), tr = node('tr'), tbody = node('tbody');
+  head.forEach(([text, num]) => tr.append(node('th', num ? 'num' : '', text)));
+  thead.append(tr); table.append(thead);
+  rows.forEach((cells) => { const r = node('tr'); cells.forEach((text, i) => r.append(node('td', head[i][1] ? 'num' : '', text))); tbody.append(r); });
+  table.append(tbody); wrap.append(table);
+  return wrap;
+}
+
+function hideSummary() { glance = null; $('#glance').hidden = true; $('#tip').hidden = true; }
+
+function drawCharts() {
+  if (!glance) return;
+  annualChart(glance.annual); marksChart(glance.marks, glance.group_desk); timingChart(glance.timing || []);
+}
+
+async function showSummary(path, request) {
+  hideSummary();
+  let s;
+  try {
+    const r = await fetch('/summary?path=' + encodeURIComponent(path));
+    if (!r.ok) return;
+    s = await r.json();
+  } catch { return; }
+  if (request !== reportRequest) return;
+  const stated = (s.tiles || []).filter((t) => typeof t.value === 'number');
+  if (!stated.length && !s.annual && !s.marks && !(s.timing || []).length) return;  // a report with no saved figures this page reads
+  $('#glance-company').textContent = s.company || s.ticker || 'Saved report';
+  $('#glance-meta').textContent = [s.ticker && s.company ? s.ticker : '', s.report_period ? 'Fiscal year ended ' + s.report_period : '',
+    s.started_at ? 'Run started ' + s.started_at.slice(0, 16).replace('T', ' ') : '', s.model ? 'Model ' + s.model : ''].filter(Boolean).join('  |  ');
+  const badges = $('#glance-badges'); badges.replaceChildren();
+  if (s.status) badges.append(node('span', 'badge', 'Run ' + s.status));
+  if (s.view) badges.append(node('span', 'badge', 'Worksheet view: ' + s.view));
+  // The tiles are drawn only when the run saved at least one of their figures in the form this page reads.
+  const tiles = $('#glance-tiles'); tiles.replaceChildren(); tiles.hidden = !stated.length;
+  for (const t of stated.length ? s.tiles : []) {
+    const tile = node('div', 'tile'), has = typeof t.value === 'number';
+    tile.append(node('p', 'label', t.label), node('p', has ? 'value' : 'value none', shown(t.value, t.unit)), node('p', 'note', t.note));
+    tiles.append(tile);
+  }
+  $('#glance').hidden = false;  // shown before the charts are drawn, so each chart can measure its own width
+  glance = s; drawCharts();
+  const numbers = $('#glance-numbers'); numbers.replaceChildren();
+  if (stated.length) numbers.append(numbersTable('Key figures', [['Figure'], ['Value', true], ['Formula saved by the run']],
+    s.tiles.map((t) => [t.label, shown(t.value, t.unit), t.formula || ''])));
+  if (s.annual) numbers.append(numbersTable('Annual results', [['Line'], ['Latest year', true], ['Year before', true], ['XBRL tag']],
+    s.annual.rows.map((r) => [r.label, shown(r.latest, 'USD'), shown(r.prior, 'USD'), r.tag])));
+  if (s.marks) numbers.append(numbersTable('Verifier marks', [['Mark'], ['Rows', true]], MARK_NAMES.map(([key, name]) => [name, String(s.marks[key] || 0)])));
+  if ((s.timing || []).length) numbers.append(numbersTable('Time by part', [['Part'], ['Time', true]], s.timing.map((t) => [t.part, duration(t.seconds)])));
+}
+
+let redraw = 0;
+window.addEventListener('resize', () => { clearTimeout(redraw); redraw = setTimeout(drawCharts, 150); });
 
 async function saved() {
   const runs = await (await fetch('/runs')).json();
@@ -988,7 +1325,7 @@ $('#form').addEventListener('submit', async (e) => {
   if (!r.ok) { say(answer.error, 'bad'); return; }
   graph(); $('#timeline').innerHTML = ''; $('#log').textContent = '';
   $('#command').textContent = 'python ' + answer.command;
-  clearReportDownload();
+  clearReportDownload(); hideSummary();
   clearReviewDownloads(); reviewBusy(true); $('#review-results').replaceChildren();
   $('#review-message').textContent = 'Error review will start automatically after the desk finishes.';
   $('#report').innerHTML = '<p class="empty">The verified report appears here when the run ends.</p>';
