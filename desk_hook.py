@@ -182,19 +182,26 @@ def check_screen(run,path,markdown=None):
             raise ValueError('Seeker report numbers differ from saved facts and recomputed factor ranks')
 
 
+def calculation_difference(name,metric):
+    """(saved, redone) when a calculated fact differs from its printed formula; None when it agrees or has no
+    value. One rule for the hook, which refuses the file, and for the error review, which reports each metric."""
+    if metric.get('value') is None:return None
+    expression=metric.get('formula')
+    if not expression:raise ValueError('Calculated fact has no printed formula: '+name)
+    expected=arithmetic(expression)
+    if metric.get('unit')=='%' and not re.search(r'\*\s*100\b',expression):expected*=100
+    # The desk saves the value as a float; the formula is redone here exactly. A float carries about sixteen
+    # significant digits, so its last printed digit can differ from the exact result's, and a correct value
+    # was refused (2026-11-19). A wrong input or formula moves the value far more than one part in 10**12.
+    saved=Decimal(repr(float(metric['value'])))
+    if abs(saved-expected)>max(abs(expected),Decimal(1))*Decimal('1e-12'):return saved,expected
+    return None
+
+
 def check_calculations(run,path):
     data=json.loads(path.read_text(encoding='utf-8'))
     for name,metric in data.get('metrics',{}).items():
-        if metric.get('value') is None:continue
-        expression=metric.get('formula')
-        if not expression:raise ValueError('Calculated fact has no printed formula: '+name)
-        expected=arithmetic(expression)
-        if metric.get('unit')=='%' and not re.search(r'\*\s*100\b',expression):expected*=100
-        # The desk saves the value as a float; the formula is redone here exactly. A float carries about sixteen
-        # significant digits, so its last printed digit can differ from the exact result's, and a correct value
-        # was refused (2026-11-19). A wrong input or formula moves the value far more than one part in 10**12.
-        saved=Decimal(repr(float(metric['value'])))
-        if abs(saved-expected)>max(abs(expected),Decimal(1))*Decimal('1e-12'):
+        if calculation_difference(name,metric):
             raise ValueError('Calculated fact differs from its input arithmetic: '+name)
 
 

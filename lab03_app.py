@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import inspect
 import json
 import operator
 import os
@@ -275,6 +276,22 @@ def ratio_for_context(ratio: dict[str, Any]) -> dict[str, str]:
     return {"name": ratio["name"], "value": ratio["shown"], "arithmetic": f"{ratio['arithmetic']} ($ millions, except per share)"}
 
 
+def start_stream(method: Any, request: dict[str, Any]) -> Any:
+    """Start one Messages request with whichever anthropic package is installed.
+
+    This file is written for the package requirements.txt pins. The group desk's environment
+    (requirements-pipeline.txt) installs an older one through CrewAI, and its stream() has no argument named
+    output_config or fallbacks: on 2026-12-07 the error review's model call stopped there with a TypeError before
+    anything was sent. A field the installed stream() does not name goes into the request body through extra_body,
+    which every version has, so the API receives the same request either way."""
+    named = inspect.signature(method).parameters
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in named.values()):
+        return method(**request)
+    known = {key: value for key, value in request.items() if key in named}
+    body = {key: value for key, value in request.items() if key not in named}
+    return method(**known, extra_body=body) if body else method(**known)
+
+
 class Model:
     """One model behind the analyst roles and the Verifier: Anthropic's API for an Anthropic key, Google's Gemini API
     for a Google AI Studio key. Every exchange is kept for roles.json."""
@@ -322,9 +339,10 @@ class Model:
         }
         try:
             if self.model in FALLBACK_MODELS:
-                stream = self.client.beta.messages.stream(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **request)
+                stream = start_stream(self.client.beta.messages.stream,
+                                      dict(request, betas=["server-side-fallback-2026-07-01"], fallbacks="default"))
             else:
-                stream = self.client.messages.stream(**request)
+                stream = start_stream(self.client.messages.stream, request)
             with stream as events:
                 message = events.get_final_message()
         except anthropic.AuthenticationError as exc:
