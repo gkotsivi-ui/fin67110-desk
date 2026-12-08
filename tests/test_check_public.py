@@ -61,6 +61,16 @@ class WhatMustNotBePublic(unittest.TestCase):
         self.assertEqual(self.found({"runs/live/ZZZZ_1/final_report.md": text}),
                          ["runs/live/ZZZZ_1/final_report.md:3: a list of daily closes and volumes in a worksheet (its first row)"])
 
+    def test_a_portfolio_checks_file_is_found_whatever_it_holds(self):
+        # Made-up holdings, no client's: a portfolio check keeps the holdings it was given under runs/portfolio/.
+        holdings = {"rows": [{"ticker": "ZZZA", "value": "1000.00", "locked": False}], "cash": "250.00", "as_of": "2026-01-05"}
+        found = self.found({"runs/portfolio/live/ZZZZ_1/input 1.json": json.dumps(holdings),
+                            "runs/portfolio/live/ZZZZ_1/fit 1.md": "For your portfolio: Hold\n",
+                            "runs/live/ZZZZ_1/final_report.md": "A report.\n"})
+        self.assertEqual(found, ["runs/portfolio/live/ZZZZ_1/input 1.json: a portfolio check's file is tracked",
+                                 "runs/portfolio/live/ZZZZ_1/fit 1.md: a portfolio check's file is tracked"])
+        self.assertFalse(any("ZZZA" in line or "1000" in line for line in found))
+
     def test_a_home_folder_path_and_the_readers_log_are_found(self):
         windows, mac = "C:" + "\\Users" + "\\someone\\desk\\runs", "/Users" + "/someone/desk"  # in pieces: this file holds no such path
         found = self.found({"docs/findings.json": json.dumps({"history_folder": windows}),
@@ -126,6 +136,21 @@ class WhatMustNotBePublic(unittest.TestCase):
             (self.root / name).write_text(text, encoding="utf-8")
         subprocess.run(["git", "add", "tracked.txt"], cwd=self.root, check=True, capture_output=True)
         self.assertEqual(sorted(check_public.tracked(self.root)), [".gitignore", "new.txt", "tracked.txt"])
+
+    def test_git_ignores_a_portfolio_check_and_a_file_forced_in_is_found(self):
+        import subprocess
+        subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True, capture_output=True)
+        # This repository's own .gitignore: the test fails if its line for runs/portfolio/ goes.
+        (self.root / ".gitignore").write_bytes((ROOT / ".gitignore").read_bytes())
+        for name in ("runs/portfolio/.lock", "runs/portfolio/live/ZZZZ_1/input 1.json", "runs/portfolio/sec/sources.json"):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text("{}\n", encoding="utf-8")
+        self.assertEqual(check_public.tracked(self.root), [".gitignore"])
+        subprocess.run(["git", "add", "-f", "runs/portfolio/live/ZZZZ_1/input 1.json"], cwd=self.root, check=True, capture_output=True)
+        names = check_public.tracked(self.root)
+        self.assertEqual(sorted(names), [".gitignore", "runs/portfolio/live/ZZZZ_1/input 1.json"])
+        self.assertEqual(check_public.problems(self.root, names, {}),
+                         ["runs/portfolio/live/ZZZZ_1/input 1.json: a portfolio check's file is tracked"])
 
 
 class ThisRepository(unittest.TestCase):
