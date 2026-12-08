@@ -100,9 +100,17 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    `earnings_release_Ex99-1.txt` in the run folder at the line numbers the table names to check one.
 
    **Without a terminal:** double-click `start_page.bat` (Windows) or `start_page.command` (Mac), open
-   http://127.0.0.1:8765, type a ticker and press Run. After a successful run, use **Download report**
+   http://127.0.0.1:8765, type a ticker and press Run once. The server runs the desk, then automatically
+   reviews its saved evidence and creates the human error report and AI prompt. The page shows review
+   progress and enables both error-report downloads when ready. A failed or stopped run is reviewed if
+   it created a saved run folder. After successful research, use **Download report**
    to save the original Markdown report with its verification marks. The same button is available when
    you open a completed saved report. Human and AI error reports retain their separate review downloads.
+   **Include model-assisted error review after the run** is enabled by default and uses the configured
+   API, adding time and possible cost. Uncheck it for code checks only. If the model is unavailable,
+   both reports still contain code findings and an explicit warning that semantic review is incomplete.
+   Research status and saved predictions are preserved. The server starts review even if you close the
+   browser tab. The terminal commands continue to run research and review separately.
 
 **When something stops.** A part that fails stops the command, prints which part and the error, and keeps
 the run folder. A claim the Verifier does not mark correct does not stop it: that line is left out of the
@@ -202,10 +210,16 @@ original Markdown files. Saved reports remain available after restarting the pag
 finds reviews created outside the page. Opening or downloading saved reports does not run a review or call a model.
 The shortcut at the top of the page takes you directly to the review downloads.
 
-To create a new review, use **Review a saved run**. Enter the run folder and its record number if necessary.
-Enable the model option to review patterns and conclusions. The page shows both error groups and their
-cited evidence. A missing report is identified as unavailable. Creating a review waits for an active desk
-job and has no repair execution action.
+New UI runs start review automatically after the desk process exits. Run remains busy through review;
+the final research report can be downloaded while the review finishes. The review appends its reports
+and preserves original research artifacts. A review failure is reported separately from the research result.
+If startup stopped before a run folder existed, the page explains why review could not start.
+
+To review an older run or create another revision, use **Review a saved run**. Enter the run folder.
+Leave the record number blank to retain an existing number or allocate the next number within the
+live/practice history. Enable the model option to review patterns and conclusions. The page shows both
+error groups and their cited evidence. A missing report is identified as unavailable. Creating a review
+waits for an active desk job and has no repair execution action.
 
 The skill source is versioned in `skills/desk-error-review`. This computer's discoverable copy is
 installed at `~/.codex/skills/desk-error-review`. Invoke it as `$desk-error-review`.

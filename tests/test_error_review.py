@@ -52,6 +52,29 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(r.findings[0]["status"], "unconfirmed")
         self.assertTrue(r.findings[0]["cause"].startswith("Suspected:"))
 
+    def test_model_failure_remains_an_error_without_explicit_fallback(self):
+        class Model:
+            def ask(self, *args):
+                raise RuntimeError("synthetic provider failure")
+        with self.assertRaises(RuntimeError):
+            review_run(self.run, self.history, 4, True, self.root, model=Model())
+        self.assertFalse(list(self.run.glob("Error Documentation *.md")))
+
+    def test_model_fallback_discards_partial_model_findings_and_keeps_code_proof(self):
+        put(self.run, "run.log", "TypeError: a synthetic input failed\n")
+        proposal = self.proposal()["findings"][0]
+        class Model:
+            model = "synthetic-model"
+            exchanges = []
+            def ask(self, *args):
+                return {"findings": [proposal, {**proposal, "prior_pattern": []}]}
+        result = review_run(self.run, self.history, 4, True, self.root,
+                            model=Model(), allow_model_failure=True)
+        self.assertTrue(result["findings"])
+        self.assertTrue(all(finding["rule"] != "model" for finding in result["findings"]))
+        self.assertTrue(any(finding["rule"] == "runtime" for finding in result["findings"]))
+        self.assertTrue(any("Model review unavailable" in detail for detail in result["limits"]))
+
     def test_invalid_or_history_only_citations_rejected(self):
         put(self.history, "past.md", "Past failure\n")
         for ref in [{"path": "run/report.md", "line": 99, "quote": "fake"},

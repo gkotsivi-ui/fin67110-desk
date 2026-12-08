@@ -433,7 +433,9 @@ def main(argv=None):
         if not args.selector:raise ValueError('Supply a ticker, screen, --replay or --resume')
         args.selector='screen' if args.selector.lower()=='screen' else args.selector.upper()
         if args.selector!='screen' and not re.fullmatch(r'[A-Z][A-Z0-9.-]{0,15}',args.selector):raise ValueError('Invalid ticker')
-        runner=DeskRun(args);runner.execute();return 0
+        runner=DeskRun(args)
+        print('Saved run: '+str(runner.run.resolve()),flush=True)
+        runner.execute();return 0
     except KeyboardInterrupt:
         if runner:
             print('Saved run: '+str(runner.run.resolve()),flush=True)

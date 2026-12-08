@@ -12,6 +12,7 @@ import json
 import math
 import re
 from collections import Counter
+from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -202,6 +203,8 @@ class Review:
         report = self.texts.get("run/report.md", [])
         # The value only: the report's own label is printed by the review's "Run Time" heading.
         run_time = next((line.partition(":")[2].strip() for line in report if line.startswith("Run time:")), "Unknown")
+        if run_time == "Unknown" and isinstance(state, dict):
+            run_time = state.get("started_at") or "Unknown"
         outcome = "completed" if "run/verified_report.md" in self.texts else "incomplete"
         status = self.data.get("run_status.json", {})
         if isinstance(status, dict) and status.get("status") in {"stopped", "incomplete", "completed"}:
@@ -784,7 +787,8 @@ def write_reports(review, metadata, output_root=ROOT):
     return shared
 
 
-def review_run(run, history, record_number=None, practice=False, output_root=ROOT, proposals=None, model_name=None, model=None):
+def review_run(run, history, record_number=None, practice=False, output_root=ROOT, proposals=None, model_name=None, model=None,
+               model_factory=None, allow_model_failure=False):
     live_base = (ROOT / "runs/live").resolve()
     in_live = live_base in Path(run).resolve().parents
     if in_live and practice:
@@ -792,10 +796,23 @@ def review_run(run, history, record_number=None, practice=False, output_root=ROO
     practice = not in_live
     review = Review(Path(run), Path(history))
     review.deterministic()
-    if model is not None:
-        payload = model.ask("Desk error review", SYSTEM, review.packet())
-        served = model.exchanges[-1].get("served_by") if getattr(model, "exchanges", []) else None
-        review.proposals(payload, served or model.model)
+    if model is not None or model_factory is not None:
+        code_findings, code_checks = deepcopy((review.findings, review.checks))
+        try:
+            model = model if model is not None else model_factory()
+            payload = model.ask("Desk error review", SYSTEM, review.packet())
+            served = model.exchanges[-1].get("served_by") if getattr(model, "exchanges", []) else None
+            review.proposals(payload, served or model.model)
+        except Exception as exc:
+            if not allow_model_failure:
+                raise
+            review.findings, review.checks = code_findings, code_checks
+            # A provider/configuration failure must not hide the code findings or disclose its raw error.
+            warning = (f"Model review unavailable ({type(exc).__name__}); reports contain code checks only. "
+                       "Semantic conclusions and historical pattern matching remain incomplete.")
+            review.model = "none; code checks only; requested model review was unavailable"
+            review.check("Model review", "not completed", warning)
+            review.limits.append(warning)
     elif proposals is not None:
         review.proposals(proposals, model_name or "unspecified agent; supplied proposals")
     else:

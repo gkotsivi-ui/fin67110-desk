@@ -43,11 +43,15 @@ REVIEW_PREFIXES = {"human": "Error Documentation ", "ai": "AI Error Prompt "}
 class Run:
     """One run of the group pipeline. Its output is kept line by line for the page."""
 
-    def __init__(self, args: list[str]) -> None:
+    def __init__(self, args: list[str], review_model: bool = True) -> None:
         self.args = args
         self.lines: list[str] = []
         self.code: int | None = None
         self.verified = ""
+        self.saved_folder = ""
+        self.review = None
+        self.review_error = ""
+        self.review_model = review_model
         self.lock = threading.Lock()
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", PYTHONUTF8="1")
         self.process = subprocess.Popen([sys.executable, "-u", str(DESK_COMMAND), *args], cwd=ROOT, env=env,
@@ -55,15 +59,38 @@ class Run:
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self) -> None:
+        global REVIEW_JOB
         assert self.process.stdout is not None
         for raw in self.process.stdout:
             line = raw.rstrip("\r\n")
             found = re.match(r"Final report: (.+)$", line)
             if found:
                 self.verified = found.group(1).strip()
+                if not self.saved_folder:
+                    self.saved_folder = str(Path(self.verified).parent)
+            found = re.match(r"Saved run: (.+)$", line)
+            if found and not self.saved_folder:
+                self.saved_folder = found.group(1).strip()
             with self.lock:
                 self.lines.append(line)
-        self.code = self.process.wait()  # set after the last line, so a finished run has all its lines
+        code = self.process.wait()
+        # Start on the server after the writer exits. Closing or refreshing the browser cannot skip review.
+        with RUN_LOCK:
+            try:
+                if not self.saved_folder or network_path(self.saved_folder):
+                    raise ValueError("No saved run folder was produced; the error review could not start.")
+                folder = review_folder(self.saved_folder)
+                state = json.loads((folder / "desk_run.json").read_text(encoding="utf-8"))
+                if state.get("selector") != self.args[0]:
+                    raise ValueError("The saved folder does not belong to the requested run.")
+                self.review = ReviewJob(folder, review_number(folder), self.review_model)
+                REVIEW_JOB = self.review
+            except Exception as exc:
+                self.review_error = ("No saved run folder was produced; the error review could not start."
+                                     if not self.saved_folder else
+                                     f"Error review could not start ({type(exc).__name__}). Research files are preserved.")
+            finally:
+                self.code = code  # A finished research run already has its review job or a clear error.
 
     @property
     def done(self) -> bool:
@@ -90,6 +117,7 @@ class ReviewJob:
         self.done = False
         self.result = None
         self.error = ""
+        self.warning = ""
         self.folder = folder
         self.number = number
         self.use_model = use_model
@@ -98,15 +126,33 @@ class ReviewJob:
     def work(self):
         try:
             from desk_error_review import configured_model, review_run
-            model = configured_model() if self.use_model else None
             self.result = review_run(self.folder, ROOT / "runs/live", self.number,
                                      (ROOT / "runs/live").resolve() not in self.folder.parents,
-                                     ROOT, model=model)
+                                     ROOT, model_factory=configured_model if self.use_model else None,
+                                     allow_model_failure=True)
+            self.warning = next((line for line in self.result["limits"]
+                                 if line.startswith("Model review unavailable")), "")
         except Exception as exc:
             # Do not send provider errors or credentials to the browser.
             self.error = f"Review stopped ({type(exc).__name__}). Check saved evidence and review configuration."
         finally:
             self.done = True
+
+
+def review_number(folder: Path) -> int:
+    """Keep an existing record number; otherwise use the next number in its live/practice history."""
+    pattern = re.compile(r"^(?:Error Documentation|AI Error Prompt) .*, (\d+)(?: \(practice\))?(?: - revision \d+)?\.md$")
+    local = {int(match[1]) for path in folder.glob("*.md")
+             if not path.is_symlink() and (match := pattern.fullmatch(path.name))}
+    if len(local) > 1:
+        raise ValueError("Conflicting established record numbers in the saved run.")
+    if local:
+        return local.pop()
+    history = ROOT / "runs" / ("live" if (ROOT / "runs/live").resolve() in folder.parents else "practice")
+    numbers = [int(match[1]) for path in history.rglob("*.md")
+               if not path.is_symlink() and not any(p.is_symlink() for p in path.parents)
+               and (match := pattern.fullmatch(path.name))]
+    return max(numbers, default=0) + 1
 
 
 def arguments(body: dict[str, Any]) -> tuple[list[str], str]:
@@ -471,10 +517,14 @@ class Page(BaseHTTPRequestHandler):
 
     def route_status(self, query: dict[str, list[str]]) -> None:
         run = RUN
-        self.send_json({"running": bool(run and not run.done), "command": " ".join(["desk.py", *run.args]) if run else ""})
+        review = getattr(run, "review", None)
+        self.send_json({"running": bool(run and not run.done), "command": " ".join(["desk.py", *run.args]) if run else "",
+                        "code": getattr(run, "code", None),
+                        "review_running": bool(review and not review.done),
+                        "review_started": bool(review), "review_error": getattr(run, "review_error", "")})
 
     def route_start(self) -> None:
-        global RUN
+        global RUN, REVIEW_JOB
         try:
             # A small body, read whole. Until 2026-11-22 a length of -1 or of a gigabyte held the handler for good,
             # and JSON nested a hundred thousand deep ended it with no answer.
@@ -486,6 +536,10 @@ class Page(BaseHTTPRequestHandler):
         if problem:
             self.send_json({"error": problem}, HTTPStatus.BAD_REQUEST)
             return
+        review_model = body.get("review_model", True) if isinstance(body, dict) else True
+        if not isinstance(review_model, bool):
+            self.send_json({"error": "Model review selection must be true or false."}, HTTPStatus.BAD_REQUEST)
+            return
         with RUN_LOCK:
             if REVIEW_JOB and not REVIEW_JOB.done:
                 self.send_json({"error": "A saved-run review is active. Wait for it to finish."}, HTTPStatus.CONFLICT)
@@ -494,7 +548,8 @@ class Page(BaseHTTPRequestHandler):
                 self.send_json({"error": "A run is still going. Wait for it to end, or stop it."}, HTTPStatus.CONFLICT)
                 return
             try:
-                RUN = Run(args)
+                RUN = Run(args, review_model=review_model)
+                REVIEW_JOB = None
             except OSError as exc:
                 self.send_json({"error": f"Could not start the desk ({exc.strerror})."}, HTTPStatus.INTERNAL_SERVER_ERROR)
                 return
@@ -521,7 +576,7 @@ class Page(BaseHTTPRequestHandler):
                     raise ValueError("Record number must be a positive integer.")
                 number = int(number)
             else:
-                number = None
+                number = review_number(folder)
             use_model = body.get("model", False)
             if not isinstance(use_model, bool):
                 raise ValueError("Model selection must be true or false.")
@@ -538,6 +593,7 @@ class Page(BaseHTTPRequestHandler):
     def route_review_status(self, query):
         job = REVIEW_JOB
         self.send_json({"done": job.done if job else True, "error": job.error if job else "",
+                        "warning": getattr(job, "warning", ""),
                         "result": job.result if job and job.done else None})
 
     def route_review_saved(self, query):
@@ -613,7 +669,9 @@ class Page(BaseHTTPRequestHandler):
                     with run.lock:
                         finished = sent >= len(run.lines)
                     if finished:
-                        end = {"code": run.code, "verified": report_link(run.verified) if run.code == 0 else ""}
+                        end = {"code": run.code, "verified": report_link(run.verified) if run.code == 0 else "",
+                               "review_started": bool(getattr(run, "review", None)),
+                               "review_error": getattr(run, "review_error", "")}
                         self.wfile.write(f"id: {sent}\nevent: done\ndata: {json.dumps(end)}\n\n".encode("utf-8"))
                         self.wfile.flush()
                         return
@@ -764,6 +822,8 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 <div><label for="filed">Filing time <span>optional, Eastern</span></label><input id="filed" maxlength="19" placeholder="YYYY-MM-DDTHH:MM:SS"></div>
 </div>
 <p><label><input id="live-run" type="checkbox" style="width:auto"> Save as a live record</label></p><p class="hint">For a fresh clone, provide a seeker start date. Otherwise select a saved local registry.</p>
+<p><label><input id="run-review-model" type="checkbox" checked style="width:auto"> Include model-assisted error review after the run</label></p>
+<p class="hint">One Run starts the desk, then creates the human error report and AI prompt. Model review uses your configured API and can add time and cost. If it is unavailable, both reports contain code checks with explicit limits.</p>
 <div class="buttons">
 <button id="run" type="submit">Run</button>
 <button id="stop" type="button" class="quiet" disabled>Stop</button>
@@ -790,14 +850,14 @@ pre.log { max-height: 320px; overflow: auto; background: var(--bg); border: 1px 
 <div class="report-head"><h2>Intelligent review assistant</h2>
 <select id="review-saved" aria-label="Open saved error reports"><option value="">Open saved error reports</option></select>
 <button id="review-refresh" type="button" class="quiet">Refresh saved reports</button></div>
-<p class="hint">Choose saved error reports to read the findings and download the human report or AI prompt. Opening reports does not run a new review.</p>
+<p class="hint">New desk runs create both error reports automatically after research ends. Choose saved reports to read the findings and download the human report or AI prompt. Opening reports does not run a new review.</p>
 <p id="review-message" role="status"></p>
 <div id="review-downloads" class="report-head" hidden>
 <a id="review-download-human" hidden download>Download human report</a>
 <a id="review-download-ai" hidden download>Download AI prompt</a>
 </div>
 <h3>Review a saved run</h3>
-<p class="hint">Save review reports in the run folder while preserving its original research files. Findings do not authorize repairs.</p>
+<p class="hint">Use this form for an older saved run or a new review revision. Original research files are preserved. Findings do not authorize repairs.</p>
 <form id="review-form">
 <div class="row">
 <div><label for="review-folder">Saved run folder</label><input id="review-folder" required placeholder="runs/live/TICKER_timestamp"></div>
@@ -850,15 +910,22 @@ function listen() {
     const part = line.match(/^Part starting: (.+)$/); if (part && NODES.includes(part[1])) reached(part[1]);
   });
   source.addEventListener('done', async (e) => {
-    source.close(); source = null; busy(false);
+    source.close(); source = null;
     document.querySelectorAll('#graph li.now').forEach((li) => { li.classList.remove('now'); li.classList.add('ran'); });
     const end = JSON.parse(e.data);
-    if (end.code === 0 && end.verified) { say('The run completed. The final report is below.', 'ok'); await saved(); showReport(end.verified); }
+    if (end.code === 0 && end.verified) { say('Research completed. The final report is below.', 'ok'); }
     else {
       const last = $('#log').textContent.trim().split('\\n').slice(-6).join('\\n');
       say(`The run stopped (exit code ${end.code}). Its last lines:\\n${last}`, 'bad');
       $('#message').style.whiteSpace = 'pre-wrap';
     }
+    if (end.review_started) startAutomaticReview(end.code);
+    else {
+      busy(false); reviewBusy(false);
+      $('#review-message').textContent = end.review_error || 'No automatic review result is available.';
+      if (end.review_error) say('Research ended (exit code ' + end.code + '). ' + end.review_error, 'bad');
+    }
+    if (end.code === 0 && end.verified) { await saved(); showReport(end.verified); }
   });
 }
 
@@ -915,13 +982,15 @@ async function setup() {
 
 $('#form').addEventListener('submit', async (e) => {
   e.preventDefault(); say('', ''); $('#message').style.whiteSpace = '';
-  const body = { ticker: $('#ticker').value, peers: $('#peers').value, refresh_screen: $('#refresh-screen').value, registry: $('#registry').value, live: $('#live-run').checked, filed: $('#filed').value };
+  const body = { ticker: $('#ticker').value, peers: $('#peers').value, refresh_screen: $('#refresh-screen').value, registry: $('#registry').value, live: $('#live-run').checked, filed: $('#filed').value, review_model: $('#run-review-model').checked };
   const r = await fetch('/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const answer = await r.json();
   if (!r.ok) { say(answer.error, 'bad'); return; }
   graph(); $('#timeline').innerHTML = ''; $('#log').textContent = '';
   $('#command').textContent = 'python ' + answer.command;
   clearReportDownload();
+  clearReviewDownloads(); reviewBusy(true); $('#review-results').replaceChildren();
+  $('#review-message').textContent = 'Error review will start automatically after the desk finishes.';
   $('#report').innerHTML = '<p class="empty">The verified report appears here when the run ends.</p>';
   listen();
 });
@@ -960,6 +1029,12 @@ function showReview(result) {
   ['This is a learning exercise, not financial advice.',
    'AI assistance: ' + result.metadata.model + '. No human source verification is claimed.',
    'Any remaining errors are my own.'].forEach((text) => { const p = document.createElement('p'); p.textContent = text; box.append(p); });
+}
+
+function reviewBusy(on) {
+  $('#review-start').disabled = on;
+  $('#review-saved').disabled = on;
+  $('#review-refresh').disabled = on;
 }
 
 function clearReviewDownloads() {
@@ -1021,20 +1096,44 @@ async function savedReviews(openLatest = false, preferred = '') {
   if (openLatest) await openSavedReview(select.value);
 }
 
-async function pollReview(request) {
+function startAutomaticReview(code) {
+  clearReviewDownloads(); $('#review-results').replaceChildren();
+  busy(true); $('#stop').disabled = true; reviewBusy(true);
+  reached('Intelligent review assistant');
+  const message = (code === 0 ? 'Research completed.' : 'Research stopped (exit code ' + code + ').')
+    + ' The Intelligent Review Assistant is reviewing the saved run.';
+  say(message, code === 0 ? 'ok' : 'bad');
+  $('#review-message').textContent = message;
+  pollReview(reviewRequest, code);
+}
+
+async function pollReview(request, researchCode = null) {
   try {
     const r = await fetch('/review/status'); const state = await r.json();
-    if (!state.done) { setTimeout(() => pollReview(request), 1000); return; }
-    $('#review-start').disabled = false;
+    if (!r.ok) throw new Error('Review status unavailable');
+    if (!state.done) { setTimeout(() => pollReview(request, researchCode), 1000); return; }
+    reviewBusy(false);
+    if (researchCode !== null) busy(false);
     if (request !== reviewRequest) { savedReviews().catch(() => {}); return; }
-    $('#review-message').textContent = state.error || 'Review complete. Reports are in the run folder. Original research files were preserved.';
+    $('#review-message').textContent = state.error || state.warning || (state.result
+      ? 'Review complete. Both reports are ready to download. Original research files were preserved.'
+      : 'No review result is available. Choose saved reports or review the saved run.');
     if (state.result) {
       showReview(state.result); reviewDownloads(state.result.outputs);
       savedReviews(false, state.result.outputs.human).catch(() => {});
     }
+    if (researchCode !== null) {
+      const research = researchCode === 0 ? 'Research completed.' : 'Research stopped (exit code ' + researchCode + ').';
+      const review = state.error ? ' Error review failed. ' + state.error : state.result
+        ? ' Both error reports are ready.' + (state.warning ? ' ' + state.warning : '')
+        : ' No error review result is available.';
+      say(research + review, researchCode !== 0 || state.error || state.warning || !state.result ? 'bad' : 'ok');
+    }
   } catch (error) {
-    if (request === reviewRequest) $('#review-message').textContent = 'Cannot read review status.';
-    $('#review-start').disabled = false;
+    if (request === reviewRequest) {
+      $('#review-message').textContent = 'Cannot read review status. Reconnecting; the server continues the review.';
+      setTimeout(() => pollReview(request, researchCode), 2000);
+    }
   }
 }
 
@@ -1046,22 +1145,31 @@ $('#review-refresh').addEventListener('click', () => savedReviews(true).catch(()
 $('#review-form').addEventListener('submit', async (e) => {
   e.preventDefault(); clearReviewDownloads(); $('#review-results').replaceChildren();
   const request = reviewRequest;
-  $('#review-start').disabled = true;
+  reviewBusy(true);
   try {
     const r = await fetch('/review', { method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({folder: $('#review-folder').value, record_number: $('#review-number').value, model: $('#review-model').checked}) });
     const response = await r.json();
-    if (!r.ok) { $('#review-message').textContent = response.error; $('#review-start').disabled = false; return; }
+    if (!r.ok) { $('#review-message').textContent = response.error; reviewBusy(false); return; }
     $('#review-message').textContent = 'Review in progress. Original research files will remain unchanged.';
     pollReview(request);
-  } catch (error) { $('#review-message').textContent = 'Cannot start the review.'; $('#review-start').disabled = false; }
+  } catch (error) { $('#review-message').textContent = 'Cannot start the review.'; reviewBusy(false); }
 });
 
 (async () => {
   graph(); saved(); setup();
-  savedReviews(true).catch(() => { $('#review-message').textContent = 'Cannot read saved error reports.'; });
   const s = await (await fetch('/status')).json();
-  if (s.running) { $('#command').textContent = 'python ' + s.command; listen(); }
+  if (s.running) {
+    clearReviewDownloads(); reviewBusy(true);
+    $('#review-message').textContent = 'Error review will start automatically after the desk finishes.';
+    $('#command').textContent = 'python ' + s.command; listen();
+  } else if (s.review_started) {
+    startAutomaticReview(s.code);
+  } else if (s.review_error) {
+    clearReviewDownloads(); $('#review-message').textContent = s.review_error; say(s.review_error, 'bad');
+  } else {
+    savedReviews(true).catch(() => { $('#review-message').textContent = 'Cannot read saved error reports.'; });
+  }
 })();
 </script>
 </body>

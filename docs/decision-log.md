@@ -1,5 +1,45 @@
 # Decision log
 
+## 2026-12-07: one UI Run also starts intelligent error review
+
+- The user expected one click to produce the research report and both error-review documents. The old
+  Run button launched only desk.py, so the AAPL practice had no review until a coding agent started one.
+  The page now starts a review job on the server after the research process exits. Browser polling is
+  not responsible for starting it, so closing a tab cannot skip the review.
+- The UI displays research and review progress separately. A successful final report becomes downloadable
+  while review continues. Both review downloads appear on completion, and refreshing a page resumes
+  polling. New research or manual review requests wait for an active automatic review.
+- Saved failed and terminated runs are reviewed too. desk.py announces its saved folder before executing
+  stages so Stop cannot lose that association. The UI keeps the first announced folder and validates its
+  location and selector. Missing evidence folders produce a clear review-start error. No other run is selected.
+  Research exit codes, saved statuses, views, files and timestamps are preserved. Review failures do not
+  change research success into research failure, or failed research into success.
+- Model-assisted review is enabled by default in the Run form. It uses the existing review provider and
+  can add API time and cost. Disabling it keeps code checks. A configuration, provider or model-response
+  failure still publishes both reports from code checks with explicit incomplete-semantic-review warnings.
+  Raw provider errors and credentials are not sent to the page. Publication failures are reported separately.
+- An existing record number is retained from either report. New records use the next number in the
+  live/practice history. Reports append numbered revisions. Manual saved-run review and all CLI commands
+  remain available; CLI research does not automatically start review. Stopped-run metadata can use the
+  original saved start time when no report exists.
+- Nine initial synthetic tests reproduced the absent automatic handoff and missing option validation.
+  All 16 workflow tests now pass, including HTTP requests, a stubbed provider, exact original-file
+  preservation, stopped runs, API failure, publication failure, record numbering and revisions. The Node
+  test executes the actual browser functions for progress, downloads, model warnings, research failure,
+  review failure and refresh without sending another POST. No research or provider request is made by tests.
+- Two implementation details were caught during validation. Printing the folder early exposed an older
+  ticker test double that lacked DeskRun.run; its fixture now supplies that field. A malformed model
+  response could leave partial semantic proposals under a code-only warning. The fallback now restores
+  the independent code findings and checks; a synthetic partial-response test verifies this boundary.
+- Required check_all.py ran 1274 tests, with two skipped. The same two pre-existing Mac page-test issues
+  remain: the Windows-only ntpath helper and the nested JSON error-message expectation. Hooks, both
+  skills, both seeded checks, the offline live-record check and the public scan passed. The focused
+  error-review suite passed 41 tests; run-control passed 37 tests. No native Windows rerun is claimed.
+- Restarted the idle UI at its existing local address and checked that it serves the automatic-review
+  controls and the existing AAPL reviews. All 38 recorded existing reports and AAPL artifacts retained
+  their exact bytes and timestamps. No paid practice rerun or live-record repair was performed.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
 ## 2026-12-03: readable fields in human and AI error reports
 
 - The user found that the downloaded Bloom Energy AI prompt rendered each finding as a large block.

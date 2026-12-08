@@ -31,8 +31,10 @@ Windows (`utf8_mode.py`), which covers what they print. The test harness is port
 symlink checks run only where the system permits a symlink, the ordinary secret and excluded-file checks
 always run, and the seeded CrewAI tests allow loopback sockets, which Windows' event loop needs, while
 blocking every external connection. On Windows 11 and Python 3.13 on 2026-12-07, `check_all.py` ran
-1245 tests with no failure; the five that create a symlink were skipped. The macOS run has not been
-redone since 2026-11-21.
+1245 tests with no failure; the five that create a symlink were skipped. A macOS check on 2026-12-07
+ran 1274 tests with two skipped. Two existing page-test issues remain: a Windows-only ntpath helper
+referenced on Mac and the nested-JSON error-message expectation. The new automatic-review tests passed.
+This does not claim a Windows rerun of the new UI changes.
 
 Configure only this repo's `.env`. It needs `SEC_USER_AGENT`, `API_KEY`, and an explicit `MODEL`.
 Use the CrewAI model prefix, such as `anthropic/` followed by a model ID available to your account.
@@ -216,8 +218,18 @@ that every metric, period, or conclusion is correct, and does not change the aut
 The page launches this repo's `desk.py`, using the same environment. Both double-click launchers
 select `.venv-desk`. The page shows the final report only after a successful run. Its **Download report**
 link saves the original Markdown file, including verification marks, for the displayed completed report.
-It does not serve
-another repo's files. Offline replay checks saved evidence without another model call or SEC fetch.
+The page serves this repository's reports.
+One click on Run also schedules error review on the server after the research process exits. The page
+shows review progress and separate human-report and AI-prompt downloads. A saved failed or stopped run
+is reviewed too; research status, original files and prediction timestamps are preserved. An early run-folder
+announcement lets the page locate evidence even if Stop terminates the process. No saved folder means
+review cannot start, and the page says so instead of selecting a different run.
+
+Model-assisted review is enabled by default in the Run form. It uses the configured review provider and
+can add API cost. Code checks still publish both reports if the model is unavailable; the reports and UI
+state that semantic review was incomplete. The reviewer never executes repairs. The manual saved-run
+form remains available for older evidence and numbered revisions. CLI research and review commands remain separate.
+Offline replay checks saved evidence without another model call or SEC fetch.
 Failed runs remain failed during replay. Review reports can be appended without changing the saved
 research outputs or their timestamps.
 

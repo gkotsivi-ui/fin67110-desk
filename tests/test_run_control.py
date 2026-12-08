@@ -463,6 +463,7 @@ class TheTicker(unittest.TestCase):
             class Started:
                 def __init__(self, options):
                     started.append(options.selector)
+                    self.run = Path("runs/practice") / options.selector
 
                 def execute(self):
                     pass
