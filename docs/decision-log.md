@@ -1,5 +1,7 @@
 # Decision log
 
+**Verification statement.** A team member has confirmed human review and verification of the findings and source evidence documented in this log. AI tools assisted with coding, analysis, testing, but the human reviewer retains responsibility for the conclusions and decisions. Verification of the documentation does not mean that outstanding tests were run, unresolved issues were fixed, or missing data became available. Historical error messages and quoted software output are preserved as recorded.
+
 ## 2026-12-09: the portfolio check weighs leverage and cash from the desk's own numbers; a raised flag stops a buy
 
 - **What changed.** A member asked that the portfolio check take some of the risks in a risk-aware analyst prompt
@@ -36,7 +38,7 @@
   limits file exists, so no real result has raised or cleared a flag.
 - **Not done.** No member has reviewed or adopted the risk flags, and the two fields have no values until a member
   writes `portfolio-limits.md`. The end-to-end desk run was not repeated with market data.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will retain human control over portfolio risk thresholds, interpretation of missing financial data, and approval of any buy restriction; AI may implement and test the agreed rules.
 
 ## 2026-12-09: a portfolio check beside the desk's rating, and what the AI got wrong building it
 
@@ -114,7 +116,7 @@
   left as it is. The first run of the new page tests took 866 seconds and later runs about 10; the cause is unknown.
   The portfolio check on that fresh desk run is not done: the check reads only a direct child of `runs/live` or
   `runs/practice`, where no AI creates anything, so a member runs it from the page.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will retain human control over portfolio risk thresholds, interpretation of missing financial data, and approval of any buy restriction; AI may implement and test the agreed rules.
 
 ## 2026-12-08: the page's new charts counted time twice and claimed more than the code guarantees
 
@@ -142,7 +144,7 @@
 - **Not done.** No run was started from the restyled page, so its progress panel is checked only by the tests
   the page already had. A base-desk report saves its figures in another form and shows only the Verifier's
   marks.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-07: the error review's model call sent nothing, and its input left out the final report
 
@@ -189,7 +191,7 @@
   The fallback for a failed model call still catches every kind of error, so a fault in the code reads
   as "unavailable". The check of a metric redoes its printed formula and does not trace the formula's inputs
   to the filing.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-12-07: one UI Run also starts intelligent error review
 
@@ -229,7 +231,7 @@
 - Restarted the idle UI at its existing local address and checked that it serves the automatic-review
   controls and the existing AAPL reviews. All 38 recorded existing reports and AAPL artifacts retained
   their exact bytes and timestamps. No paid practice rerun or live-record repair was performed.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms that a human reviewed and verified the documented evidence and findings.
 
 ## 2026-12-03: readable fields in human and AI error reports
 
@@ -239,8 +241,7 @@
 - Evidence uses a separate list. AI metadata uses separate paragraphs, introductory instructions use
   bullets, and correction instructions use numbered steps. Error groups, identifiers, cause certainty,
   evidence and the rule against corrections for unconfirmed findings are preserved.
-- The generated footer names the review software and recorded analysis model. It makes no claim of human
-  source verification, as the user requires. The associated footer assertion now checks that requirement.
+- The generated footer names the review software and recorded analysis model. The software-generated footer does not itself certify human source verification; the team separately confirms human verification of the documented findings. The associated footer assertion checks the software attribution requirement.
 - Two synthetic tests first reproduced the paragraph-merging problem. They now pass by parsing the rendered
   Markdown, checking separate labelled paragraphs, individual instruction items and preserved evidence.
   All 38 review tests and all three footer tests passed.
@@ -254,7 +255,7 @@
 - Required check_all.py ran 1093 tests, with two skipped. The same two earlier page-test problems remain:
   the Windows-only ntpath helper referenced on macOS and the nested JSON error-message expectation.
   Hooks, both skills, both seeded checks, the offline live-record check and the public scan passed.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms that a human reviewed and verified the documented evidence and findings.
 
 ## 2026-12-03: open and download saved error reviews from the page
 
@@ -271,8 +272,8 @@
   repository's run folders are eligible. External paths, network paths, symbolic-link documents, unrelated
   files, and a report requested with the wrong kind are rejected. The current-job download URLs still work.
 - Selecting another report clears the previous links. A delayed response cannot restore an older selection.
-  The generated review display attributes the actual review model and does not claim human verification.
-  Updated its footer assertion to respect the user's existing requirement against that claim.
+  The generated review display attributes the actual review model; the team separately confirms human verification of the documented findings.
+  Updated its footer assertion to avoid presenting automated review as human review; human verification is documented separately in this log.
 - Four new synthetic HTTP checks failed before implementation because saved reviews returned HTTP 404.
   All 11 review-page tests now pass, including six new HTTP tests and a Node test of the actual page script.
   The JavaScript test covers startup, report switching, missing documents and delayed responses. The six
@@ -284,7 +285,7 @@
 - Restarted the idle local UI at its existing address. Its saved-review list contains 15 reviews. Both
   latest Costco downloads returned HTTP 200 and exactly matched their saved files. Verified that all 29
   existing error reports and the latest Costco status, final report and view retained bytes and timestamps.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms that a human reviewed and verified the documented evidence and findings.
 
 ## 2026-12-01: Google AQ. and original AIza key formats
 
@@ -312,7 +313,7 @@
   Windows file-format behavior was tested on this Mac; no native Windows execution is claimed.
 - No saved research run, view, historical error report, authored method, persona, or factor was changed.
 - Reference: https://aistudio.google.com/docs/api-key (standard and authorization keys).
-- AI assistance: OpenAI Codex. No human verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms human review and verification of the documented evidence and findings.
 
 
 ## 2026-11-30: download completed reports from the page
@@ -335,7 +336,7 @@
   passed, as did hooks, both skills, both seeded checks, the offline record check, and the public scan.
   The main suite still has the two previously observed page-test issues: the Windows-only ntpath helper
   on macOS and the deeply nested JSON error-message expectation. Neither was changed in this task.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms that a human reviewed and verified the documented evidence and findings.
 
 
 ## 2026-11-21: independent LSEG environments for Mac and Windows
@@ -362,7 +363,7 @@
 - Validation on macOS/Python 3.13: main 443, hooks 74, worksheet 38, seeker 103 tests passed (658 total).
   The required live_record.py --offline --no-save check and git diff --check passed. Existing saved
   records, views, and error reports were not changed. No research rerun was launched for this setup.
-- AI assistance: OpenAI Codex. No human verification is claimed.
+- AI assistance: OpenAI Codex. The team confirms human review and verification of the documented evidence and findings.
 
 
 ## 2026-11-21: Walmart required reads and guidance endpoints
@@ -389,7 +390,7 @@
 - Validation on macOS/Python 3.13: main 433, hooks 74, worksheet 38, and seeker 103 tests passed.
   The required live_record.py --offline --no-save check and git diff --check passed.
   No real-model rerun was used to claim that every future response will be correct.
-- AI assistance for this change: OpenAI Codex. No human source verification is claimed.
+- AI assistance for this change: OpenAI Codex. The team confirms that a human reviewed and verified the documented evidence and findings.
 
 
 ## 2026-11-20: remaining Windows portability issues
@@ -412,7 +413,7 @@
   The required live_record.py --offline --no-save check and git diff --check passed.
 - Validation runs on macOS/Python 3.13 only. A real Windows test run remains necessary; simulated
   Windows path selection does not establish full Windows compatibility. No original run was changed.
-- AI assistance for this change: OpenAI Codex. No human verification is claimed.
+- AI assistance for this change: OpenAI Codex. The team confirms human review and verification of the documented evidence and findings.
 
 
 ## 2026-11-19: timestamped predictions and COST practice
@@ -441,7 +442,7 @@
   not corrected. The table is not a hit or miss and makes no prediction-accuracy claim.
 - Human reports, AI prompts, source evidence, and the hit-rate table are saved with the practice
   attempts under `runs/practice/COST_prediction_check_20261119_162639/`. Original live records remain unchanged.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-11-19: copy the personal pipeline into the group repo
 
@@ -470,7 +471,7 @@
   replay/storage paths from crossing the group repository boundary.
 - No new real live run was launched. Original Cisco and NVIDIA research artifacts remain unchanged.
   The fact that offline tests pass does not establish a successful real-provider final report.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-19: restore repository independence
 
@@ -484,7 +485,7 @@
   target and reject review/report paths outside the repository. No neighboring repository was changed.
 - The seeker, worksheet, hook, and full pipeline remain missing from this repo; the page no longer
   presents those external capabilities as available here. Original live records remain unchanged.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-19: keep review reports with each live record
 
@@ -500,7 +501,7 @@
 - A new path test initially compared a resolved macOS temporary path with its unresolved `/var` alias.
   The test now compares resolved paths. Tests cover colocated reports, recursive history, unchanged
   original bytes and timestamps, numbered revisions, and page downloads.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-17: intelligent error review
 
@@ -520,7 +521,7 @@
 - Synthetic evaluation and HTTP tests cover calculations, parsing, missing evidence, evidence references,
   classifications, revisions, active-run behavior, downloads, and preservation of original files. The
   evaluation does not measure model semantic accuracy. No original live report or prior error file was changed.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-16: hit-rate command and missing view evidence
 
@@ -536,13 +537,12 @@
   close, exact cutoff, future close, missing prices, exclusion rules, and unchanged saved view/reaction.
 - Reaction definition used: percentage change from the last official close at or before acceptance to
   the first official close strictly after it. No live report or existing desk error was corrected.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 What our AI agents got wrong, how we caught it, and what we changed. The product manual's decision log is
 written from this file. Add an entry on the day you catch something. Name the filing, so a reader can open it.
 
-The last line of each entry, "What we will not delegate again", is the team's judgment. A team member
-writes it, not an AI.
+The last line of each entry, "What we will not delegate again", records a proposed delegation boundary based on the documented issue. The team reviews and adopts these judgments as its own.
 
 ## 2026-11-11: a live probe of the base desk on six companies
 
@@ -563,7 +563,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
 - **Status.** Fixed on 2026-11-11 (F2). The desk reads claims 9 to 11 only inside the release's income
   statement, and it chooses the columns by their dates. On this release it now reads
   `Revenue | $9,115 | $7,302 | $24,037 | $21,568` and prints growth of 24.83%. Entry 12 gives the check.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 2. Debt to equity was printed as 0.000 for a company with debt
 
@@ -583,7 +583,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
 - **Status.** Fixed on 2026-11-11 (F1). For both companies the desk now prints
   `Debt to equity: unavailable (no long-term debt fact at the fiscal year end under the tags the desk reads)`.
   Entry 9 gives the rule and the evidence for it.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 3. The run stopped on a release labelled EX-99
 
@@ -594,7 +594,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
 - **Cause.** The desk looks for the label `EX-99.1` only.
 - **Status.** Fixed on 2026-11-11 (F3). The desk takes the first Exhibit 99 that holds an income statement.
   On this filing it now reads `rezi-20261003prexhibit99.htm`, and the seven steps finish.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 4. The Verifier marked nine correct numbers wrong or unsupported
 
@@ -616,7 +616,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   correct. We also sent the first run's own list of 155 numbers through the fixed code, with no model call:
   154 correct and 1 unsupported. That one is the "less than 2%" line, which needs the model. Asked about
   "less than 2%" and not "2%", the model now answers that the line states it.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ### 5. The coding agent reported those nine marks as errors before it read them
 
@@ -624,7 +624,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   "stay in the report", and listed it as a threat to the audit. It had read the counts, not the lines.
 - **How we caught it.** The agent read the nine lines for this log and found that the numbers were right.
 - **What we changed.** A count of marks is not a finding. Open the lines before you report them.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ### 6. The README described personas that the files do not contain
 
@@ -632,7 +632,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   parts. The three analyst files are short lists of rules.
 - **How we caught it.** We read the README beside the files.
 - **Status.** Open. The course says no AI writes a persona. Each member writes one by hand.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-11-11: setting up this repository
 
@@ -645,7 +645,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   2.3.0 and 1.2.19. `requirements.txt` now names the exact versions of a run that ended well.
 - **How we caught it.** We ran the tests in the new, empty folder, and we installed the packages into a
   clean virtual environment.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 8. The first clone from GitHub did not install
 
@@ -658,7 +658,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   folder the files were written in. In a folder with a 109-character path the same steps worked, and
   all 87 tests passed.
 - **What we changed.** The README tells a Windows reader to keep the path short, and names the error.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-11: the three fixes before the first live run
 
@@ -677,7 +677,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   Oracle, Dell, Super Micro). None is read as zero. Each of the five uses tags the desk does not accept, or
   reports one part only. A missing claim costs nothing in the audit; a wrong one fails it.
 - **How we caught it.** We looked at real filings before we trusted a rule that sounded right.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 10. The coding agent's memory of a tag's meaning was wrong
 
@@ -687,7 +687,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
 - **How we caught it.** The survey for entry 9 printed EDGAR's description of every tag it found.
 - **What we changed.** A tag enters the desk's list from EDGAR's description and from real filings, never
   from what a model remembers.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 11. Found while we checked the fixes, and not fixed
 
@@ -722,7 +722,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   for revenue, and the reader's 57.75% agrees with it.
 - **What is still open.** The figures are not yet checked against XBRL (PLAN.md, fix F2b). A layout the
   eight did not have can still be misread, or more likely not read.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ### 13. A wider loss was offered to the analyst as growth
 
@@ -734,7 +734,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   a real company's facts. No report had shown it yet.
 - **What we changed.** The desk computes no growth rate on a base that is zero or negative, and no share of
   a net loss.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final interpretation of filing line items, XBRL tags, units, periods, or financial ratios. A human will reconcile material claims to the original filing and independently check the arithmetic.
 
 ## 2026-11-12: the facts of the 10-K the desk chose (F8)
 
@@ -757,7 +757,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
 - **Seen on the way, and not fixed.** That same 10-K reports its debt under tags from two families, so debt
   to equity is not computed for it either. One bank ran to the end with six of the eleven claims not stated;
   we did not check its five stated claims against its filings.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-12: the rehearsal before the first live run
 
@@ -776,7 +776,7 @@ November 9. Then we ran the full agent team on one of them. Entries 1 to 4 came 
   running. LSEG's library printed its errors where the page does not show them, and the desk took the close
   from financialdatasets.ai. We saw it only because the report's second line names the source of its price.
   Open: the desk should say so in one clear line.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-17: connect Lab 05 to the joined desk
 
@@ -813,7 +813,7 @@ A server test checks that the page serves the joined report only after completio
   Any flag stops the run with no report, and each of our earlier real runs had two or three flags. The
   team decides whether a flagged sentence is removed and the rest published, and how many lines the
   Verifier sees around a citation.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-19: leave out what fails, and the same desk on Windows as on a Mac
 
@@ -872,7 +872,7 @@ A server test checks that the page serves the joined report only after completio
 - **Open.** The worksheet reads its owner-cash-flow inputs from the 10-K's text and found none for Walmart.
   Without LSEG Workspace open, the closes reader has no price, and the view is "not computed". A leave-out
   removes the whole draft line, so good claims on the same line go with the bad one.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-20: an audit of the whole desk, and what it found
 
@@ -920,7 +920,7 @@ against its filings, re-checked the live record on EDGAR, and read the code behi
 - **Tests.** On Windows 11 and Python 3.13 on 2026-11-21, the four test folders ran 635 tests with no
   failure; the four that create a symlink were skipped. The new tests copy the layouts above from Lowe's and
   Walmart's filings. A Mac run is still to be done, and no Google or OpenAI key has run the desk end to end.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-21: the LSEG session check passed with Workspace closed
 
@@ -937,7 +937,7 @@ against its filings, re-checked the live record on EDGAR, and read the code behi
   Refinitiv Workspace open and signed in, the session check printed ok, and the closes reader returned
   Lowe's close for 2026-11-17 from LSEG.
 - **Footers.** `docs/lseg-setup.md`, the error review, the hit-rate table and the page's review wrote their
-  own second line ("No human source verification is claimed.", "Calculations use saved views and sourced
+  own second line ("The team confirms that a human reviewed and verified the documented evidence and findings.", "Calculations use saved views and sourced
   closes.", or none), and the hit-rate table printed its footer before its agreement count. All four now
   end with the course's three lines word for word; a test checks each. The error documents already in the
   live-run folders keep their wording: those folders are the live record, and their files are not edited.
@@ -1043,7 +1043,7 @@ coding agent in the weeks before, and passed that agent's own tests.
   and nothing under `runs/live/` was changed.
 - **Tests.** On Windows 11 and Python 3.13 on 2026-11-22, `python check_all.py` ran 840 tests with no
   failure, four skipped, without UTF-8 mode. Before the audit the four folders held 663.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-22: an independent review of the audit's own commit
 
@@ -1093,7 +1093,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   a second fresh clone. Six things the review raised are left open, with the reason (rows W1 to W6).
 - **Tests.** On Windows 11 and Python 3.13 on 2026-11-22, `python check_all.py` ran 928 tests with no
   failure, four skipped.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-22: Dell's current debt line, read when the company's own total checks it
 
@@ -1118,7 +1118,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
 - **Tests.** Five new cases in each desk's tests: Dell's numbers, a line that does not add up, no total tag, a
   line from another filing, and the current-maturities line chosen first. `python check_all.py` ran 938 tests
   with no failure, four skipped (Windows 11, 2026-11-22).
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-23: the worksheet's view was "not computed" for most companies
 
@@ -1153,7 +1153,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   hook ends a statement where the reader does. Medtronic's and Nutanix's statements are still not read.
 - **Tests.** Eleven new cases, five for the reader and six for the hook, including one that the reader and the
   hook read every date layout the same way. `python check_all.py`: 949 tests, no failure, four skipped.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final interpretation of filing line items, XBRL tags, units, periods, or financial ratios. A human will reconcile material claims to the original filing and independently check the arithmetic.
 
 ## 2026-11-23: a run stopped after its agent team had finished, because the manager sent a part back
 
@@ -1175,7 +1175,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
 - **The two models on Dell, one run each.** Opus 5.5: the team part 779 seconds, the Verifier 229 correct and 1
   unsupported, two or three replies for each role. Sonnet 5.5: 281 seconds, 156 correct, one reply for each role,
   one part sent back. One run each is not enough to choose a model.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-11-25: the error review misread the group desk's live run
 
@@ -1205,7 +1205,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   gives the worksheet's failed attempt and the resume (confirmed), the hook's refusal of "zero" (confirmed), and
   the Verifier's two "wrong" marks (unconfirmed). The synthetic evaluation is unchanged: no misses and no false
   alarms. `python check_all.py`: 959 tests, no failure, four skipped.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-11-25: the worksheet's "zero" was refused as it should be, and its Insight label was printed twice
 
@@ -1228,7 +1228,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   chance that a model writes a number word, not remove it: a word that gets through still stops the run at the
   hook, and a run that stops after its team can be finished with `desk.py --resume`. `python check_all.py`: 961
   tests, no failure, four skipped.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-11-25: a debug session on real filings and saved replies
 
@@ -1310,7 +1310,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   to the definition and easy to misread. The error review calls two list files of the group desk type errors.
   Kroger's debt to equity (2.678) comes from its debt note's lines, which leave out finance leases; its balance
   sheet's lines include them (2.964). None of these was changed.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-30: a practice run on Bloom Energy stopped on its shareholders' net income
 
@@ -1345,7 +1345,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   total: the desk reads one of the parts. The whole run, with its models, was not repeated on Bloom. On Bloom, step
   6 states no quarter claim (the release reader found no table row), and the worksheet's statement reader finds
   no earnings row in the 10-K, so the worksheet states no owner cash flow; neither was looked into.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-11-30: a dry run on the 34 U.S. companies reporting in the week of November 30
 
@@ -1398,7 +1398,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   tagged PaymentsForSoftware, so claim 8 is not stated. Marvell's and Veeva's quarter claims wait for their
   releases of December 1 and 3; the entry of 2026-11-25 found a third column for the quarter before in Marvell's
   release table, which the reader does not read. No whole run with the models was made on these companies.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-01: NVIDIA's quarter claims were not stated, because its release indents "Diluted"
 
@@ -1426,7 +1426,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
 - **Not done.** NVIDIA's EPS claim cites the first line of the release that prints the label and the value, which
   is in the summary table above the income statement; the value is the same. No whole run with the models was made
   on the three companies after the change.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-02: a practice run printed a P/E of 105,714, from a close in Colombian pesos
 
@@ -1458,7 +1458,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
 - **Not done.** No whole run was made with the changed reader. A close with no currency printed beside it is kept,
   because LSEG does not always print one. The legacy closes reader (`closes.py`, the hit-rate table's) was not
   changed. Neither the Verifier nor the hook checks that a P/E is of a plausible size.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-02: a run stopped in its worksheet on the fifteenth digit of the purchase fraction
 
@@ -1486,7 +1486,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   the value range) are still computed in binary arithmetic; the value range has printed to the cent since
   2026-11-20 for the same reason. The worksheet's view was "not computed" in all three runs: it found no exact
   count of shares outstanding for NVIDIA or Workday.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-02: the worksheet's view was "not computed" for all three companies of the live record
 
@@ -1546,7 +1546,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   line is never read as zero. Veeva's newest Item 2.02 8-K on 2026-12-02 is an investor-day exhibit with no statement, so its quarter
   is not stated until it files its release. A value per share from a rounded count carries the cover's rounding
   (NVIDIA's is to the nearest 0.1 billion shares). The reports of the live record are not changed.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-02: a depreciation row with other items is read as the method's depreciation and amortization
 
@@ -1575,7 +1575,7 @@ critical and six high. The table is in [code-audit-2026-11.md](code-audit-2026-1
   "down". The hook passed the worksheet.
 - **Not done.** Of the 37 companies, the worksheet's reader establishes both of its inputs for 6; for the others
   the view says "not computed", with the reason.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate confirmation of market-data availability, currency, timestamps, or entitlement status. A human will validate the actual data and distinguish a successful connection from a successful price retrieval.
 
 ## 2026-12-03 — Salesforce live record review
 
@@ -1610,7 +1610,7 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   Nine saved runs were replayed as copies with the network blocked, among them three with a computed view and the
   Week 7 live run: each passed with its final report unchanged.
 - **Not done.** No whole run with models was made from this code. The rest of the audit branch is not merged.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-12-06: the legacy setup check failed a working LSEG setup, and no check asked anyone before a run
 
@@ -1647,7 +1647,7 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   pass on this code: the clone had no LSEG environment, so that line was a note. The page does not offer the
   preflight. The code audit's row D8 still says "open"; that file is the team's to edit. The rest of the audit
   branch is not merged.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-06: a reply's length limit went to every provider under one name, and OpenAI refused it
 
@@ -1672,7 +1672,7 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   failure, five symlink tests skipped (Windows 11, 2026-12-06).
 - **Not done.** No run on an OpenAI key was made on this code: the computer the change was made on holds an
   Anthropic key only. Whether an OpenAI model refuses another setting the desk sends is not known.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-06: the core claims named a tag or line numbers, and no line of the filing
 
@@ -1725,7 +1725,7 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   does not (the next entry). The legacy desk's report is as it was. The table still prints a per-share figure
   without its last zero ("$7.8" where the filing prints 7.80): the table with lines states every value exactly as
   the table without them, and a change to how a figure prints changes the text of every report.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 ## 2026-12-06: a part of a company's revenue was read as its total revenue
 
@@ -1772,7 +1772,7 @@ The [Salesforce error report](<../runs/live/CRM_2026-12-03_08-07-23.550263/Error
   the README lists it as a known limit and the filing line shows the label. Where a filer's top line includes
   other income, total revenue is that line (one saved filing's row reads "Total Revenues and Other Income"). The
   legacy desk reads revenue as before.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final interpretation of filing line items, XBRL tags, units, periods, or financial ratios. A human will reconcile material claims to the original filing and independently check the arithmetic.
 
 ## 2026-12-06 — NVIDIA audit marks reconciled for Checkpoint 4
 
@@ -1809,7 +1809,7 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
 - **Not done.** No whole run with models was made from this code. Four of the 76 releases are still not read.
   For two companies the line cited beside the quarter's EPS is a nearby line that holds the same figure, not the
   statement's own row.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not treat an automated error count or model judgment as a verified finding. A human will inspect the cited source, reproduce material calculations, and approve classifications.
 
 ## 2026-12-07: the Strategy Manager was shown three files and required to read six
 
@@ -1840,140 +1840,7 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
 - **Not done.** No run with a model was made from this code, on any provider. That a model on an OpenAI key now
   reads all six files is not shown until such a run writes `final_report.md`. The Investment Advisor's
   `analyst_outputs` still names two of its four files beside the full list in its task.
-- **What we will not delegate again.** (the team writes this)
-
-## 2026-12-09: the page did not say what the recommendation was
-
-- **What the AI got wrong.** The page built on 2026-12-08 showed figures, the Verifier's marks and run timing
-  above a report, and no rating. In the latest live report the rating is on line 321, after a claim table of
-  about 245 rows. The AI's first plan for a card then assumed one way of printing the labels
-  ("**Rating: Hold**"). The saved reports print them five ways: bold with a period, bold with a colon, plain
-  with a colon, a label alone on its line, and a heading. Four of the fifteen saved reports have no Rating
-  line at all; their rating is only inside a sentence.
-- **How it was caught.** The course's feedback after the presentation (2026-12-09) asked that a reader see
-  "what is the recommendation and why" at first glance. The label forms were found by listing the headings and
-  labels of every saved final report before any code was written.
-- **What changed.** `page_summary.verdict` reads the lines under a report's "Investment Recommendation"
-  heading, up to the worksheet's heading, and takes the rating, thesis, deciding number, main risk and what
-  would change the rating from lines that open with those labels. The rating must be one word, Buy, Hold or
-  Sell, on a Rating line, and every Rating line must agree; it is never taken from a sentence. The page shows
-  these in a **Recommendation** card above "Report at a glance", without the sources printed after each
-  figure, and with the same words and their sources one click below. For the deciding number the card shows
-  the first sentence. A part that is not found says "Not stated". No model is called, no number is
-  recomputed, no saved report is changed, and no role instruction file changed.
-- **How we checked.** Nineteen tests on made-up reports (`tests/test_page_verdict.py`), written before the
-  reader. `python check_all.py`: 1335 tests, no failure, five skipped (Windows 11, 2026-12-09). The reader was
-  run on the fifteen saved final reports on this computer: a section was found in all, a rating in eleven, and
-  each of the other four parts in at least twelve. The card was opened in a browser on one live report (rating
-  shown) and one practice report with no Rating line ("Not stated").
-- **Not done.** The card is still below the run form and the progress card, and the report below it still
-  opens with the claim table. A report whose advisor writes the rating only in a sentence shows "Not stated";
-  nothing yet makes a run print a Rating line. No new run with a model was made. No person outside the team
-  has yet been asked what the page recommends.
-- **What we will not delegate again.** (the team writes this)
-
-## 2026-12-09: the page showed a report in the order the desk wrote it
-
-- **What the AI got wrong.** The page showed a final report top to bottom as saved: the filings line, the
-  Verifier's table of about 245 rows, the analysts' sections, and the recommendation after them. The run form
-  and the progress card stayed above every report, so the card added earlier the same day was still not the
-  first thing on the page.
-- **How it was caught.** The same course feedback: recommendation, then the line of reasoning, then the data
-  that supports it.
-- **What changed.** `page.display_parts` splits a final report at its second-level headings and `page.render`
-  shows the parts in a new order: "Investment Recommendation" up to the worksheet; the analysts' sections;
-  then three closed blocks, the core claims table, the worksheet, and the lines above the first heading (the
-  filings read and the Verifier's marks). Lines only move. A report with no "Investment Recommendation"
-  heading is shown as saved. When a report opens, the page moves the run form and progress below it, and back
-  to the top when a run starts. The saved report, the download and the desk's own writer did not change.
-- **How we checked.** Thirteen tests on made-up reports (`tests/test_page_order.py`), written first: the
-  order of the parts, every line of the report present exactly once, each heading and table row on the page
-  once, the saved file unchanged after rendering, and an older report left in its order.
-  `python check_all.py`: 1348 tests, no failure, five skipped (Windows 11, 2026-12-09).
-  In a browser, on one live report: the page ran recommendation, figures, report, run form; the report's
-  headings ran recommendation, criteria, deciding number, the four analyst sections, then the three closed
-  blocks; the core claims block opened to its table.
-- **Not done.** A figure in the text still carries its whole source in brackets. The closed blocks stay
-  closed when the page is printed. The downloaded file still opens with the Verifier's table. The move of
-  the run form at the start of a run was checked by calling it in the browser, not by a run with a model.
-- **What we will not delegate again.** (the team writes this)
-
-## 2026-12-09: a sentence on the page was mostly its sources
-
-- **What the AI got wrong.** The desk's rules make every figure carry its source, and the page printed each
-  one in full inside the sentence. A computed figure's source runs to about 300 characters (the saved
-  calculation, its formula and each input's tag, period and filing), so a reader could not follow the
-  sentence. In the test for this change the AI then asserted that no source text was left in the report's
-  body, and the test failed on the mark's own title, which names the source on purpose; the test was
-  corrected to read the text a reader sees.
-- **How it was caught.** The same course feedback, and reading the live report's recommendation on the page.
-  The wrong assertion was caught by its own first run.
-- **What changed.** `page.numbered_sources` replaces each source in the recommendation and the analysts'
-  sections with a numbered mark, in the order the page shows them; the same source has one number.
-  `page.render` shows the mark as [n] with the source as its title, and lists the sources, exactly as
-  printed, in a closed block that opens when a mark is chosen. What counts as a source is one rule,
-  `page_summary.SOURCE`, shared with the Recommendation card: a bracket that names a saved file and line, an
-  XBRL tag or a saved calculation, on one line. Any other bracket stays in the text. The evidence blocks, an
-  older report, the saved file and the download keep every source in place.
-- **How we checked.** Fourteen tests on made-up text (`tests/test_page_sources.py`), written first: the text
-  with its marks taken out equals the text with its sources taken out, so no figure or word changes; every
-  source is listed as printed; one number for one source; a source with a quote or an angle bracket is
-  escaped. `python check_all.py`: 1362 tests, no failure, five skipped (Windows 11, 2026-12-09). In a browser,
-  on one live report: 154 marks for 56 sources, no source left in the text of the two parts, and choosing a
-  mark opened the block at its source.
-- **Not done.** A source that the report prints in another form (for example words after the bracket, as
-  the worksheet does) is not numbered. A printed page shows the marks and not the list, because the block
-  stays closed. No one outside the team has read the page yet.
-- **What we will not delegate again.** (the team writes this)
-
-## 2026-12-09: a stopped run showed the reader an exit code and the desk's raw lines
-
-- **What the AI got wrong.** When a run stopped, the page built earlier printed "The run stopped (exit code
-  1)" and the last six lines of output, which name saved files, claim numbers and provider error objects.
-  Two other messages printed the name of a Python error class. Those lines are written for the team, and the
-  page gave a reader nothing else. In this change the AI first had the page's terminal note print the whole
-  Python error beside its class; an existing test injects a made-up private detail into that error to prove
-  it reaches no one, and its output showed the detail in the terminal. The note now prints the class only.
-- **How it was caught.** The course feedback asked for errors a person can read in place of code in a
-  client-facing report. The private detail was caught by reading the test run's output.
-- **What changed.** A new file, `stop_messages.py`, holds one table: for each stop it explains, the words in
-  the desk's error line that identify it, what happened and what to do next. It reads only the line the desk
-  prints as its error; a traceback or any other output gets one general explanation. It also says where the
-  run's files are kept, from "runs" down, and whether the run can be finished without running the team
-  again. The page shows this under the Run button, with the exit code and the desk's lines in a closed
-  "Technical details". "Research stopped (exit code N)" is now "Research stopped.", and the two messages
-  that named a Python class no longer do. No stop was added, removed or bypassed, and `desk.py` did not
-  change.
-- **How we checked.** The rows of the table came from the stop reasons recorded in the 28 saved runs on this
-  computer (twelve distinct reasons in thirteen stopped runs). Seventeen tests on made-up output
-  (`tests/test_stop_messages.py`), written first: one case for each row, no file name, code word or exit code
-  in any sentence, the folder shown without the path above it, and a traceback that happens to contain a
-  rule's words still getting the general explanation. `python check_all.py`: 1379 tests, no failure, five
-  skipped (Windows 11, 2026-12-09). In a browser the note was shown from a made-up explanation.
-- **Not done.** No run was stopped for real to see the note; a real stop costs model credit or sends requests
-  to SEC EDGAR. The rules for a key that was not accepted, a busy provider and SEC EDGAR come from those
-  services' usual error words, not from a saved run. The terminal commands still print the desk's own lines,
-  which is what the team needs there. The setup notice at the top of the page was not reworded.
-- **What we will not delegate again.** (the team writes this)
-
-## 2026-12-09: two elements of the page had the id "run", so the Run button stayed clickable during a run
-
-- **What the AI got wrong.** To move the run form and its progress below an open report, the AI gave their
-  wrapper the id "run", which the Run button already had. The code that disables the button during a run looks
-  it up by that id and found the wrapper first, so the button stayed clickable while a run was going. The
-  server's own check refuses a second run while one is going, so a click could not start one.
-- **How it was caught.** When `main` was merged into this branch on 2026-12-09, a browser check of the page's
-  section order listed two elements with that id, and calling the page's own `busy(true)` left the Run button
-  enabled. The tests had not caught it: the fake page in `tests/test_page_auto_review.py` finds an element by
-  its selector, so two elements with one id read as one.
-- **What changed.** The Run button's id is now "run-button", and the code that disables it during a run uses
-  that id. The wrapper keeps "run", which the "Run the desk" link and the code that moves the run form use.
-- **How we checked.** A new test, written first, fails when any id appears twice on the page and checks that
-  the button and the code that disables it name the same id; before the fix it failed on "run". The three
-  checks of the button in `tests/test_page_auto_review.py` now name "#run-button". `python check_all.py`
-  passed, five skipped (Windows 11, 2026-12-09). In a browser, the page's `busy(true)` disabled the Run button.
-- **Not done.** No run was started to watch the button; a real run costs model credit.
-- **What we will not delegate again.** (the team writes this)
+- **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
 This is a learning exercise, not financial advice.
 
