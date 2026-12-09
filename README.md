@@ -112,11 +112,40 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    Research status and saved predictions are preserved. The server starts review even if you close the
    browser tab. The terminal commands continue to run research and review separately.
 
-   Above a final report the page shows **Report at a glance**: tiles for the run's key figures and three
+   Above a final report the page first shows the **Recommendation**: the rating, the thesis, the deciding
+   number, the main risk and what would change the rating. These are the report's own words under
+   "Investment Recommendation", found by their labels in code and shown without the sources printed after
+   each figure; the same words with their sources open beneath. A rating is shown only when the report
+   prints it on a line of its own as Buy, Hold or Sell, and a part the report does not label says
+   "Not stated".
+
+   The report itself is then shown recommendation first: the sections from "Investment Recommendation" to
+   the worksheet, then the analysts' sections, then **Evidence and appendix**, three closed blocks that hold
+   the core claims table, the worksheet, and the filings read with every claim the Verifier marked. Only the
+   order on the page changes; every line is shown once, and the saved file and **Download report** keep the
+   order the desk wrote. While a report is open, the run form and its progress sit below it (**Run the desk**
+   at the top of the page jumps there) and return to the top when a run starts.
+
+   In the recommendation and the analysts' sections, the source the desk prints in brackets after a figure
+   is shown as a numbered mark such as [3]. Pointing at a mark names its source, and choosing it opens
+   **Sources for the numbered marks in the report**, which lists every source exactly as the report prints
+   it; the same source has one number. The evidence blocks and the downloaded file keep every source in
+   place.
+
+   Below the recommendation the page shows **Report at a glance**: tiles for the run's key figures and three
    charts (annual results against the year before, what the Verifier marked, where the run's time went),
    with the table of numbers behind them. Every figure is read from the files that run saved; none is
    estimated, and a figure the page cannot read there says "Not stated". A report from the older base
    desk shows only the Verifier's marks.
+
+**What the page says when a run stops.** Under the Run button the page explains a run that ended with no
+final report in three plain sentences: what happened, what is kept, and what to do next. The explanation is
+chosen in `stop_messages.py` from the part the desk names and the error it prints: no credit, a key that was
+not accepted, a busy provider, SEC EDGAR, a dropped connection, a figure the Verifier rejected, a computed
+figure that failed its recheck, a role's draft that broke the quoting rules, a worksheet number with no
+source, a screen with no pick, a ticker the desk does not read, and a run a person stopped. Any other stop
+gets one general explanation that names the part. The desk's own lines and the exit code are under
+**Technical details**. This changes only what the page says, not when a run stops.
 
 **When something stops.** A part that fails stops the command, prints which part and the error, and keeps
 the run folder. A claim the Verifier does not mark correct does not stop it: that line is left out of the

@@ -243,7 +243,7 @@ class WhatThePageSays(PageTests):
             status, answer, _ = self.ask("POST", "/portfolio", self.given(holdings="ticker,value\nZZZA,24680\n"))
             self.assertEqual(status, 202, answer)
             state = self.wait()
-        self.assertEqual(state["error"], "The portfolio check stopped (ConnectionError).")
+        self.assertEqual(state["error"], "The portfolio check stopped.")
         for text in (json.dumps(state), out.getvalue(), err.getvalue()):
             for secret in (MARKER, "CIK", "24680", "ZZZA"):
                 self.assertNotIn(secret, text)
@@ -254,7 +254,7 @@ class WhatThePageSays(PageTests):
                          "row 3, column value: a made-up rule")
         self.assertEqual(page.portfolio_error(portfolio_fit.Busy(portfolio_fit.BUSY)), portfolio_fit.BUSY)
         self.assertEqual(page.portfolio_error(portfolio_fit.MissingUserAgent()), page.PORTFOLIO_NO_AGENT)
-        self.assertEqual(page.portfolio_error(ValueError(MARKER)), "The portfolio check stopped (ValueError).")
+        self.assertEqual(page.portfolio_error(ValueError(MARKER)), "The portfolio check stopped.")
 
     def test_the_lock_of_another_check_is_told(self):
         (self.root / "runs" / "portfolio").mkdir(parents=True)
@@ -268,12 +268,12 @@ class WhatThePageSays(PageTests):
         self.assertEqual(self.wait()["error"], page.PORTFOLIO_NO_AGENT)
         self.assertEqual(self.requests, [])
 
-    def test_a_route_that_fails_answers_with_the_type_and_prints_nothing(self):
+    def test_a_route_that_fails_answers_in_words_and_prints_nothing(self):
         err = io.StringIO()
         with patch.object(page, "portfolio_saved", side_effect=OSError(f"{MARKER} holdings 24680")), \
                 contextlib.redirect_stderr(err):
             status, answer, _ = self.ask("GET", "/portfolio/saved?folder=" + quote(FOLDER, safe=""))
-        self.assertEqual((status, answer), (500, {"error": "The portfolio check could not answer (OSError)."}))
+        self.assertEqual((status, answer), (500, {"error": "The portfolio check could not answer."}))
         self.assertEqual(err.getvalue(), "")
 
     def test_the_status_says_nothing_of_the_holdings(self):
@@ -335,6 +335,7 @@ const prelude = "const $ = (s) => document.querySelector(s); let source = null; 
   + " addEventListener(name, handler) { (this.handlers[name] ||= []).push(handler); } close() {} }"
   + "function say(text) { $('#message').textContent = text; } function graph() {} function clearReportDownload() {}"
   + "function hideSummary() {} function clearReviewDownloads() {} function reviewBusy() {}"
+  + "function placeRun() {} function showStop() {}"  // the form also moves the run panel and hides the stop note
   + "function listen() { source = new EventSource('/events'); }";
 for (const id of FIELDS) element(id).value = 'refilled by a browser';
 vm.runInContext(prelude
@@ -411,7 +412,7 @@ const folder = 'runs/practice/ZZZZ-A_made-up', report = folder + '/final_report.
   answer('GET /portfolio/saved', [200, []], [200, []]);
   const busy = [409, {error: 'A desk run, an error review or another portfolio check is active.'}];
   answer('POST /portfolio', busy, busy, busy, [202, {started: true, job: 8}]);
-  answer('GET /portfolio/status', [200, {job: 8, done: true, error: 'The portfolio check stopped (ConnectionError).', name: ''}]);
+  answer('GET /portfolio/status', [200, {job: 8, done: true, error: 'The portfolio check stopped.', name: ''}]);
   for (const handler of run('active').handlers.done) handler({data: JSON.stringify({code: 0, verified: report, review_started: true})});
   await flush();
   run(`portfolioFor('${report}')`); await flush();  // what showReport does once the report is open
@@ -425,7 +426,7 @@ const folder = 'runs/practice/ZZZZ-A_made-up', report = folder + '/final_report.
     assert.match(element('#portfolio-message').textContent, /waiting for the error review/);
     await tick();
   }
-  assert.equal(element('#portfolio-message').textContent, 'The portfolio check stopped (ConnectionError).');
+  assert.equal(element('#portfolio-message').textContent, 'The portfolio check stopped.');
   assert.equal(element('#portfolio-check').disabled, false);
   const posted = requests.filter((r) => r.url === '/portfolio' && r.method === 'POST').slice(-4).map((r) => JSON.parse(r.body));
   assert.equal(posted.length, 4);

@@ -30,6 +30,7 @@ import markdown
 
 import page_summary
 import portfolio_fit
+import stop_messages
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "output"
@@ -91,7 +92,9 @@ class Run:
             except Exception as exc:
                 self.review_error = ("No saved run folder was produced; the error review could not start."
                                      if not self.saved_folder else
-                                     f"Error review could not start ({type(exc).__name__}). Research files are preserved.")
+                                     "The error review could not start. The research files are kept.")
+                if self.saved_folder:  # for the person who runs the page: the reader is not shown a Python error
+                    print(f"Error review could not start: {type(exc).__qualname__}", file=sys.stderr)
             finally:
                 self.code = code  # A finished research run already has its review job or a clear error.
 
@@ -146,7 +149,8 @@ class ReviewJob:
                                  if line.startswith("Model review unavailable")), "")
         except Exception as exc:
             # Do not send provider errors or credentials to the browser.
-            self.error = f"Review stopped ({type(exc).__name__}). Check saved evidence and review configuration."
+            self.error = "The review stopped before it finished. Check the saved evidence and the review settings."
+            print(f"Review stopped: {type(exc).__qualname__}", file=sys.stderr)
         finally:
             self.done = True
 
@@ -357,13 +361,13 @@ class PortfolioJob:
 
 def portfolio_error(exc: Exception) -> str:
     """What the page may say about an error of the portfolio check: a refusal's row, column and rule, the lock's
-    sentence, or the error's type. Any other text of an error stays out: an SEC error's text holds an address that
-    names a holding."""
+    sentence, or that the check stopped. Any other text of an error stays out, since an SEC error's text holds an
+    address that names a holding, and so does its type, since a message of the page names no Python error class."""
     if isinstance(exc, (portfolio_fit.Refused, portfolio_fit.Busy)):
         return str(exc)
     if isinstance(exc, portfolio_fit.MissingUserAgent):
         return PORTFOLIO_NO_AGENT
-    return f"The portfolio check stopped ({type(exc).__name__})."
+    return "The portfolio check stopped."
 
 
 def portfolio_results(folder: str) -> Path | None:
@@ -409,15 +413,15 @@ def portfolio_saved(folder: str) -> list[dict[str, str]]:
 
 
 def guarded(route: Any) -> Any:
-    """A /portfolio route that catches every exception and answers with its type only. page.py silences only
-    log_message, and socketserver prints the text and traceback of any exception that leaves a handler."""
+    """A /portfolio route that catches every exception and answers in words, never with the error's text or type.
+    page.py silences only log_message, and socketserver prints the text and traceback of any exception that leaves a
+    handler."""
     def answer(self: Any, *args: Any) -> None:
         try:
             route(self, *args)
-        except Exception as exc:
+        except Exception:
             try:
-                self.send_json({"error": f"The portfolio check could not answer ({type(exc).__name__})."},
-                               HTTPStatus.INTERNAL_SERVER_ERROR)
+                self.send_json({"error": "The portfolio check could not answer."}, HTTPStatus.INTERNAL_SERVER_ERROR)
             except Exception:
                 pass
     return answer
@@ -501,8 +505,108 @@ def literal_stars(text: str) -> str:
     return "".join(out) + outside_code(text[last:])
 
 
+# The parts of a final report in the order the page shows them, and the words on each closed block of evidence.
+SHOWN = ("recommendation", "analysis", "core_claims", "worksheet", "verification")
+EVIDENCE = {"core_claims": "The core claims, read and computed in code",
+            "worksheet": "Worksheet view and evidence",
+            "verification": "Filings read, and every claim the Verifier marked"}
+SECTION = re.compile(r"##(?!#)")
+CORE_CLAIMS = re.compile(r"#{3,6}\s*The \d+ core claims\b", re.I)
+
+
+def display_parts(text: str) -> list[tuple[str, str]]:
+    """A final report's text in the order a reader is shown it: what is recommended, why, then the data behind it.
+
+    The saved report opens with the Verifier's table and reaches its rating last. The page shows the sections
+    from "Investment Recommendation" up to the worksheet first, then the analysts' sections, then three parts of
+    evidence: the core claims table, the worksheet, and the lines above the first section (the filings read and
+    the Verifier's marks). Lines only move; none is added, dropped or changed. A report with no
+    "Investment Recommendation" section is returned whole, in the order it was saved.
+    """
+    lines, fenced, starts = text.split("\n"), False, []
+    for at, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced and SECTION.match(line):
+            starts.append(at)
+    if not any(page_summary.RECOMMENDATION.match(lines[at].strip()) for at in starts):
+        return [("whole", text)]
+    held: dict[str, list[str]] = {kind: [] for kind in SHOWN}
+    held["verification"] = lines[:starts[0]]
+    kind = "analysis"
+    for start, end in zip(starts, [*starts[1:], len(lines)]):
+        head = lines[start].strip()
+        if kind != "worksheet":
+            if page_summary.AFTER_RECOMMENDATION.match(head):
+                kind = "worksheet"
+            elif page_summary.RECOMMENDATION.match(head):
+                kind = "recommendation"
+        claims = False
+        for line in lines[start:end]:
+            if kind == "analysis" and line.startswith("#"):  # the core claims table runs to the next heading
+                claims = bool(CORE_CLAIMS.match(line))
+            held["core_claims" if claims else kind].append(line)
+    return [(kind, "\n".join(held[kind]).strip("\n")) for kind in SHOWN if any(line.strip() for line in held[kind])]
+
+
+# A numbered mark while the text goes through Markdown: two characters no report uses, around the number.
+MARK_OPEN, MARK_CLOSE = "\ue000", "\ue001"
+MARKED = re.compile(MARK_OPEN + r"(\d+)" + MARK_CLOSE)
+
+
+def numbered_sources(texts: list[str]) -> tuple[list[str], list[str]]:
+    """The texts with each source the desk printed after a figure replaced by a numbered mark, and the sources.
+
+    A source is what page_summary.SOURCE reads: a bracket that names a saved file and line, an XBRL tag or a
+    saved calculation. Sources are numbered from 1 in the order they first appear, and the same source has one
+    number. Nothing else in the text changes, and each source is kept exactly as printed.
+    """
+    if any(MARK_OPEN in text or MARK_CLOSE in text for text in texts):
+        return texts, []
+    sources: list[str] = []
+
+    def mark(found: re.Match[str]) -> str:
+        source = found.group(0).strip()
+        if source not in sources:
+            sources.append(source)
+        return f"{MARK_OPEN}{sources.index(source) + 1}{MARK_CLOSE}"
+
+    return [page_summary.SOURCE.sub(mark, text) for text in texts], sources
+
+
 def render(path: Path) -> str:
-    """The report as HTML. Its text is escaped first, so nothing in a filing or a model's reply becomes markup.
+    """The report as HTML, recommendation first, with its text escaped. The saved file is only read.
+
+    A final report is shown in the order of display_parts, with its evidence in closed blocks. In the
+    recommendation and the analysts' sections a figure's source is a numbered mark, and the sources are listed
+    in full in a closed block; the evidence blocks keep their sources in place. Any other report is shown as
+    it was saved.
+    """
+    text = html.escape(path.read_text(encoding="utf-8-sig"), quote=False)
+    parts = display_parts(text)
+    if parts[0][0] == "whole":
+        return markup(text)
+    read, sources = numbered_sources([part for kind, part in parts if kind not in EVIDENCE])
+
+    def mark(found: re.Match[str]) -> str:
+        number = found.group(1)
+        named = sources[int(number) - 1].replace('"', "&quot;")
+        return f'<sup class="src"><a href="#source-{number}" title="{named}">[{number}]</a></sup>'
+
+    made = "".join(f'<div class="report-part">{MARKED.sub(mark, markup(part))}</div>' for part in read)
+    evidence = "".join(f"<details><summary>{EVIDENCE[kind]}</summary>{markup(part)}</details>" for kind, part in parts if kind in EVIDENCE)
+    if sources:
+        listed = "".join(f'<li id="source-{number}">{source}</li>' for number, source in enumerate(sources, 1))
+        evidence = f'<details id="sources"><summary>Sources for the numbered marks in the report</summary><ol>{listed}</ol></details>' + evidence
+    if evidence:
+        made += ('<section class="appendix"><p class="eyebrow">Evidence and appendix</p><p class="hint">The data behind the report, as the desk '
+                 "saved it. This page shows the recommendation first and a numbered mark where the report prints a figure's source; "
+                 "the downloaded report keeps the order and the text it was saved with.</p>" + evidence + "</section>")
+    return made
+
+
+def markup(text: str) -> str:
+    """Escaped report text as HTML, so nothing in a filing or a model's reply becomes markup. Its text is escaped first, so nothing in a filing or a model's reply becomes markup.
 
     Markdown then builds markup of its own from the report's text, and until 2026-11-22 that was left in: a link
     could be a script or a data address, an image was fetched from any host as soon as the report was shown,
@@ -510,7 +614,6 @@ def render(path: Path) -> str:
     text, a link is kept only when it is http or https, an image is shown as its words, and a table whose rows do
     not match its header is shown as plain text.
     """
-    text = html.escape(path.read_text(encoding="utf-8-sig"), quote=False)
     # Reports verified before the Verifier's fix escape a quoted table bar twice (\\|), which would split the row.
     text = text.replace("\\\\|", "\\|")
     writer = markdown.Markdown(extensions=["tables", "sane_lists", "nl2br"])
@@ -522,6 +625,18 @@ def render(path: Path) -> str:
     made = made.replace("<a href=\"", "<a rel=\"noopener noreferrer\" target=\"_blank\" href=\"")
     # The text was escaped before Markdown, and Markdown escapes code once more.
     return re.sub(r"<code>(.*?)</code>", lambda m: "<code>" + m.group(1).replace("&amp;amp;", "&amp;").replace("&amp;lt;", "&lt;").replace("&amp;gt;", "&gt;") + "</code>", made, flags=re.S)
+
+
+def end_event(run: Any) -> dict[str, Any]:
+    """What the page is told when a run ends. A run with no final report carries its explanation in plain words."""
+    end = {"code": run.code, "verified": report_link(run.verified) if run.code == 0 else "",
+           "review_started": bool(getattr(run, "review", None)),
+           "review_error": getattr(run, "review_error", "")}
+    if not (run.code == 0 and run.verified):
+        with getattr(run, "lock", threading.Lock()):
+            lines = list(run.lines)
+        end["stop"] = stop_messages.explain(lines, run.code)
+    return end
 
 
 class Page(BaseHTTPRequestHandler):
@@ -872,9 +987,7 @@ class Page(BaseHTTPRequestHandler):
                     with run.lock:
                         finished = sent >= len(run.lines)
                     if finished:
-                        end = {"code": run.code, "verified": report_link(run.verified) if run.code == 0 else "",
-                               "review_started": bool(getattr(run, "review", None)),
-                               "review_error": getattr(run, "review_error", "")}
+                        end = end_event(run)
                         self.wfile.write(f"id: {sent}\nevent: done\ndata: {json.dumps(end)}\n\n".encode("utf-8"))
                         self.wfile.flush()
                         return
@@ -983,6 +1096,7 @@ header.masthead .inner { max-width: 1240px; margin: 0 auto; padding: 18px 20px 1
 header.masthead .firm { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
 header.masthead h1 { font: 400 28px/1.15 var(--serif); margin: 0; letter-spacing: .01em; }
 header.masthead .sub { margin: 6px 0 0; font-size: 13px; opacity: .8; }
+header.masthead nav { display: flex; gap: 18px; flex-wrap: wrap; }
 header.masthead nav a { color: var(--on-ink); font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
 header.masthead nav a:hover, header.masthead nav a:focus-visible { border-bottom-color: var(--on-ink); }
 main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 48px; }
@@ -1008,6 +1122,11 @@ button:disabled { opacity: .45; cursor: default; }
 .message { margin-top: 12px; padding: 9px 12px; border-radius: 2px; border-left: 3px solid currentColor; }
 .message.bad { background: var(--bad-bg); color: var(--bad); }
 .message.ok { background: var(--ok-bg); color: var(--ok); }
+.stop-note { margin-top: 12px; padding: 12px 14px; border-radius: 2px; border-left: 3px solid var(--bad); background: var(--bad-bg); }
+.stop-note .stop-title { font: 400 18px/1.3 var(--serif); margin: 0 0 8px; }
+.stop-note dl { margin: 0 0 8px; }
+.stop-note dt { font: 600 11px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 3px; }
+.stop-note dd { margin: 0; }
 .setup { padding: 10px 14px; border-radius: 2px; margin-bottom: 18px; font-size: 14px; border-left: 3px solid currentColor; }
 .setup.good { background: var(--ok-bg); color: var(--ok); }
 .setup.bad { background: var(--warn-bg); color: var(--warn); }
@@ -1041,6 +1160,29 @@ pre.log { max-height: 320px; overflow: auto; background: var(--soft); border: 1p
 #report p.insight { border-left: 3px solid var(--text); padding: 8px 12px; background: var(--soft); }
 .mark-correct { color: var(--ok); } .mark-wrong { color: var(--bad); } .mark-unsupported { color: var(--warn); } .mark-not-checked { color: var(--muted); }
 .empty { color: var(--muted); }
+/* A report shown recommendation first, with its evidence in closed blocks */
+.appendix { border-top: 2px solid var(--text); margin-top: 28px; padding-top: 16px; }
+.appendix details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.appendix details > summary { font: 600 14px/1.4 var(--sans); text-decoration: none; }
+sup.src { font: 400 11px/1 var(--sans); margin-left: 1px; }
+sup.src a { color: var(--muted); text-decoration: none; }
+sup.src a:hover, sup.src a:focus-visible { color: var(--text); text-decoration: underline; }
+#sources ol { font-size: 13px; padding-left: 28px; }
+#sources li { overflow-wrap: anywhere; margin: 4px 0; }
+#sources li:target { background: var(--now); }
+/* The verdict card */
+.verdict-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.verdict-head h2 { font: 400 44px/1.05 var(--serif); margin: 0 0 6px; }
+.verdict-head h2.none { font: 400 20px/1.4 var(--sans); color: var(--muted); }
+.verdict-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 12px 0 6px; }
+.verdict-points > div { border-top: 1px solid var(--line); padding: 12px 0; }
+.verdict-points > div.wide { grid-column: 1 / -1; }
+.verdict-points dt { font: 600 11px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.verdict-points dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.verdict-points .wide dd { font: 400 18px/1.5 var(--serif); }
+.verdict-points dd.none { font: 400 15px/1.5 var(--sans); color: var(--muted); }
+#verdict-sources p { font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .verdict-points { grid-template-columns: 1fr; } }
 /* Report at a glance */
 .glance-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .glance-head h2 { font-size: 26px; margin: 0 0 4px; }
@@ -1085,12 +1227,13 @@ figure.chart svg .hit { fill: transparent; }
 <h1>Equity research desk</h1>
 <p class="sub">Run this repository's seeker, team, worksheet, and blocking hook from one command.</p>
 </div>
-<nav><a href="#intelligent-review">Intelligent review assistant and downloads</a></nav>
+<nav><a href="#run">Run the desk</a><a href="#intelligent-review">Intelligent review assistant and downloads</a></nav>
 </div></header>
 <main>
 <div id="setup" class="setup" hidden></div>
 
-<div class="columns">
+<div id="run-top"></div>
+<div class="columns" id="run">
 <section class="card">
 <p class="eyebrow">New research</p>
 <h2>Run the group desk</h2>
@@ -1114,11 +1257,20 @@ figure.chart svg .hit { fill: transparent; }
 <p class="hint">Never sent with the run. When the run completes and its error review ends, this page sends them to the portfolio check. They live only in this page's memory: after a reload they are empty.</p>
 </details>
 <div class="buttons">
-<button id="run" type="submit">Run</button>
+<button id="run-button" type="submit">Run</button>
 <button id="stop" type="button" class="quiet" disabled>Stop</button>
 <span class="hint">A run calls the model with the key in .env, which costs a little, and takes several minutes.</span>
 </div>
 <div id="message" class="message" hidden></div>
+<div id="stop-note" class="stop-note" role="status" hidden>
+<p id="stop-title" class="stop-title"></p>
+<dl>
+<div><dt>What happened</dt><dd id="stop-what"></dd></div>
+<div><dt>What is kept</dt><dd id="stop-kept"></dd></div>
+<div><dt>What to do next</dt><dd id="stop-next"></dd></div>
+</dl>
+<details><summary>Technical details</summary><pre id="stop-detail" class="log"></pre></details>
+</div>
 </form>
 </section>
 
@@ -1132,6 +1284,19 @@ figure.chart svg .hit { fill: transparent; }
 <details><summary>Everything the run prints</summary><pre id="log" class="log"></pre></details>
 </section>
 </div>
+
+<section class="card" id="verdict" hidden aria-labelledby="verdict-rating">
+<p class="eyebrow">Recommendation</p>
+<div class="verdict-head"><h2 id="verdict-rating"></h2><p id="verdict-company" class="hint"></p></div>
+<dl class="verdict-points">
+<div class="wide"><dt>Why</dt><dd id="verdict-thesis"></dd></div>
+<div><dt>Deciding number</dt><dd id="verdict-deciding"></dd></div>
+<div><dt>Main risk</dt><dd id="verdict-risk"></dd></div>
+<div><dt>What would change the rating</dt><dd id="verdict-change"></dd></div>
+</dl>
+<details class="numbers"><summary>These points with their sources</summary><div id="verdict-sources"></div></details>
+<p class="hint">These are the report's own words under "Investment Recommendation", shown without the sources printed after each figure. Code finds them by their labels; nothing is rewritten or recomputed, and a part the report does not label says "Not stated". The reasoning and every source are in the report below.</p>
+</section>
 
 <section class="card" id="glance" hidden aria-labelledby="glance-company">
 <div class="glance-head">
@@ -1154,7 +1319,7 @@ figure.chart svg .hit { fill: transparent; }
 </section>
 <div id="tip" role="tooltip" hidden></div>
 
-<section class="card">
+<section class="card" id="report-card">
 <div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><a href="#intelligent-review">Error review reports</a><select id="saved" aria-label="Open a saved report"><option value="">Open a saved report</option></select></div>
 <div id="report"><p class="empty">The verified team report and worksheet view appear here after the final output check passes.</p></div>
 </section>
@@ -1226,7 +1391,7 @@ function reached(name) {
   $('#timeline').append(li);
 }
 
-function busy(on) { $('#run').disabled = on; $('#stop').disabled = !on; }
+function busy(on) { $('#run-button').disabled = on; $('#stop').disabled = !on; }
 
 function listen() {
   if (source) source.close();
@@ -1241,20 +1406,30 @@ function listen() {
     source.close(); source = null;
     document.querySelectorAll('#graph li.now').forEach((li) => { li.classList.remove('now'); li.classList.add('ran'); });
     const end = JSON.parse(e.data);
-    if (end.code === 0 && end.verified) { say('Research completed. The final report is below.', 'ok'); }
-    else {
-      const last = $('#log').textContent.trim().split('\\n').slice(-6).join('\\n');
-      say(`The run stopped (exit code ${end.code}). Its last lines:\\n${last}`, 'bad');
-      $('#message').style.whiteSpace = 'pre-wrap';
-    }
+    if (end.code === 0 && end.verified) { say('Research completed. The recommendation is at the top of the page.', 'ok'); }
+    else { say('', ''); showStop(end.stop); }
     if (end.review_started) startAutomaticReview(end.code);
     else {
       busy(false); reviewBusy(false);
       $('#review-message').textContent = end.review_error || 'No automatic review result is available.';
-      if (end.review_error) say('Research ended (exit code ' + end.code + '). ' + end.review_error, 'bad');
+      if (end.review_error) say((end.code === 0 ? 'Research completed. ' : 'Research stopped. ') + end.review_error, 'bad');
     }
     if (end.code === 0 && end.verified) { await saved(); showReport(end.verified); }
   });
+}
+
+// With a report open, the recommendation leads the page and the run form with its progress follows the report.
+function placeRun(top) { $(top ? '#run-top' : '#report-card').after($('#run')); }
+
+// A run that ended with no final report: what happened, what is kept and what to do next, in the server's words.
+// The desk's own lines are under "Technical details". Every value is placed as text, never as markup.
+function showStop(stop) {
+  const note = $('#stop-note');
+  if (!stop) { note.hidden = true; return; }
+  $('#stop-title').textContent = stop.title; $('#stop-what').textContent = stop.what;
+  $('#stop-kept').textContent = stop.kept; $('#stop-next').textContent = stop.next;
+  $('#stop-detail').textContent = stop.detail;
+  note.hidden = false;
 }
 
 function clearReportDownload() {
@@ -1283,11 +1458,34 @@ async function showReport(path) {
   document.querySelectorAll('#report td').forEach((td) => { const c = marks[td.textContent.trim()]; if (c) td.classList.add(c); });
   document.querySelectorAll('#report p').forEach((p) => { if (p.textContent.startsWith('Insight:')) p.classList.add('insight'); });
   $('#saved').value = path;
+  placeRun(false);
   const link = $('#download-report');
   link.href = '/report/download?path=' + encodeURIComponent(path);
   link.hidden = false;
   showSummary(path, request);
   portfolioFor(path);
+}
+
+// ----- The verdict card: the report's own recommendation, as /summary read it under its heading. -----
+// Every value is placed with textContent, never as markup. A part the report does not label says "Not stated".
+const VERDICT_PARTS = [['#verdict-thesis', 'thesis', 'Thesis'], ['#verdict-deciding', 'deciding_number', 'Deciding number'],
+  ['#verdict-risk', 'main_risk', 'Main risk'], ['#verdict-change', 'change', 'What would change the rating']];
+
+function hideVerdict() { $('#verdict').hidden = true; }
+
+function showVerdict(s) {
+  const v = s.verdict || {}, none = 'Not stated';
+  const rating = $('#verdict-rating');
+  rating.textContent = v.rating || none; rating.className = v.rating ? '' : 'none';
+  $('#verdict-company').textContent = [s.company, s.ticker].filter(Boolean).join('  |  ');
+  const sources = $('#verdict-sources'); sources.replaceChildren();
+  for (const [id, key, label] of VERDICT_PARTS) {
+    const part = v[key], place = $(id);
+    place.textContent = part ? part.text : none; place.className = part ? '' : 'none';
+    if (part) sources.append(node('h3', '', label), node('p', '', part.source));
+  }
+  sources.parentElement.hidden = !sources.childElementCount;
+  $('#verdict').hidden = false;
 }
 
 // ----- Report at a glance: tiles and charts drawn from the run's saved figures (/summary). -----
@@ -1479,7 +1677,7 @@ function numbersTable(title, head, rows) {
   return wrap;
 }
 
-function hideSummary() { glance = null; $('#glance').hidden = true; $('#tip').hidden = true; }
+function hideSummary() { glance = null; $('#glance').hidden = true; $('#tip').hidden = true; hideVerdict(); }
 
 function drawCharts() {
   if (!glance) return;
@@ -1495,6 +1693,7 @@ async function showSummary(path, request) {
     s = await r.json();
   } catch { return; }
   if (request !== reportRequest) return;
+  showVerdict(s);  // before the figures: a report with no saved figures still has a recommendation
   const stated = (s.tiles || []).filter((t) => typeof t.value === 'number');
   if (!stated.length && !s.annual && !s.marks && !(s.timing || []).length) return;  // a report with no saved figures this page reads
   $('#glance-company').textContent = s.company || s.ticker || 'Saved report';
@@ -1553,7 +1752,7 @@ $('#form').addEventListener('submit', async (e) => {
   if (!r.ok) { say(answer.error, 'bad'); return; }
   graph(); $('#timeline').innerHTML = ''; $('#log').textContent = '';
   $('#command').textContent = 'python ' + answer.command;
-  clearReportDownload(); hideSummary(); portfolioFor('');
+  clearReportDownload(); hideSummary(); placeRun(true); showStop(null); portfolioFor('');
   clearReviewDownloads(); reviewBusy(true); $('#review-results').replaceChildren();
   $('#review-message').textContent = 'Error review will start automatically after the desk finishes.';
   $('#report').innerHTML = '<p class="empty">The verified report appears here when the run ends.</p>';
@@ -1566,6 +1765,8 @@ $('#stop').addEventListener('click', async () => {
 });
 
 $('#saved').addEventListener('change', (e) => { if (e.target.value) showReport(e.target.value); });
+// A numbered mark in the report leads to its source: the closed block of sources opens before the page jumps to it.
+$('#report').addEventListener('click', (e) => { if (e.target.closest('sup.src a') && $('#sources')) $('#sources').open = true; });
 
 // ----- Your portfolio: the portfolio check (portfolio_fit.py) of the run whose report is open. The holdings live in
 // these fields and in the one request that sends them: never in storage, a cookie, the address or form history.
@@ -1801,7 +2002,7 @@ function startAutomaticReview(code) {
   clearReviewDownloads(); $('#review-results').replaceChildren();
   busy(true); $('#stop').disabled = true; reviewBusy(true);
   reached('Intelligent review assistant');
-  const message = (code === 0 ? 'Research completed.' : 'Research stopped (exit code ' + code + ').')
+  const message = (code === 0 ? 'Research completed.' : 'Research stopped.')
     + ' The Intelligent Review Assistant is reviewing the saved run.';
   say(message, code === 0 ? 'ok' : 'bad');
   $('#review-message').textContent = message;
@@ -1824,7 +2025,7 @@ async function pollReview(request, researchCode = null) {
       savedReviews(false, state.result.outputs.human).catch(() => {});
     }
     if (researchCode !== null) {
-      const research = researchCode === 0 ? 'Research completed.' : 'Research stopped (exit code ' + researchCode + ').';
+      const research = researchCode === 0 ? 'Research completed.' : 'Research stopped.';
       const review = state.error ? ' Error review failed. ' + state.error : state.result
         ? ' Both error reports are ready.' + (state.warning ? ' ' + state.warning : '')
         : ' No error review result is available.';
