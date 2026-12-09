@@ -310,7 +310,7 @@ async function ended(code) {
 }
 (async () => {
   await ended(0);
-  assert.equal(element('#run').disabled, true);
+  assert.equal(element('#run-button').disabled, true);
   assert.equal(element('#stop').disabled, true);
   assert.equal(element('#review-start').disabled, true);
   assert.equal(element('#review-downloads').hidden, true);
@@ -318,7 +318,7 @@ async function ended(code) {
   assert.match(element('#message').textContent, /reviewing the saved run/);
   status = {done: true, error: '', warning: '', result};
   await timers.shift()(); await flush();
-  assert.equal(element('#run').disabled, false);
+  assert.equal(element('#run-button').disabled, false);
   assert.equal(element('#review-downloads').hidden, false);
   for (const kind of ['human', 'ai']) {
     assert.equal(new URL(element('#review-download-' + kind).href, 'http://example.test').searchParams.get('path'), entry[kind]);
@@ -345,7 +345,7 @@ async function ended(code) {
   status = {done: false};
   bootStatus = {running: false, review_started: true, review_running: true, code: 0};
   await execute(source.slice(source.lastIndexOf('(async () => {'))); await flush();
-  assert.equal(element('#run').disabled, true);
+  assert.equal(element('#run-button').disabled, true);
   status = {done: true, error: '', warning: '', result};
   await timers.shift()(); await flush();
   assert.equal(element('#review-downloads').hidden, false);

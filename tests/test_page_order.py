@@ -177,6 +177,14 @@ class RunPlaceTests(unittest.TestCase):
         self.assertIn("placeRun(false)", script)  # a report is open: the recommendation leads the page
         self.assertIn("placeRun(true)", script)   # a run starts: the form and its progress lead again
 
+    def test_each_id_is_used_once_so_a_run_disables_its_own_button(self) -> None:
+        # Two elements had id="run": $('#run') found the panel, so the Run button stayed clickable during a run.
+        ids = re.findall(r'\sid="([^"]+)"', page.PAGE)
+        self.assertEqual(sorted({name for name in ids if ids.count(name) > 1}), [])
+        self.assertIn('<button id="run-button" type="submit">', page.PAGE)
+        script = page.PAGE.split("<script>", 1)[1].split("</script>", 1)[0]
+        self.assertIn("$('#run-button').disabled = on", script)
+
 
 if __name__ == "__main__":
     unittest.main()

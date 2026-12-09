@@ -1257,7 +1257,7 @@ figure.chart svg .hit { fill: transparent; }
 <p class="hint">Never sent with the run. When the run completes and its error review ends, this page sends them to the portfolio check. They live only in this page's memory: after a reload they are empty.</p>
 </details>
 <div class="buttons">
-<button id="run" type="submit">Run</button>
+<button id="run-button" type="submit">Run</button>
 <button id="stop" type="button" class="quiet" disabled>Stop</button>
 <span class="hint">A run calls the model with the key in .env, which costs a little, and takes several minutes.</span>
 </div>
@@ -1391,7 +1391,7 @@ function reached(name) {
   $('#timeline').append(li);
 }
 
-function busy(on) { $('#run').disabled = on; $('#stop').disabled = !on; }
+function busy(on) { $('#run-button').disabled = on; $('#stop').disabled = !on; }
 
 function listen() {
   if (source) source.close();

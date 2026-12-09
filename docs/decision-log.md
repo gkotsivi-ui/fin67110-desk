@@ -1956,6 +1956,25 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
   which is what the team needs there. The setup notice at the top of the page was not reworded.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-09: two elements of the page had the id "run", so the Run button stayed clickable during a run
+
+- **What the AI got wrong.** To move the run form and its progress below an open report, the AI gave their
+  wrapper the id "run", which the Run button already had. The code that disables the button during a run looks
+  it up by that id and found the wrapper first, so the button stayed clickable while a run was going. The
+  server's own check refuses a second run while one is going, so a click could not start one.
+- **How it was caught.** When `main` was merged into this branch on 2026-12-09, a browser check of the page's
+  section order listed two elements with that id, and calling the page's own `busy(true)` left the Run button
+  enabled. The tests had not caught it: the fake page in `tests/test_page_auto_review.py` finds an element by
+  its selector, so two elements with one id read as one.
+- **What changed.** The Run button's id is now "run-button", and the code that disables it during a run uses
+  that id. The wrapper keeps "run", which the "Run the desk" link and the code that moves the run form use.
+- **How we checked.** A new test, written first, fails when any id appears twice on the page and checks that
+  the button and the code that disables it name the same id; before the fix it failed on "run". The three
+  checks of the button in `tests/test_page_auto_review.py` now name "#run-button". `python check_all.py`
+  passed, five skipped (Windows 11, 2026-12-09). In a browser, the page's `busy(true)` disabled the Run button.
+- **Not done.** No run was started to watch the button; a real run costs model credit.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
