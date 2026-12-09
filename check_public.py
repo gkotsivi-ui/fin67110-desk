@@ -7,7 +7,9 @@ It reads every file that git tracks in this folder and every new file that git d
 - a data file (csv, xlsx, parquet and the like), which .gitignore refuses unless a file is forced in;
 - a saved list of closes: a closes-reader answer with more than one row, the worksheet's "Liquidity day" rows,
   or the closes reader's diagnostics. One close, printed in a report with its source, is not a list;
-- a path that names a user's home folder.
+- a path that names a user's home folder;
+- any file under runs/portfolio/, where a portfolio check keeps the holdings a client gave and its results.
+  .gitignore keeps that folder out, so this finds a file that was forced in.
 It prints the file, the line and the kind of thing, never the value. The exit code is 1 when it finds something.
 
 This is a second guard. The rule is in AGENTS.md: keys, names and emails live only in .env, and raw pulls and
@@ -128,6 +130,9 @@ def problems(root: Path, names: list[str], secrets: dict[str, str]) -> list[str]
             found.append(f"{name}: a data file is tracked")
         if base.startswith("closes_diagnostics") or base.startswith("closes_errors_"):
             found.append(f"{name}: the closes reader's own log is tracked")
+        # A client's holdings stay on this computer: every file of runs/portfolio/ is private, whatever it holds.
+        if [part.lower() for part in Path(name).parts[:2]] == ["runs", "portfolio"]:
+            found.append(f"{name}: a portfolio check's file is tracked")
         text = text_of(path)
         if text is None:
             continue  # a file that is not there
@@ -181,7 +186,7 @@ def main() -> int:
     if found:
         print(f"\n{len(found)} thing(s) that must not be public, in {len(names)} files that git tracks or would add. Take each out before any push.{note}")
         return 1
-    print(f"ok: {len(names)} files that git tracks or would add hold no key, no .env value, no data file, no list of closes and no home path.{note}")
+    print(f"ok: {len(names)} files that git tracks or would add hold no key, no .env value, no data file, no list of closes, no home path and no portfolio check's file.{note}")
     return 0
 
 

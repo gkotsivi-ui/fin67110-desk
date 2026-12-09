@@ -277,6 +277,222 @@ Agreement means the view's direction matches the sign of the reaction (zero mean
 line counts agreements over runs with a reaction, excluding `after` rows and views `not computed`.
 Missing or invalid evidence is excluded and never counted as a correct prediction.
 
+## Checking a portfolio
+
+The desk rates a stock the same way for every client. A client who already holds stocks also asks what that rating
+means for them. The portfolio check gives that second answer, "For your portfolio", beside the rating, which stays
+the desk's. It reads a finished group-desk run without writing to it, the client's holdings and the team's limits
+file, and applies a fixed table in code; no model is called. The run's `view.json`, the worksheet's files and
+`final_report.md` never change, and the check saves its files only under `runs/portfolio/`, so the live record and
+the hit rate never count it. The check is not a part of the desk: it runs after a run, from the page or from its own
+command, `portfolio_fit.py`.
+
+**The risks it weighs.** The check weighs the risks that code can measure from what a run saved, against limits that
+people set:
+- position size: `Limit per position` (row 5 trims; the target caps a buy);
+- industry overlap: `Industry level` and `Shared industries` (row 10);
+- the client's exclusions (rows 1 to 3);
+- liquidity: the worksheet's "Can you buy it", at its own size (row 8);
+- leverage and cash: two risk flags compare the desk's own numbers with `Debt to equity limit` and `Free cash flow
+  floor`. A raised flag stops a buy (rows 4 and 6). It never sells or trims, and the desk's rating stays as it is.
+
+Every result lists the risks it does not weigh under "Not considered": a run saves no price history, no peers'
+multiples and no ownership data, and no model's judgment sets a number in this check.
+
+**From the page.** Open a complete group-desk run with "Open a saved report", under "Final report", and the "Your
+portfolio" panel appears below the report. Paste the holdings, give the cash and the date the values are as of, and
+press Check. Each check that is not refused is saved, and "Saved checks of this run" lists them, newest first, so that a client can
+compare what-ifs; "Download result" saves the one shown. The run form has the same three fields, under "Also check
+my portfolio when the run completes". They are never sent with the run: when the holdings box is filled, the run
+completes with a verified report and its error review has ended, the page sends them to the check. The fields live
+only in the page's memory, so a reload empties them.
+
+**From the command line.**
+
+```
+python portfolio_fit.py runs/live/RUN_FOLDER --holdings ../holdings.csv --cash '$25,000' --as-of 2026-12-01
+python portfolio_fit.py --check "runs/portfolio/live/RUN_FOLDER/fit 1.json"
+```
+
+- Keep the cash in single quotes. A shell expands a `$` outside them: in double quotes, `$25,000` reaches the check
+  as `5,000` in Git Bash and as `,000` in PowerShell.
+- `RUN_FOLDER` is a direct child of `runs/live/` or `runs/practice/`. Any other folder is refused.
+- The holdings file is UTF-8 text outside this repository, or inside it only when git ignores it and does not track
+  it. `--limits FILE` gives a client's own limits file under the same rule. Without it, the check reads
+  `portfolio-limits.md` at the repository root.
+- The command prints `For your portfolio: row N` and the path of the saved `fit <n>.md`, and nothing else from the
+  result: open that file to read it. A refusal prints the row, the column and the rule it breaks, never the cell's
+  text. Any other error prints only the error's type.
+- Exit codes: 0 saved and checked, "not computed" included; 1 a usage error, or an input, a file or a folder
+  refused; 2 the saved result failed its check; 3 any other error, another check holding the lock included.
+- When no row-0 reason holds (below), each holding whose ticker is in the run's ticker list, other than the run's
+  company, takes its industry from SEC: from `runs/portfolio/sec/` when it was looked up before, otherwise from SEC
+  under `SEC_USER_AGENT`, read from the environment or from `.env`. The check never prints or saves it.
+
+**The holdings.** Comma-separated text with a header. `ticker` and `value` are required; `cost_basis`, `bought` and
+`locked` are optional. A made-up example:
+
+```
+ticker,value,cost_basis,bought,locked
+ZZZA,"$12,500",10000,2025-03-14,no
+ZZZB,8000,,,yes
+ZZZZ-A,5000,4200.50,2026-02-02,
+```
+
+- `value` is the dollars the client states for the row, above $0. The check never fetches a price.
+- `cost_basis` is the total dollars paid for the row's shares, not a price per share: $0 or more.
+- `bought` is a date, YYYY-MM-DD, on or before the as-of date. The as-of date is on or before today, in New York.
+- `locked` is yes, no or empty (no), in any case. Yes marks a row the client cannot or will not sell.
+- An amount may hold a `$`, commas between groups of three digits and at most two decimals. A value with a comma
+  goes in double quotes.
+- A ticker is upper-cased, and `.`, `/` and a space become `-`: a share class is written as in ZZZZ-A.
+- Cash, money-market funds included, goes in the cash field, never as a row. Empty cash is $0.
+- Rows are lots. The rows of one company, by its CIK in the run's saved ticker list, make one holding; so do the
+  rows of one ticker that is not in that list. A holding is not classified when its ticker is not in that list, when
+  SEC gives it no usable SIC code, or when it meets the fund rule. The check never looks inside a fund.
+- At most 200 rows, and on the page at most 16 KB in one request.
+- A table that breaks a rule is refused with the row, the column and the rule, and nothing is saved. Two rows that
+  are the same in every column are refused too.
+
+**The limits file.** `portfolio-limits.md` at the repository root is the team's file for the course's client, as
+`spinoff-rules.md` is. A member writes it, its values and its sources; no AI writes it. Once written it is committed,
+so it holds no real person's limits. Until it exists, every result is "Not computed: the limits file is missing". A
+real client's own limits go only in a file given with `--limits`, outside this repository or git-ignored.
+
+Each field is one line: its label, a colon, and a value in one of the forms below, matched whole and in any case.
+The next line starts with `Source:` and gives the value's source or reason, in the member's words. A field line is
+read only when it starts with its label, with no list marker, and no other line is ever read as a value. The result
+is "not computed" when:
+- a value or a source is `FILL` or `[FILL]`: "the limits file has an unfilled FILL field: {label}";
+- a value fits none of its field's forms, its `Source:` line is missing or empty, or the field is missing or written
+  twice: "the limits file's {label} field cannot be read".
+
+| Label | The forms its value may take |
+|---|---|
+| `Industry level` | `2 digits`, `3 digits` or `4 digits`: the SIC digits that define an industry |
+| `Shared industries` | `no` or `yes`. A `yes` must say on its `Source:` line that it replaces the sentence of `spinoff-rules.md` that the positions are in different industries; the check reads it only when that line names `spinoff-rules.md` |
+| `Limit per position` | a percent above 0 and at most 100, with at most one decimal, then `%`: the largest share of the total that one position may reach before the check suggests a trim |
+| `Cash kept aside` | `$` and dollars, as in an amount; or a percent from 0 to 100, with at most one decimal, then `% of the total` |
+| `Positions cap` | a whole number from 1 to 9999, or `none`: the most positions held before a new one needs a sale |
+| `Not-classified holdings count as positions` | `yes` or `no` |
+| `Fund rule` | `none`, or `entity types <list>; SIC codes <list>`, where each list may be `none`: what marks a holding as a fund |
+| `Exclusions` | `none`, or `tickers <list>; SIC codes <list>`, where each list may be `none`: what the client will not own |
+| `Debt to equity limit` | a number from 0 to 999.99, with at most two decimals, or `none`: the most long-term debt, with its current portion, per dollar of stockholders' equity before a risk flag stops a buy |
+| `Free cash flow floor` | a percent from 0 to 100, with at most one decimal, then `% of net income`; or `none`: the least free cash flow, as a share of net income for the same period, before a risk flag stops a buy |
+| `Short-term flag` | `no` or `yes`: whether a sale of a gain held one year or less is flagged. With `yes`, the next two fields follow |
+| `Anniversary` | `a sale on the anniversary of the bought date is held one year or less`, or `a sale on the anniversary of the bought date is held more than one year` |
+| `Leap day` | `the anniversary of February 29 is February 28`, or `the anniversary of February 29 is March 1` |
+
+A list separates its items with a comma and a space. An entity type holds letters, spaces and dashes; a ticker is
+written as in the holdings, with no space; a SIC code has one to four digits and matches every SIC code that starts
+with it. The code holds no default and no tax rule of its own.
+
+**The action table.**
+
+An AI drafted this table on 2026-12-08; Gregory Kotsiviras reviewed and adopted it on 2026-12-09. It becomes the
+team's decision only when the other two members accept the PR.
+
+An AI drafted the risk flags on 2026-12-09, at the same member's request: the `Debt to equity limit` and `Free cash
+flow floor` fields and the risk-flag cases of rows 4 and 6. No member has reviewed or adopted them yet.
+
+The member who asked for the check delegated its open questions to the AI, which answered each by following the
+table's text literally, with no new row or threshold. The reason lines and the "what would change this" lines are the
+AI's drafts too, and the PR lists them.
+
+Code applies the rows in order, and the first row that matches sets the action.
+
+| # | When | For your portfolio |
+|---|---|---|
+| 0 | A Not computed reason holds | Not computed: {reason} |
+| 1 | Not held; excluded | Not for this account |
+| 2 | Held; not locked; rated Sell, or excluded | Sell the unlocked rows: ${X}, their value. When the position is partly locked, say that the locked rows stay |
+| 3 | Held; locked; rated Sell, or excluded | Hold: you marked it as one you cannot sell |
+| 4 | Rated Sell or Hold; not held. Or rated Buy with a risk flag raised; not held | No action. With a risk flag: No action: a risk flag is raised |
+| 5 | Held above the limit; not locked | Trim to the limit: sell about ${X} from the unlocked rows. When they cannot reach the limit, say how far above it the position stays |
+| 6 | Rated Hold; held. Or rated Buy with a risk flag raised; held | Hold. With a risk flag: Hold: a risk flag is raised |
+| 7 | Rated Buy; held at the target or more | Hold: already at your target |
+| 8 | Rated Buy; the worksheet's "Can you buy it" is no at S; the buy amount is S or more | Not buyable at your size: the worksheet's liquidity test said no at ${S} |
+| 9 | Rated Buy; held below the target | Add about ${X}: the smaller of (the target − the position's value) and the free cash. Hold when that is $0 |
+| 10 | Rated Buy; not held; one or more positions share the company's industry; shared industries are not allowed | Buy only by replacing {tickers} (SIC {code}): every position in that industry. When any of them cannot be sold in full: Not for this account while you hold {ticker}, which has rows you marked as ones you cannot sell |
+| 11 | Rated Buy; not held; positions held are at the positions cap or more (never when the cap is none) | Buy only by selling a position first. When no position that positions held counts can be sold in full: Not for this account: no position can be sold in full |
+| 12 | Rated Buy; not held; free cash below the target | Buy about ${X}, the free cash. With free cash $0: Buy only by selling or trimming another position. With free cash $0 and no position that has an unlocked row: No free cash, and no position you can sell |
+| 13 | Rated Buy; not held | Buy about ${X}, the target |
+
+The terms:
+- **The positions count** is `positions_count` from the run's `inputs/spinoff-rules.md`, read by the worksheet's own
+  parser.
+- **The total** is the holdings plus the cash. **A full position** is the total ÷ the positions count.
+- **The limit** is `Limit per position`, as a share of the total. **The target** is the smaller of a full position
+  and the limit × the total.
+- **Free cash** is the cash minus the cash kept aside, never below $0.
+- **Held** means that the run's company has the CIK of one of the client's holdings.
+- **Excluded:** an excluded ticker matches the run's company by its CIK in the run's ticker list; an excluded SIC
+  code matches when the company's SIC code starts with it.
+- **Positions held** counts the client's holdings; a not-classified holding counts only when the limits file says
+  yes. Cash is never a position.
+- **The buy amount:** when held, the smaller of (the target − the holding's value) and the free cash; when not held,
+  the smaller of the target and the free cash. When the free cash rounds down to $0 (it is under $100), the buy
+  amount is the target − the holding's value (held) or the target (not held).
+- **S** is the size at which the worksheet tested "Can you buy it". **X** is the amount that the row names.
+- **A risk flag** is raised when the run's long-term debt with its current portion is above `Debt to equity limit` ×
+  its stockholders' equity, or when its free cash flow is below `Free cash flow floor` × its net income for the same
+  period. Both are the desk's numbers, as its code saved them in `calculated_facts.json` and `facts.json`. Both compare
+  amounts, never a ratio: a stockholders' deficit makes the most debt allowed negative, and a net loss makes the floor
+  negative. A limit of `none` is not used; a number the run did not save leaves its flag not evaluated, which stops
+  nothing.
+
+Every condition uses the unrounded amounts. An "about" amount is rounded to $100: down for a buy or an add, up for a
+trim but never above the unlocked rows' value. One that rounds down to $0 counts as $0, so row 9 says Hold and row 12
+uses its "With free cash $0" wording.
+
+A row-0 reason is decided before any SEC request, and none is sent when one holds: the run is not a complete
+group-desk run; its verified report has no single rating line; its `inputs/spinoff-rules.md`, ticker list or company
+submissions cannot be read; or the limits file is missing, has a `FILL` field or has a field that cannot be read. A
+complete run is a direct child of `runs/live/` or `runs/practice/` whose `desk_run.json` says complete and whose
+files match its `artifacts.json`. The check never opens `sources/licensed/`.
+
+Every other result also gives the desk's rating with its line in `verified_report.md`, the reasons (one line each,
+naming its row), the numbers behind it, the risk flags, the worksheet's view, conviction and "Can you buy it", what
+would change it, and what the check does not consider. The view and the conviction never change the action; "Can
+you buy it" changes it only through row 8.
+
+**What a check saves.** A check that is not refused saves its files under
+`runs/portfolio/<live|practice>/<run folder>/`, which git ignores, numbered by attempt:
+- `input <n>.json`: the holdings, the cash, the as-of date and the clock reading;
+- `limits <n>.md`: a byte copy of the limits file, when there is one;
+- `fit <n>.json`: the action, its row, the reasons, every number the result prints, and the sha256 of every file the
+  check read;
+- `fit <n>.md`: the client's result.
+
+`--check` recomputes a result from those saved files alone, with the saved clock reading and with no network, and
+compares both files byte for byte. It prints `check: PASS` or `check: FAIL` with the file, and exits 0 or 2. Every
+check runs it after it saves; when it fails, `fit <n>.json` and `fit <n>.md` are renamed `fit <n> rejected.json` and
+`fit <n> rejected.md`, and the page shows an error. A `--check` run by hand never renames anything. SEC answers are
+saved once, in `runs/portfolio/sec/`. One check runs at a time, through `runs/portfolio/.lock`; when no check is
+running and the lock is still there, delete it.
+
+**Known limits.**
+- A fund in SEC's ticker list that the fund rule does not catch is classified by its SIC code, as a company is. The
+  check holds no list of fund tickers.
+- SIC codes can go stale: an SEC answer is saved once and never refreshed. Deleting `runs/portfolio/sec/` refreshes
+  them, and also makes `--check` fail on every earlier result.
+- SEC sees which companies are looked up, under the name and email in `SEC_USER_AGENT`. It never sees the values.
+- About one complete run in four has no single rating line that the check can read in its verified report, so its
+  result is "not computed" (4 of 15 complete group-desk runs, counted on 2026-12-09).
+- The result cites the rating's line in the run's `verified_report.md`, which the page does not serve for a
+  group-desk run: open it in the run's folder.
+- A client cannot give their own limits on the page: the page always reads `portfolio-limits.md`.
+- "Can you buy it" is the worksheet's answer at its own size, S. The result says whether that answer carries over to
+  the client's amount, and "not tested at your size" when it does not; the check never runs the liquidity test again.
+- The risk flags read the desk's numbers for the fiscal year of the run's 10-K, never a later quarter's. Debt to
+  equity is the course's definition: it leaves out short-term borrowings and leases, and says nothing about interest
+  coverage.
+- A result saved before the risk flags fails `--check`: the check recomputes it with today's code, which prints the
+  flags and a longer "Not considered".
+- Each check keeps the holdings it was given in `runs/portfolio/` on this computer until someone deletes them, and
+  the page lists every saved result of a run, whoever entered it. Use one computer for one client, and delete
+  `runs/portfolio/` to remove them.
+
 ## What works today, and what does not
 
 Checked on Windows 11 between 2026-11-19 and 2026-12-06; each row gives its own dates.
