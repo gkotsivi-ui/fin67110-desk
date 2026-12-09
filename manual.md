@@ -113,7 +113,7 @@ All eleven core claims carried through assembly with the same values. The join c
 
 ## The roles
 
-- gkotsivi-ui: I prepared first draft of the desk using Claude Code and ran the four live records within the 24-hour deadline, and built the hand-drawn diagram submitted in Checkpoint 3. I supported the refinement process by debugging and finalizing the desk specifically for Windows. 
+- gkotsivi-ui: My primary role was developing the initial research desk and refining its functionality throughout the project. I built the original data retrieval process, core financial claims, agent team, Verifier, and historical closing-price reader. After integrating the joined desk, I focused on testing, debugging, and improving the worksheet and numerical verification hook. I maintained all four live reporting records, created the architecture diagram, and contributed extensively to the README and test suite. I also investigated both Workday error reports, implemented the fix for OpenAI's token-limit issue, and conducted the portfolio check.
 - jcleeper65: Focused on debugging the first drafts of the desk and ensured that the desk would run on Mac. Further, I spent time revising by running the desk from the Readme during several trial runs to identify bugs and communicate the gaps that needed to be filled with my teammates.  
 - lee4276: Test how our desk worked with OpenAI. I ran Walmart and the desk produced a verified report, but the worksheet stopped because OpenAI rejected the setting we used to limit the response length. I tested the worksheet again on the same Walmart filings after that setting changed. It produced a judgment and passed our checks. Hand audited Cisco and Nvidia reports.
 
