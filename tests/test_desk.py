@@ -595,9 +595,11 @@ class StrategyManagerTests(unittest.TestCase):
 
 class NoCompanyNamedInCodeTests(unittest.TestCase):
     def test_the_desk_code_names_no_company(self) -> None:
-        # The portfolio check and its tests too, with share-class and fund tickers that code might special-case.
-        for name in ("lab02_desk.py", "lab03_app.py", "prices.py", "portfolio_fit.py", "tests/test_portfolio_input.py",
-                     "tests/test_portfolio_table.py", "tests/test_portfolio_fit.py"):
+        # The portfolio check, its page and their tests too, with share-class and fund tickers that code might
+        # special-case.
+        for name in ("lab02_desk.py", "lab03_app.py", "prices.py", "portfolio_fit.py", "page.py",
+                     "tests/test_portfolio_input.py", "tests/test_portfolio_table.py", "tests/test_portfolio_fit.py",
+                     "tests/test_page_portfolio.py"):
             source = (ROOT / name).read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"\b(COST|WMT|TGT|BJ|AAPL|BRK|GOOGL|VTI|QQQ|IVV|SPY|GLD)\b", source), name)
             self.assertIsNone(re.search(r"costco|walmart|target corp|wholesale club|apple inc", source, re.I), name)
