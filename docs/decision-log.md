@@ -1888,6 +1888,12 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
   `analyst_outputs` still names two of its four files beside the full list in its task.
 - **What we will not delegate again.** We will not delegate final acceptance of user-facing claims, visual accuracy, or release readiness without a human comparing the interface with the specification and saved evidence.
 
+## 2026-12-09 — What the Walmart and PG OpenAI runs tested
+
+- On November 21 the full Walmart run `WMT_2026-11-21_14-18-33.908072` saved a verified team report. Its run record marks the worksheet FAIL and records the rejected `max_tokens` parameter. The separate local run `WMT_worksheet_check_2026-11-21_14-25-19.011088` exercised the worksheet alone. Its 10-K, 10-Q, earnings release and calculated facts were byte-identical to the first run's copies. It saved a model judgment and view. Both hook records (worksheet model input and worksheet output) say PASS. This supports the scope of [Elliot's original account](https://github.com/gkotsivi-ui/fin67110-desk/commit/bfaee4f328c85ec2cccf132d1d07516bca690d83).
+- The [December 6 shared fix](https://github.com/gkotsivi-ui/fin67110-desk/commit/17eb8c29c40a533be09284e4877015de407ba948) corrected the reply-limit setting on the team branch. The December 6 entry describes testing on the fix author's computer that day.
+- On December 7 Elliot ran PG from a fresh clone of [`6416de5`](https://github.com/gkotsivi-ui/fin67110-desk/commit/6416de5485f51fad083e88f9abfa8a2be2c24e00), which includes that fix. His local run record identifies `openai/gpt-4.1`, all six stages PASS, and overall status `complete`. The saved report has SHA-256 `70e6078ea6257948ac478d94c0097c82036e7c3bcab8352c939d3c1b43817525`. The [ready-check entry](https://github.com/gkotsivi-ui/fin67110-desk/blob/e27d56354fb3b42638803d178e05efb140d74461/audits.md#L2) records the command and setup assistance. The practice artifacts are local. This run establishes end-to-end completion on the named revision.
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.

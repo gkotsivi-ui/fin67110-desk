@@ -1,9 +1,11 @@
 # Audits
-Ready check — 2026-12-07. Elliot Lee ran `.\.venv-desk\Scripts\python.exe desk.py PG` from a fresh clone on his laptop and opened `runs/practice/PG_2026-12-07_21-02-19.175530/final_report.md`. Help received: Codex helped troubleshoot an earlier rehearsal and identified the uv setup command. I entered the commands and verified this report myself.
+Ready check — 2026-12-07. Elliot Lee ran `.\.venv-desk\Scripts\python.exe desk.py PG` from a fresh clone of [`6416de5`](https://github.com/gkotsivi-ui/fin67110-desk/commit/6416de5485f51fad083e88f9abfa8a2be2c24e00) on his laptop and opened `runs/practice/PG_2026-12-07_21-02-19.175530/final_report.md`. Help received: Codex helped troubleshoot an earlier rehearsal and identified the uv setup command. I entered the commands and verified this report myself.
 
 This file holds our two live-report audits. Each report is audited against the filings it names on its first line, as the course's
 [report audit](https://cinderzhang.github.io/FIN67110-Fall2026/reference/audit-checklist.html) says. Marks:
 Correct, Wrong, Unsupported, Missing, Not in filings. Errors are wrong plus unsupported.
+
+The [initial tables](https://github.com/gkotsivi-ui/fin67110-desk/blob/0be1594ef266c46618692ddddb48b2f89e7aadb7/audits.md) identify the AI-assisted draft. The [Cisco revision](https://github.com/gkotsivi-ui/fin67110-desk/commit/9c1802a3e3cdf8ba42d54af15b495351b3b06dac) records the price-source check, and the [NVIDIA revision](https://github.com/gkotsivi-ui/fin67110-desk/commit/8d2b9aaeeaabdf05c6325558a114f1a26424dbc0) records the unsupported claims. The completed tables are below. The audit files inside the run folders are templates.
 
 ## 1. Week 4 live report: Cisco Systems (CSCO)
 
@@ -57,7 +59,7 @@ run folder. Amounts in $ millions, except per share.
 | - | Quarter operating margin, GAAP and non-GAAP (L118) | 30.2%; 37.8% | "GAAP: 30.2%; Non-GAAP: 37.8%" | Correct | Release L17 |
 | - | Non-GAAP EPS, labelled (L119) | $1.40 | $1.40 | Correct | Release L18 |
 | - | P/E (L133) | 30.6 | 102.01 / 3.33 = 30.6; EPS from the 10-K, Price not a filing number | Correct | 10-K L1099. The live report names financialdatasets.ai as its price source. |
-| - | Price (L136) | $102.01, the close of 2026-11-12 | Market close | Correct | Live report L2 names financialdatasets.ai. The original hand audit cites Yahoo Finance for its price check. |
+| - | Price (L136) | $102.01, the close of 2026-11-12 | Market close | Correct | Live report L2 names financialdatasets.ai. The [December 1 audit entry](https://github.com/gkotsivi-ui/fin67110-desk/blob/9c1802a3e3cdf8ba42d54af15b495351b3b06dac/audits.md#L72) names Yahoo Finance as the cross-check. No separate quote is archived with that entry. |
 | Template | the five parts present | Overview (L9); Market Positioning and Growth Outlook (L40); Valuation Insights (L131); Future Developments and Strategic Recommendations (L158); Investment Recommendation (L180) | - | Correct | - |
 | Recommendation | Hold, on free cash flow growth of −3.92% (L182 to L184) | The thesis (L186) uses numbers marked correct above, the release's Networking 43% (L48) and $9B (L13), the 10-K's inventory 80% and commitments 126% (L824), and the release's product gross margin 61.8% from 64.5% (L49) | - | Correct | - |
 
