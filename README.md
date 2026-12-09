@@ -100,7 +100,7 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    `earnings_release_Ex99-1.txt` in the run folder at the line numbers the table names to check one.
 
    **Without a terminal:** double-click `start_page.bat` (Windows) or `start_page.command` (Mac), open
-   http://127.0.0.1:8765, type a ticker and press Run once. The server runs the desk, then automatically
+   http://127.0.0.1:8766, type a ticker and press Run once. The server runs the desk, then automatically
    reviews its saved evidence and creates the human error report and AI prompt. The page shows review
    progress and enables both error-report downloads when ready. A failed or stopped run is reviewed if
    it created a saved run folder. After successful research, use **Download report**
@@ -111,6 +111,8 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    both reports still contain code findings and an explicit warning that semantic review is incomplete.
    Research status and saved predictions are preserved. The server starts review even if you close the
    browser tab. The terminal commands continue to run research and review separately.
+   Port 8766 is the default for the terminal command and both double-click launchers. If it is already
+   in use, the app selects the next free port. Use the address printed by the terminal for that instance.
 
    Above a final report the page first shows the **Recommendation**: the rating, the thesis, the deciding
    number, the main risk and what would change the rating. These are the report's own words under

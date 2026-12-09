@@ -1,5 +1,20 @@
 # Decision log
 
+## 2026-12-09: use port 8766 as the UI default
+
+- The user saw the updated UI at port 8766 while the README and earlier guidance pointed to 8765.
+  An older background server occupied 8765, so the new process selected the next available port.
+- Changed page.py's default port to 8766 and updated the README. Both Mac and Windows launchers
+  invoke page.py without a port override and inherit the new default. Explicit --port selection
+  and automatic selection of the next free port remain available.
+- Verified the help text and actual default startup: the updated page returned HTTP 200 at port
+  8766. The verification server stopped cleanly afterward, leaving that port available for the user's
+  next launch. No browser, research run, model request or saved-record change was involved.
+- Required check_all.py ran 1472 tests, with two skipped. The two existing Mac page-test issues remain:
+  the Windows-only ntpath helper and the nested JSON error-message expectation. Hooks, both skills,
+  both seeded checks, the offline live-record check and the public-file scan passed.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
 **Verification statement.** A team member has confirmed human review and verification of the findings and source evidence documented in this log. AI tools assisted with coding, analysis, testing, but the human reviewer retains responsibility for the conclusions and decisions. Verification of the documentation does not mean that outstanding tests were run, unresolved issues were fixed, or missing data became available. Historical error messages and quoted software output are preserved as recorded.
 
 ## 2026-12-09: the portfolio check weighs leverage and cash from the desk's own numbers; a raised flag stops a buy

@@ -40,7 +40,7 @@ NODES = ["inputs", "seeker", "pick", "team", "worksheet", "final report"]
 
 TICKER = re.compile(r"[A-Za-z][A-Za-z0-9.\-]{0,15}")
 FILED = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
-PORT = 8765
+PORT = 8766
 REVIEW_PREFIXES = {"human": "Error Documentation ", "ai": "AI Error Prompt "}
 
 
