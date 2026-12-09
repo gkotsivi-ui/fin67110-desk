@@ -154,7 +154,8 @@ Missing prices or valuation inputs produce a `not computed` view.
 **A live run** for the live record adds `--live`; it is saved under `runs/live/`. Read
 [runs/live/README.md](runs/live/README.md) first, and run the preflight before it. Before the push,
 `python check_public.py` reads what git tracks or would add and fails on a key, a value of `.env`, a data
-file, a list of closes or a home-folder path. More: [docs/group-pipeline.md](docs/group-pipeline.md).
+file, a list of closes, a home-folder path or any file under `runs/portfolio/`. More:
+[docs/group-pipeline.md](docs/group-pipeline.md).
 
 ## Intelligent error review
 
