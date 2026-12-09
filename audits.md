@@ -1,7 +1,7 @@
 # Audits
 Ready check — 2026-12-07. Elliot Lee ran `.\.venv-desk\Scripts\python.exe desk.py PG` from a fresh clone on his laptop and opened `runs/practice/PG_2026-12-07_21-02-19.175530/final_report.md`. Help received: Codex helped troubleshoot an earlier rehearsal and identified the uv setup command. I entered the commands and verified this report myself.
 
-This checkpoint includes our two live-report audits. Each report is audited against the filings it names on its first line, as the course's
+This file holds our two live-report audits. Each report is audited against the filings it names on its first line, as the course's
 [report audit](https://cinderzhang.github.io/FIN67110-Fall2026/reference/audit-checklist.html) says. Marks:
 Correct, Wrong, Unsupported, Missing, Not in filings. Errors are wrong plus unsupported.
 
@@ -84,7 +84,7 @@ and [saved release](runs/live/NVDA_20261118_084439/8K_2026-11-17_q3fy27pr.txt). 
 | 5 | Diluted EPS, GAAP | $4.90 | $4.90 | Correct | 10-K Statements of Income, "Net income per share:", "Diluted", L897 |
 | 6 | Return on average equity | 101.49% | 120,067 / ((157,293 + 79,327) / 2) = 101.49% | Correct | 10-K Consolidated Balance Sheets, "Total shareholders' equity", L957 |
 | 7 | Debt to equity | 0.054 | (7,469 + 999) / 157,293 = 0.054 | Correct | 10-K balance sheets L944, L946 and L957. Note 11 confirms that the 999 is the current portion of the 8,468 carrying amount, L1430–1431. |
-| 8 | Free cash flow | $96,676.0M | Operating cash flow was 102,718. The 6,042 subtracted includes intangible assets. The cash flow statement gives no PP&E-only amount. | Unsupported | Compare the [report's formula](runs/live/NVDA_20261118_084439/report.md#L34) with [cash from operations](runs/live/NVDA_20261118_084439/10K_2026-02-25_nvda-20260125.txt#L1016) and the [purchases line](runs/live/NVDA_20261118_084439/10K_2026-02-25_nvda-20260125.txt#L1024). |
+| 8 | Free cash flow | $96,676.0M | Operating cash flow was 102,718. The 6,042 subtracted includes intangible assets. The cash flow statement gives no PP&E-only amount. | Unsupported | Compare the [report's formula](runs/live/NVDA_20261118_084439/report.md?plain=1#L34) with [cash from operations](runs/live/NVDA_20261118_084439/10K_2026-02-25_nvda-20260125.txt#L1016) and the [purchases line](runs/live/NVDA_20261118_084439/10K_2026-02-25_nvda-20260125.txt#L1024). |
 | 9 | Quarter revenue | 115,844 | $115,844 | Correct | Release, Condensed Consolidated Statements of Income, "Revenue", L95 |
 | 10 | Quarter growth | 103.21% | 115,844 / 57,006 − 1 = 103.21% | Correct | Computed, release L95 |
 | 11 | Quarter diluted EPS, GAAP | $2.70 | $2.70 | Correct | Release, "Net income per share:", "Diluted", L109 |
@@ -114,7 +114,7 @@ and [saved release](runs/live/NVDA_20261118_084439/8K_2026-11-17_q3fy27pr.txt). 
 | - | Quarter gross margins, GAAP and non-GAAP (L140) | 74.8%; 74.9% | "74.8% and 74.9%, respectively" | Correct | Release L6 |
 | - | Nine-month diluted EPS, both years (L141) | \$7.55; \$3.14 | \$7.55; \$3.14 | Correct | Release L109 |
 | - | Nine-month revenue, both years (L142) | \$293,681M; \$147,811M | \$293,681; \$147,811 | Correct | Release L95 |
-| - | Price (L162) | $155.46, the close of 2026-11-17, from financialdatasets.ai | Market price. The team's LSEG check records the same USD close for the Nasdaq listing, NVDA.O. | Correct | [LSEG cross-check in the decision log](https://github.com/gkotsivi-ui/fin67110-desk/blob/ccab00183b526448ebc8b1ec4c3e947c9606e5b9/docs/decision-log.md#L1210) |
+| - | Price (L162) | $155.46, the close of 2026-11-17, from financialdatasets.ai | Market price. The team's LSEG check records the same USD close for the Nasdaq listing, NVDA.O. | Correct | [LSEG cross-check in the decision log](https://github.com/gkotsivi-ui/fin67110-desk/blob/ccab00183b526448ebc8b1ec4c3e947c9606e5b9/docs/decision-log.md?plain=1#L1210) |
 | - | P/E on fiscal 2026 earnings (L161) | 31.7 | 155.46 / 4.90 = 31.7 | Correct | Closing price above and FY2026 diluted EPS, 10-K L897 |
 | - | Earnings yield on fiscal 2026 earnings (L167) | 3.15% | 4.90 / 155.46 = 3.15% | Correct | Same EPS and closing price |
 | - | Company-reported quarterly free cash flow in the recommendation (L221), current and prior-year quarters | \$43,777M and \$22,089M | NVIDIA's reconciliation gives 43,777 and 22,089 in the respective quarter columns. | Correct | [Release reconciliation](runs/live/NVDA_20261118_084439/8K_2026-11-17_q3fy27pr.txt#L233). NVIDIA defines this quarterly measure separately from annual claim 8. |
