@@ -29,6 +29,7 @@ from urllib.parse import parse_qs, urlparse, quote
 import markdown
 
 import page_summary
+import portfolio_fit
 import stop_messages
 
 ROOT = Path(__file__).resolve().parent
@@ -105,6 +106,15 @@ class Run:
 RUN: Run | None = None
 RUN_LOCK = threading.Lock()
 REVIEW_JOB = None
+PORTFOLIO_JOB = None
+PORTFOLIO_TOO_LONG = "The holdings are too long for one check (16 KB). Remove rows or spaces."
+PORTFOLIO_ACTIVE = "A portfolio check is active. Wait for it to finish."
+PORTFOLIO_WAIT = "A desk run, an error review or another portfolio check is active. Wait for it to finish."
+PORTFOLIO_SEND = "Send the run folder, the holdings, the cash and the as-of date as text."
+# portfolio_fit.run_folder's rule, for a folder refused by its text; test_page_portfolio keeps the two the same.
+PORTFOLIO_FOLDER = "the run folder must be a direct child of runs/live or runs/practice"
+PORTFOLIO_NO_AGENT = ("SEC_USER_AGENT is in neither the environment nor .env, and a holding's industry must be looked "
+                      "up at SEC. Add it to .env and check again.")
 
 
 def review_folder(value: str) -> Path:
@@ -313,6 +323,108 @@ def report_link(printed: str) -> str:
         return ""
     path = safe_report(printed)
     return path.relative_to(ROOT.resolve()).as_posix() if path else ""
+
+
+# ----- The portfolio check (portfolio_fit.py): a second answer for the client, beside the desk's rating.
+
+class PortfolioJob:
+    """One portfolio check of a finished run, in the ReviewJob pattern: a daemon thread that the page polls. It passes
+    ROOT as it is when the check runs, so a test that patches page.ROOT writes only into its own folder. The job drops
+    the holdings when it ends, and keeps an error's type only (portfolio_error)."""
+    count = 0
+
+    def __init__(self, run: Path, holdings: str, cash: str, as_of: str, now: datetime) -> None:
+        PortfolioJob.count += 1
+        self.job = PortfolioJob.count
+        self.done = False
+        self.error = ""
+        self.name = ""  # the saved and checked result, "fit <n>.md"
+        self.folder = run.relative_to(ROOT.resolve()).as_posix()
+        self.given = (run, holdings, cash, as_of, now)
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def work(self) -> None:
+        try:
+            run, holdings, cash, as_of, now = self.given
+            row, path, passed = portfolio_fit.fit(ROOT, run, holdings, cash, as_of, ROOT / "portfolio-limits.md", None,
+                                                  portfolio_fit.user_agent(ROOT), now)
+            if passed:
+                self.name = path.name
+            else:
+                self.error = "The saved result did not pass its check, so its files were renamed as rejected."
+        except Exception as exc:
+            self.error = portfolio_error(exc)
+        finally:
+            self.given = None
+            self.done = True
+
+
+def portfolio_error(exc: Exception) -> str:
+    """What the page may say about an error of the portfolio check: a refusal's row, column and rule, the lock's
+    sentence, or that the check stopped. Any other text of an error stays out, since an SEC error's text holds an
+    address that names a holding, and so does its type, since a message of the page names no Python error class."""
+    if isinstance(exc, (portfolio_fit.Refused, portfolio_fit.Busy)):
+        return str(exc)
+    if isinstance(exc, portfolio_fit.MissingUserAgent):
+        return PORTFOLIO_NO_AGENT
+    return "The portfolio check stopped."
+
+
+def portfolio_results(folder: str) -> Path | None:
+    """Where the portfolio check saves a run's results, runs/portfolio/<live|practice>/<run>/, for a run folder that
+    the check accepts; None for any other folder."""
+    if not folder or network_path(folder):
+        return None
+    try:
+        kind, run = portfolio_fit.run_folder(ROOT, ROOT / folder)
+    except (ValueError, OSError):  # a refusal is a ValueError
+        return None
+    return ROOT.resolve() / "runs" / "portfolio" / kind / run.name
+
+
+def portfolio_result(folder: str, name: str) -> Path | None:
+    """One saved and checked result of that run, "fit <n>.md"; None for any other name."""
+    where = portfolio_results(folder)
+    if where is None or not portfolio_fit.SAVED.fullmatch(name or ""):
+        return None
+    path = where / name
+    return path if path.is_file() and not path.is_symlink() else None
+
+
+def portfolio_saved(folder: str) -> list[dict[str, str]]:
+    """The run's saved results, newest first, so that a client can compare what-ifs: each with its number, its row
+    and its holdings' as-of date. The list shows every saved check of the run, whoever entered it."""
+    where = portfolio_results(folder)
+    found = []
+    for path in where.iterdir() if where is not None and where.is_dir() else []:
+        if not portfolio_fit.SAVED.fullmatch(path.name) or not path.is_file() or path.is_symlink():
+            continue
+        number = int(path.name[len("fit "):-len(".md")])
+        label = f"Check {number}"
+        try:
+            data = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+            row, as_of = int(data["row"]), str(data["as_of"])
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
+                label += (": not computed" if row == 0 else f": row {row}") + f", holdings as of {as_of}"
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        found.append((number, {"name": path.name, "label": label}))
+    return [entry for _, entry in sorted(found, key=lambda item: item[0], reverse=True)]
+
+
+def guarded(route: Any) -> Any:
+    """A /portfolio route that catches every exception and answers in words, never with the error's text or type.
+    page.py silences only log_message, and socketserver prints the text and traceback of any exception that leaves a
+    handler."""
+    def answer(self: Any, *args: Any) -> None:
+        try:
+            route(self, *args)
+        except Exception:
+            try:
+                self.send_json({"error": "The portfolio check could not answer."}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            except Exception:
+                pass
+    return answer
 
 
 TABLE_CUT = "A row of this table has more cells than its header, so the table is shown as it is written:"
@@ -589,7 +701,8 @@ class Page(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         routes = {"/": self.route_page, "/status": self.route_status, "/events": self.route_events, "/report": self.route_report, "/report/download": self.route_report_download, "/runs": self.route_runs, "/setup": self.route_setup, "/summary": self.route_summary,
                   "/review/status": self.route_review_status, "/review/download": self.route_review_download,
-                  "/review/saved": self.route_review_saved}
+                  "/review/saved": self.route_review_saved, "/portfolio/status": self.route_portfolio_status,
+                  "/portfolio/saved": self.route_portfolio_saved, "/portfolio/download": self.route_portfolio_download}
         handler = routes.get(url.path)
         if handler is None:
             self.send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
@@ -606,6 +719,8 @@ class Page(BaseHTTPRequestHandler):
             self.route_stop()
         elif path == "/review":
             self.route_review_start()
+        elif path == "/portfolio":
+            self.route_portfolio_start()
         else:
             self.send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
 
@@ -658,6 +773,9 @@ class Page(BaseHTTPRequestHandler):
             self.send_json({"error": "Model review selection must be true or false."}, HTTPStatus.BAD_REQUEST)
             return
         with RUN_LOCK:
+            if PORTFOLIO_JOB and not PORTFOLIO_JOB.done:
+                self.send_json({"error": PORTFOLIO_ACTIVE}, HTTPStatus.CONFLICT)
+                return
             if REVIEW_JOB and not REVIEW_JOB.done:
                 self.send_json({"error": "A saved-run review is active. Wait for it to finish."}, HTTPStatus.CONFLICT)
                 return
@@ -701,11 +819,94 @@ class Page(BaseHTTPRequestHandler):
             self.send_json({"error": "Choose a valid saved run folder and positive record number."}, HTTPStatus.BAD_REQUEST)
             return
         with RUN_LOCK:
+            if PORTFOLIO_JOB and not PORTFOLIO_JOB.done:
+                self.send_json({"error": PORTFOLIO_ACTIVE}, HTTPStatus.CONFLICT)
+                return
             if (RUN and not RUN.done) or (REVIEW_JOB and not REVIEW_JOB.done):
                 self.send_json({"error": "A desk run or review is active. Wait for it to finish."}, HTTPStatus.CONFLICT)
                 return
             REVIEW_JOB = ReviewJob(folder, number, use_model)
         self.send_json({"started": True}, HTTPStatus.ACCEPTED)
+
+    @guarded
+    def route_portfolio_start(self) -> None:
+        """POST /portfolio {folder, holdings, cash, as_of}: the folder and the table are checked first, and a refusal is
+        answered with its row, column and rule (400); then one PortfolioJob starts, unless another job is active."""
+        global PORTFOLIO_JOB
+        length = str(self.headers.get("Content-Length") or "0")
+        try:
+            body = json.loads(self.small_body())
+        except (ValueError, RecursionError):
+            # small_body has read and dropped a long body: answering with bytes unread makes Windows drop the connection.
+            if length.isdigit() and int(length) > 16384:
+                self.send_json({"error": PORTFOLIO_TOO_LONG}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            else:
+                self.send_json({"error": PORTFOLIO_SEND}, HTTPStatus.BAD_REQUEST)
+            return
+        fields = [body.get(key) if isinstance(body, dict) else None for key in ("folder", "holdings", "cash", "as_of")]
+        if not all(isinstance(field, str) for field in fields):
+            self.send_json({"error": PORTFOLIO_SEND}, HTTPStatus.BAD_REQUEST)
+            return
+        folder, holdings, cash, as_of = fields
+        try:
+            if network_path(folder):  # refused by its text, before the file system is asked about it
+                raise portfolio_fit.Refused(PORTFOLIO_FOLDER)
+            kind, run = portfolio_fit.run_folder(ROOT, ROOT / folder)
+        except portfolio_fit.Refused as refused:
+            self.send_json({"error": str(refused)}, HTTPStatus.BAD_REQUEST)
+            return
+        except (ValueError, OSError):  # a path that Windows cannot read, such as one holding a null character
+            self.send_json({"error": PORTFOLIO_FOLDER}, HTTPStatus.BAD_REQUEST)
+            return
+        try:
+            now = datetime.now(portfolio_fit.EASTERN)  # the clock, read once for the refusals and the check
+            portfolio_fit.read_table(holdings, cash, as_of, now.date())
+        except portfolio_fit.Refused as refused:  # its row, column and rule: never a cell's text
+            self.send_json({"error": str(refused)}, HTTPStatus.BAD_REQUEST)
+            return
+        with RUN_LOCK:
+            if (RUN and not RUN.done) or (REVIEW_JOB and not REVIEW_JOB.done) or (PORTFOLIO_JOB and not PORTFOLIO_JOB.done):
+                self.send_json({"error": PORTFOLIO_WAIT}, HTTPStatus.CONFLICT)
+                return
+            PORTFOLIO_JOB = PortfolioJob(run, holdings, cash, as_of, now)
+            job = PORTFOLIO_JOB.job
+        self.send_json({"started": True, "job": job}, HTTPStatus.ACCEPTED)
+
+    @guarded
+    def route_portfolio_status(self, query: dict[str, list[str]]) -> None:
+        job = PORTFOLIO_JOB
+        done = job.done if job else True
+        self.send_json({"job": job.job if job else 0, "done": done, "error": job.error if job and done else "",
+                        "folder": job.folder if job else "", "name": job.name if job and done else ""})
+
+    @guarded
+    def route_portfolio_saved(self, query: dict[str, list[str]]) -> None:
+        """The run's saved results, or one of them as HTML: the server escapes the file's text before it renders it."""
+        folder = query.get("folder", [""])[0]
+        if "name" not in query:
+            self.send_json(portfolio_saved(folder))
+            return
+        path = portfolio_result(folder, query["name"][0])
+        if path is None:
+            self.send_json({"error": "That saved check is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
+        self.send_json({"name": path.name, "html": render(path)})
+
+    @guarded
+    def route_portfolio_download(self, query: dict[str, list[str]]) -> None:
+        path = portfolio_result(query.get("folder", [""])[0], query.get("name", [""])[0])
+        if path is None:
+            self.send_json({"error": "That saved check is unavailable."}, HTTPStatus.NOT_FOUND)
+            return
+        body = path.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/markdown; charset=utf-8")
+        self.send_header("Content-Disposition", "attachment; filename=\"portfolio-check.md\"; filename*=UTF-8''" + quote(path.name, safe=""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
 
     def route_review_status(self, query):
         job = REVIEW_JOB
@@ -909,8 +1110,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 48px; }
 form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 label { display: block; font-weight: 600; font-size: 12px; letter-spacing: .03em; margin-bottom: 5px; }
 label span { font-weight: 400; color: var(--muted); letter-spacing: 0; }
-input { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--soft); color: var(--text); font: inherit; }
-input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+input, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--soft); color: var(--text); font: inherit; }
+textarea { font: 13px/1.45 ui-monospace, Consolas, monospace; resize: vertical; }
+textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 input[type=checkbox] { accent-color: var(--accent); }
 .buttons { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
 button { padding: 9px 22px; border-radius: 2px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 13px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
@@ -1045,6 +1247,15 @@ figure.chart svg .hit { fill: transparent; }
 <p><label><input id="live-run" type="checkbox" style="width:auto"> Save as a live record</label></p><p class="hint">For a fresh clone, provide a seeker start date. Otherwise select a saved local registry.</p>
 <p><label><input id="run-review-model" type="checkbox" checked style="width:auto"> Include model-assisted error review after the run</label></p>
 <p class="hint">One Run starts the desk, then creates the human error report and AI prompt. Model review uses your configured API and can add time and cost. If it is unavailable, both reports contain code checks with explicit limits.</p>
+<details id="run-portfolio"><summary>Also check my portfolio when the run completes (optional)</summary>
+<div><label for="run-holdings">Holdings <span>as in "Your portfolio" below; cash and money-market funds go in Cash</span></label>
+<textarea id="run-holdings" rows="4" spellcheck="false" placeholder="ticker,value,cost_basis,bought,locked"></textarea></div>
+<div class="row">
+<div><label for="run-cash">Cash <span>dollars, money-market funds included</span></label><input id="run-cash" inputmode="decimal" placeholder="$0"></div>
+<div><label for="run-as-of">Values as of</label><input id="run-as-of" type="date"></div>
+</div>
+<p class="hint">Never sent with the run. When the run completes and its error review ends, this page sends them to the portfolio check. They live only in this page's memory: after a reload they are empty.</p>
+</details>
 <div class="buttons">
 <button id="run" type="submit">Run</button>
 <button id="stop" type="button" class="quiet" disabled>Stop</button>
@@ -1111,6 +1322,22 @@ figure.chart svg .hit { fill: transparent; }
 <section class="card" id="report-card">
 <div class="report-head"><h2>Final report</h2><a id="download-report" hidden download>Download report</a><a href="#intelligent-review">Error review reports</a><select id="saved" aria-label="Open a saved report"><option value="">Open a saved report</option></select></div>
 <div id="report"><p class="empty">The verified team report and worksheet view appear here after the final output check passes.</p></div>
+</section>
+<section class="card" id="portfolio" hidden aria-labelledby="portfolio-title">
+<div class="report-head"><h2 id="portfolio-title">Your portfolio</h2><a id="portfolio-download" hidden download>Download result</a><select id="portfolio-saved" aria-label="Open a saved portfolio check"><option value="">Saved checks of this run</option></select></div>
+<p class="hint">A second answer, for your portfolio: what the desk's rating means for what you already hold. The rating stays as the report above states it. Code applies a fixed table to your holdings and the team's limits file; no model is called.</p>
+<form id="portfolio-form" autocomplete="off">
+<div><label for="portfolio-holdings">Holdings <span>comma-separated with a header: ticker and value are required; cost_basis, bought (YYYY-MM-DD) and locked (yes or no) are optional. Cash and money-market funds go in Cash, not here.</span></label>
+<textarea id="portfolio-holdings" rows="6" spellcheck="false" placeholder="ticker,value,cost_basis,bought,locked"></textarea></div>
+<div class="row">
+<div><label for="portfolio-cash">Cash <span>dollars, money-market funds included</span></label><input id="portfolio-cash" inputmode="decimal" placeholder="$0"></div>
+<div><label for="portfolio-as-of">Values as of</label><input id="portfolio-as-of" type="date"></div>
+</div>
+<p class="hint">These fields live only in this page's memory: after a reload they are empty. Each check is saved on this computer under runs/portfolio/, which git ignores, and the list at the top shows every saved check of this run, whoever entered it. The first time a company appears, its industry is looked up at SEC: SEC learns which companies were looked up, never their values.</p>
+<div class="buttons"><button id="portfolio-check" type="submit">Check</button></div>
+<div id="portfolio-message" class="message" role="status" hidden></div>
+</form>
+<div id="portfolio-result"></div>
 </section>
 <section class="card" id="intelligent-review">
 <div class="report-head"><h2>Intelligent review assistant</h2>
@@ -1221,7 +1448,7 @@ async function showReport(path) {
     if (!r.ok) throw new Error('Report unavailable');
     text = await r.text();
   } catch {
-    if (request === reportRequest) { $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>'; hideSummary(); }
+    if (request === reportRequest) { $('#report').innerHTML = '<p class="empty">That report could not be opened.</p>'; hideSummary(); portfolioFor(''); }
     return;
   }
   if (request !== reportRequest) return;
@@ -1236,6 +1463,7 @@ async function showReport(path) {
   link.href = '/report/download?path=' + encodeURIComponent(path);
   link.hidden = false;
   showSummary(path, request);
+  portfolioFor(path);
 }
 
 // ----- The verdict card: the report's own recommendation, as /summary read it under its heading. -----
@@ -1524,11 +1752,12 @@ $('#form').addEventListener('submit', async (e) => {
   if (!r.ok) { say(answer.error, 'bad'); return; }
   graph(); $('#timeline').innerHTML = ''; $('#log').textContent = '';
   $('#command').textContent = 'python ' + answer.command;
-  clearReportDownload(); hideSummary(); placeRun(true); showStop(null);
+  clearReportDownload(); hideSummary(); placeRun(true); showStop(null); portfolioFor('');
   clearReviewDownloads(); reviewBusy(true); $('#review-results').replaceChildren();
   $('#review-message').textContent = 'Error review will start automatically after the desk finishes.';
   $('#report').innerHTML = '<p class="empty">The verified report appears here when the run ends.</p>';
   listen();
+  portfolioAfterRun(source);  // the event source listen() just opened: its own done handler sets source to null
 });
 
 $('#stop').addEventListener('click', async () => {
@@ -1538,6 +1767,141 @@ $('#stop').addEventListener('click', async () => {
 $('#saved').addEventListener('change', (e) => { if (e.target.value) showReport(e.target.value); });
 // A numbered mark in the report leads to its source: the closed block of sources opens before the page jumps to it.
 $('#report').addEventListener('click', (e) => { if (e.target.closest('sup.src a') && $('#sources')) $('#sources').open = true; });
+
+// ----- Your portfolio: the portfolio check (portfolio_fit.py) of the run whose report is open. The holdings live in
+// these fields and in the one request that sends them: never in storage, a cookie, the address or form history.
+const PORTFOLIO_MAX = 16384;
+let portfolioFolder = '';
+let portfolioView = 0;
+let portfolioPending = false;
+
+// A browser may refill a form after a reload; these fields start empty.
+['#run-holdings', '#run-cash', '#run-as-of', '#portfolio-holdings', '#portfolio-cash', '#portfolio-as-of'].forEach((id) => { $(id).value = ''; });
+
+function portfolioSay(text, kind) { const m = $('#portfolio-message'); m.textContent = text; m.className = 'message ' + (kind || ''); m.hidden = !text; }
+
+function portfolioFolderOf(path) {
+  // runs/live/<run>/final_report.md or runs/practice/<run>/final_report.md: a desk run. showReport opens the panel only
+  // after the server served that report, and safe_report serves it only when the run's desk_run.json says complete.
+  // The server checks the folder again on every request.
+  const parts = String(path || '').split('/');
+  const desk = parts.length === 4 && parts[0] === 'runs' && ['live', 'practice'].includes(parts[1]) && parts[3] === 'final_report.md';
+  return desk && parts[2] && parts[2] !== '.' && parts[2] !== '..' ? parts.slice(0, 3).join('/') : '';
+}
+
+function portfolioFor(path) {
+  const folder = portfolioFolderOf(path);
+  $('#portfolio').hidden = !folder;
+  if (folder === portfolioFolder) return;
+  portfolioFolder = folder; portfolioView++;
+  $('#portfolio-result').replaceChildren();
+  const link = $('#portfolio-download'); link.hidden = true; link.removeAttribute('href');
+  $('#portfolio-saved').length = 1;
+  if (!portfolioPending) portfolioSay('', '');
+  if (folder) portfolioSaved(folder).catch(() => {});
+}
+
+async function portfolioSaved(folder, open = '') {
+  const r = await fetch('/portfolio/saved?folder=' + encodeURIComponent(folder));
+  const list = r.ok ? await r.json() : [];
+  if (folder !== portfolioFolder) return;
+  const select = $('#portfolio-saved'); select.length = 1;
+  list.forEach((entry) => { const o = document.createElement('option'); o.value = entry.name; o.textContent = entry.label; select.append(o); });
+  select.value = list.some((entry) => entry.name === open) ? open : '';
+}
+
+async function portfolioShow(name) {
+  const folder = portfolioFolder, view = ++portfolioView;
+  const link = $('#portfolio-download'); link.hidden = true; link.removeAttribute('href');
+  if (!name) { $('#portfolio-result').replaceChildren(); return; }
+  const query = '?folder=' + encodeURIComponent(folder) + '&name=' + encodeURIComponent(name);
+  try {
+    const r = await fetch('/portfolio/saved' + query); const answer = await r.json();
+    if (!r.ok) throw new Error('Saved check unavailable');
+    if (view !== portfolioView) return;
+    $('#portfolio-result').innerHTML = answer.html;  // The server escapes the result's text before it renders the Markdown.
+    $('#portfolio-saved').value = name;
+    link.href = '/portfolio/download' + query; link.hidden = false;
+  } catch {
+    if (view === portfolioView) { $('#portfolio-result').replaceChildren(); portfolioSay('That saved check could not be opened.', 'bad'); }
+  }
+}
+
+function portfolioGiven(prefix) {
+  return { holdings: $('#' + prefix + '-holdings').value, cash: $('#' + prefix + '-cash').value, as_of: $('#' + prefix + '-as-of').value };
+}
+
+function portfolioDone() { portfolioPending = false; $('#portfolio-check').disabled = false; }
+
+async function portfolioStart(folder, given, waiting) {
+  const body = JSON.stringify({ folder, holdings: given.holdings, cash: given.cash, as_of: given.as_of });
+  if (new Blob([body]).size > PORTFOLIO_MAX) {
+    portfolioSay('The holdings are too long for one check (16 KB). Remove rows or spaces.', 'bad'); portfolioDone(); return;
+  }
+  portfolioPending = true; $('#portfolio-check').disabled = true;
+  for (;;) {
+    let r, answer;
+    try {
+      r = await fetch('/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      answer = await r.json();
+    } catch {
+      portfolioSay('The page could not reach the portfolio check.', 'bad'); portfolioDone(); return;
+    }
+    if (r.status === 409 && waiting) {  // the run or its error review has not quite ended: ask again, keep the holdings
+      portfolioSay('The portfolio check is waiting for the error review to end.', '');
+      await new Promise((resume) => setTimeout(resume, 2000));
+      continue;
+    }
+    if (!r.ok) { portfolioSay(answer.error || 'The portfolio check did not start.', 'bad'); portfolioDone(); return; }
+    portfolioSay('Checking your portfolio against the desk rating and the team limits.', '');
+    portfolioPoll(answer.job, folder);
+    return;
+  }
+}
+
+async function portfolioPoll(job, folder) {
+  let state;
+  try {
+    const r = await fetch('/portfolio/status'); state = await r.json();
+    if (!r.ok) throw new Error('Status unavailable');
+  } catch { setTimeout(() => portfolioPoll(job, folder), 2000); return; }
+  if (state.job === job && !state.done) { setTimeout(() => portfolioPoll(job, folder), 1000); return; }
+  portfolioDone();
+  const mine = state.job === job, saved = mine && !state.error && state.name;
+  if (!mine) portfolioSay('The check ended. A saved result is in the list of saved checks.', '');
+  else if (state.error) portfolioSay(state.error, 'bad');
+  else if (folder !== portfolioFolder) portfolioSay('The check of ' + folder + ' is saved. Open that run to read it.', 'ok');
+  else portfolioSay('Saved and checked. The rating in the report above is unchanged.', 'ok');
+  if (folder !== portfolioFolder) return;
+  await portfolioSaved(folder, saved ? state.name : '').catch(() => {});
+  if (saved) portfolioShow(state.name);
+}
+
+function portfolioAfterRun(events) {
+  // The run form's optional fields: when this run's report is verified and its error review has ended, they go to
+  // the portfolio check, and into the panel's fields for what-if changes. They are never sent with the run.
+  if (!events) return;
+  events.addEventListener('done', async (e) => {
+    const end = JSON.parse(e.data), given = portfolioGiven('run');
+    const folder = end.code === 0 && end.verified ? portfolioFolderOf(end.verified) : '';
+    if (!folder || !given.holdings.trim()) return;  // only when the holdings box is filled
+    $('#portfolio-holdings').value = given.holdings; $('#portfolio-cash').value = given.cash; $('#portfolio-as-of').value = given.as_of;
+    portfolioPending = true; $('#portfolio-check').disabled = true;
+    portfolioSay('The portfolio check starts when the error review of this run ends.', '');
+    while (end.review_started) {
+      try { const state = await (await fetch('/review/status')).json(); if (state.done) break; } catch {}
+      await new Promise((resume) => setTimeout(resume, 2000));
+    }
+    portfolioStart(folder, given, true);
+  });
+}
+
+$('#portfolio-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (portfolioFolder && !portfolioPending) portfolioStart(portfolioFolder, portfolioGiven('portfolio'), false);
+});
+
+$('#portfolio-saved').addEventListener('change', (e) => { if (!portfolioPending) portfolioSay('', ''); portfolioShow(e.target.value); });
 
 function showReview(result) {
   const box = $('#review-results'); box.replaceChildren();
