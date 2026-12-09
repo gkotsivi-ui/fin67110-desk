@@ -40,7 +40,17 @@ LIMITS = '\n'.join(['Limits made up for a test', '',
                     'Limit per position: 20%', 'Source: made up', 'Cash kept aside: $0', 'Source: made up',
                     'Positions cap: none', 'Source: made up', 'Not-classified holdings count as positions: no',
                     'Source: made up', 'Fund rule: none', 'Source: made up', 'Exclusions: none', 'Source: made up',
+                    'Debt to equity limit: none', 'Source: made up', 'Free cash flow floor: none', 'Source: made up',
                     'Short-term flag: no', 'Source: made up']) + '\n'
+# Made up for tests: the desk's leverage and cash numbers, saved as a run saves them in calculated_facts.json and
+# facts.json. No run saved these numbers.
+CALCULATED = {'metrics': {'debt_to_equity': {'formula': '(30000000 + 0) / 20000000', 'value': 1.5, 'unit': 'ratio'},
+                          'long_term_debt_with_current_portion': {'formula': '30000000 + 0', 'value': 30000000, 'unit': 'USD'},
+                          'free_cash_flow': {'formula': '9000000 - 2000000', 'value': 7000000, 'unit': 'USD'}},
+              'quarter_results': {}}
+FACTS = {'stockholders_equity': {'value': 20000000, 'period_end': '2026-06-30'},
+         'net_income': {'value': 10000000, 'period_end': '2026-06-30'},
+         'cash_from_operations': {'value': 9000000, 'period_end': '2026-06-30'}}
 TICKER_LIST = {'0': {'cik_str': 999999, 'ticker': 'ZZZZ-A', 'title': 'Made Up Stores'},
                '1': {'cik_str': 999999, 'ticker': 'ZZZZ-B', 'title': 'Made Up Stores'},
                '2': {'cik_str': 999991, 'ticker': 'ZZZA', 'title': 'Made Up Diner'},
@@ -77,14 +87,15 @@ def reseal(run):
     (run / 'artifacts.json').write_text(json.dumps({'files': seal}), encoding='utf-8')
 
 
-def make_run(root, rating_lines=('**Rating: Buy**',), state=None, sic='5814', kind='live'):
-    """A made-up complete group-desk run, sealed as desk.py seals one: artifacts.json holds every file's sha256."""
+def make_run(root, rating_lines=('**Rating: Buy**',), state=None, sic='5814', kind='live', calculated=CALCULATED):
+    """A made-up complete group-desk run, sealed as desk.py seals one: artifacts.json holds every file's sha256.
+    With calculated=None the run has no calculated_facts.json, as a run that never computed its metrics."""
     run = root / 'runs' / kind / RUN
     files = {
         'desk_run.json': json.dumps({'status': 'complete', 'final_report': 'final_report.md', 'worksheet': WORKSHEET,
                                      'started_at': '2026-11-17T09:12:13.123456-05:00', 'tools': 'Made-up tools',
                                      'model': 'made-up-model', **(state or {})}),
-        'facts.json': json.dumps({'ticker': 'ZZZZ-A', 'cik': '0000999999', 'company': 'Made Up Stores'}),
+        'facts.json': json.dumps({'ticker': 'ZZZZ-A', 'cik': '0000999999', 'company': 'Made Up Stores', 'facts': FACTS}),
         'verified_report.md': '\n'.join(['# Made Up Stores', '', '## Investment Recommendation', '', *rating_lines, '', '## Risks', '']),
         'final_report.md': 'A made-up report.\n',
         'inputs/spinoff-rules.md': RULES,
@@ -100,6 +111,8 @@ def make_run(root, rating_lines=('**Rating: Buy**',), state=None, sic='5814', ki
         files[path] = json.dumps(answer)
         responses[url] = {'path': path, 'sha256': hashlib.sha256(files[path].encode()).hexdigest(), 'parts': ['data']}
     files['sources.json'] = json.dumps({'responses': responses, 'filings': {}})
+    if calculated is not None:
+        files['calculated_facts.json'] = json.dumps(calculated)
     for name, text in files.items():
         (run / name).parent.mkdir(parents=True, exist_ok=True)
         (run / name).write_bytes(text.encode('utf-8'))
@@ -160,6 +173,31 @@ class SavedResults(Check):
         self.assertEqual(self.fit()[1].name, 'fit 2.md')
         self.assertFalse((self.root / 'runs/portfolio/.lock').exists())
         self.assertEqual(list(self.run.rglob('*portfolio*')), [])
+
+    def test_a_raised_risk_flag_is_saved_printed_and_checked(self):
+        # Made up for a test, chosen only to raise the flag: not the team's limit.
+        self.limits.write_text(LIMITS.replace('Debt to equity limit: none', 'Debt to equity limit: 1.2'), encoding='utf-8')
+        row, path, passed = self.fit('ticker,value\nZZZB,10000\n')
+        self.assertEqual((row, passed), (4, True))
+        where, data, text = self.saved()
+        self.assertIn('\n\nFor your portfolio: No action: a risk flag is raised\n\n', text)
+        self.assertIn("\n\n## Risk flags\n\n- Debt to equity: the desk's long-term debt with its current portion is "
+                      "$30,000,000 and its stockholders' equity $20,000,000, a ratio of 1.50. Your limit: 1.2 times equity, "
+                      '$24,000,000. Raised: the debt is above it.\n- Free cash flow: not used: your limits file says none.\n',
+                      text)
+        self.assertEqual([data['values'][name] for name in ('debt', 'equity', 'debt_limit_amount', 'cash_floor_amount')],
+                         ['30000000.00', '20000000.00', '24000000.00', None])
+        self.assertIn(f'runs/live/{RUN}/calculated_facts.json', [record['path'] for record in data['files']])
+        self.assertIsNone(fit.check(self.root, where / 'fit 1.json'))
+
+    def test_a_run_without_calculated_facts_evaluates_no_flag_and_stops_nothing(self):
+        (self.run / 'calculated_facts.json').unlink()
+        make_run(self.root, calculated=None)
+        self.limits.write_text(LIMITS.replace('Debt to equity limit: none', 'Debt to equity limit: 1.2'), encoding='utf-8')
+        row, path, passed = self.fit('ticker,value\nZZZB,10000\n')
+        self.assertEqual((row, passed), (13, True))
+        self.assertIn('\n- Debt to equity: not evaluated: the run saved no long-term debt with its current portion.\n',
+                      self.saved()[2])
 
     def test_an_answer_is_fetched_once_and_requests_are_spaced(self):
         self.sleeping.stop()  # real waits: the two lookups of one check are at least half a second apart
@@ -225,6 +263,8 @@ class SavedResults(Check):
              "the run's verified_report.md does not match its artifacts.json"),
             (lambda run: (run / 'inputs/spinoff-rules.md').unlink(),
              "the run's inputs/spinoff-rules.md does not match its artifacts.json"),
+            (lambda run: (run / 'calculated_facts.json').write_text('{}', encoding='utf-8'),
+             "the run's calculated_facts.json does not match its artifacts.json"),
         ]
         for change, reason in cases:
             with self.subTest(reason=reason):

@@ -33,6 +33,10 @@ Fund rule: entity types Fund, other; SIC codes 67, 6798
 Source: made up for a test
 Exclusions: tickers zzzz.b; SIC codes 58
 Source: made up for a test
+Debt to equity limit: 1.5
+Source: made up for a test
+Free cash flow floor: 80% of net income
+Source: made up for a test
 Short-term flag: no
 Source: made up for a test
 '''
@@ -134,8 +138,8 @@ class TheLimitsFile(unittest.TestCase):
         self.assertEqual(self.read(), {
             'level': 2, 'shared': False, 'limit': Decimal('0.2'), 'aside_kind': 'dollars', 'aside': Decimal(1000),
             'cap': None, 'not_classified_count': False, 'fund_types': ['fund', 'other'], 'fund_codes': ['67', '6798'],
-            'exclude_tickers': ['ZZZZ-B'], 'exclude_codes': ['58'], 'short_term': False, 'anniversary_is_short': None,
-            'leap_day': None})
+            'exclude_tickers': ['ZZZZ-B'], 'exclude_codes': ['58'], 'debt_limit': Decimal('1.5'),
+            'cash_floor': Decimal('0.8'), 'short_term': False, 'anniversary_is_short': None, 'leap_day': None})
 
     def test_a_missing_file_and_unfilled_fields(self):
         self.assertEqual(fit.read_limits(None), 'the limits file is missing')
@@ -167,6 +171,17 @@ class TheLimitsFile(unittest.TestCase):
             ('Exclusions: tickers zzzz.b; SIC codes 58', 'Exclusions: tickers 9ZZ; SIC codes none', 'Exclusions'),
             ('Short-term flag: no', 'Short-term flag: sometimes', 'Short-term flag'),
             ('Short-term flag: no', 'Short-term flag: yes', 'Anniversary'),
+            ('Debt to equity limit: 1.5\nSource: made up for a test\n', '', 'Debt to equity limit'),
+            ('Debt to equity limit: 1.5', 'Debt to equity limit: 1.555', 'Debt to equity limit'),
+            ('Debt to equity limit: 1.5', 'Debt to equity limit: -1', 'Debt to equity limit'),
+            ('Debt to equity limit: 1.5', 'Debt to equity limit: 1,5', 'Debt to equity limit'),
+            ('Debt to equity limit: 1.5', 'Debt to equity limit: 1000', 'Debt to equity limit'),
+            ('Debt to equity limit: 1.5', 'Debt to equity limit: 1.5 times', 'Debt to equity limit'),
+            ('Free cash flow floor: 80% of net income\nSource: made up for a test\n', '', 'Free cash flow floor'),
+            ('Free cash flow floor: 80% of net income', 'Free cash flow floor: 80%', 'Free cash flow floor'),
+            ('Free cash flow floor: 80% of net income', 'Free cash flow floor: 80% of revenue', 'Free cash flow floor'),
+            ('Free cash flow floor: 80% of net income', 'Free cash flow floor: 80.25% of net income', 'Free cash flow floor'),
+            ('Free cash flow floor: 80% of net income', 'Free cash flow floor: 100.5% of net income', 'Free cash flow floor'),
         ]
         for old, new, label in cases:
             with self.subTest(new=new):
@@ -192,6 +207,20 @@ class TheLimitsFile(unittest.TestCase):
         tickers = self.read('Exclusions: tickers zzzz.b; SIC codes 58', 'Exclusions: tickers ZZZA, zzzz/b; SIC codes none')
         self.assertEqual((tickers['exclude_tickers'], tickers['exclude_codes']), (['ZZZA', 'ZZZZ-B'], []))
         self.assertEqual(self.read('Limit per position: 20%', 'Limit per position: 12.5%')['limit'], Decimal('0.125'))
+
+    def test_the_two_risk_fields_and_their_forms(self):
+        for value, expected in (('0', Decimal(0)), ('0.75', Decimal('0.75')), ('999.99', Decimal('999.99')),
+                                ('NONE', None)):
+            with self.subTest(value=value):
+                self.assertEqual(self.read('Debt to equity limit: 1.5', f'Debt to equity limit: {value}')['debt_limit'],
+                                 expected)
+        for value, expected in (('0% of net income', Decimal(0)), ('100% OF NET INCOME', Decimal(1)),
+                                ('12.5% of net income', Decimal('0.125')), ('none', None)):
+            with self.subTest(value=value):
+                self.assertEqual(self.read('Free cash flow floor: 80% of net income',
+                                           f'Free cash flow floor: {value}')['cash_floor'], expected)
+        self.assertEqual(self.read('Debt to equity limit: 1.5', 'Debt to equity limit: [FILL]'),
+                         'the limits file has an unfilled FILL field: Debt to equity limit')
 
     def test_the_short_term_flag_and_its_two_forms(self):
         flagged = 'Short-term flag: yes\nSource: made up for a test\nAnniversary: {}\nSource: made up for a test\nLeap day: {}\nSource: made up for a test'

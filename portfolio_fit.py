@@ -3,7 +3,9 @@
 A client gives the holdings they own, their cash and the date those values are as of. This program reads one
 finished group-desk run (read only), the limits file that people write (portfolio-limits.md) and the industry code
 that SEC gives each holding, and applies a fixed table in code: buy, add, hold, trim, sell or leave it alone, each
-with its reasons. No model is called, and nothing the desk wrote changes: the stock's rating stays the desk's.
+with its reasons. Two risk flags compare the desk's own leverage and cash numbers, as its code saved them, with the
+limits file; a raised flag stops a buy. No model is called, and nothing the desk wrote changes: the stock's rating
+stays the desk's.
 
 The client's holdings and every result stay on this computer, under runs/portfolio/, which .gitignore keeps out of
 git and check_public.py refuses. The README's section "Checking a portfolio" lists the action table, the limits
@@ -54,9 +56,13 @@ SAVED = re.compile(r'fit [1-9][0-9]*\.md')  # the only result names the page lis
 UNFILLED = ('FILL', '[FILL]')
 HEADING = re.compile(r'#{1,3}\s+Investment Recommendation\s*')
 QUALIFIES = re.compile(r'(Rating|Recommendation)\s*:\s*(Buy|Hold|Sell)', re.I)
-NOT_CONSIDERED = ('Correlations, volatility and betas; what is inside a fund; taxes owed (only the gain and the '
-                  'one-year mark are shown); trading costs; share counts and prices (the result is in dollars); '
-                  'prices after the as-of date; accounts not listed.')
+NOT_CONSIDERED = ("Correlations, volatility, betas and drawdowns; valuation against the stock's own history or its "
+                  'peers; exposure to interest rates, inflation, currencies, the economic cycle and regulation; '
+                  'competition, management and events such as lawsuits; short interest and ownership; what is inside '
+                  'a fund; taxes owed (only the gain and the one-year mark are shown); trading costs; share counts and '
+                  'prices (the result is in dollars); prices after the as-of date; accounts not listed.')
+RISK_CLOSING = ('A raised flag changes the action only when the desk rates the stock Buy: the check then holds instead '
+                "of buying (rows 4 and 6). The desk's rating stays as it is.")
 
 # The limits file's fields: each label, and the forms its value may take (matched whole, in any case). The README
 # lists the same forms; people write the values and a "Source:" line under each.
@@ -72,6 +78,8 @@ FIELDS = (
     ('Not-classified holdings count as positions', r'(yes|no)'),
     ('Fund rule', rf'none|entity types (none|{NAMES}); SIC codes (none|{CODES})'),
     ('Exclusions', rf'none|tickers (none|{SYMBOLS}); SIC codes (none|{CODES})'),
+    ('Debt to equity limit', r'(\d{1,3}(?:\.\d{1,2})?)|none'),
+    ('Free cash flow floor', r'(\d{1,3}(?:\.\d)?)% of net income|none'),
     ('Short-term flag', r'(no|yes)'),
 )
 WHEN_SHORT_TERM = (
@@ -142,8 +150,21 @@ def normal_ticker(text):
 
 
 def dollars(amount):
-    """Whole dollars, rounded half up, with thousands separators."""
-    return f'${amount.quantize(Decimal(1), ROUND_HALF_UP):,}'
+    """Whole dollars, rounded half up, with thousands separators. A negative amount, as a stockholders' deficit or a
+    net loss, starts with a minus sign; one that rounds to $0 prints as $0."""
+    whole = amount.quantize(Decimal(1), ROUND_HALF_UP)
+    return f'-${whole.copy_abs():,}' if whole < 0 else f'${whole.copy_abs():,}'
+
+
+def saved_number(value):
+    """A number as a run saved it, an integer, a float or its text, or None: never a boolean, NaN or infinity."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        number = Decimal(str(value).strip())
+    except ArithmeticError:  # the text of no number, as "None"
+        return None
+    return number if number.is_finite() else None
 
 
 def about(amount, up=False, cap=None):
@@ -332,11 +353,17 @@ def read_limits(text):
     excluded = listed(exclusions[1], normal_ticker)
     if not all(TICKER.fullmatch(item) for item in excluded):
         return unreadable('Exclusions')
+    debt_limit, floor = found['Debt to equity limit'][0][1], found['Free cash flow floor'][0][1]
+    cash_floor = None if floor is None else Decimal(floor) / 100
+    if cash_floor is not None and cash_floor > 1:
+        return unreadable('Free cash flow floor')
     return {'level': int(found['Industry level'][0][1]), 'shared': shared, 'limit': limit,
             'aside_kind': aside_kind, 'aside': aside_amount, 'cap': int(cap) if cap else None,
             'not_classified_count': found['Not-classified holdings count as positions'][0][1].lower() == 'yes',
             'fund_types': listed(fund[1], str.casefold), 'fund_codes': listed(fund[2]),
-            'exclude_tickers': excluded, 'exclude_codes': listed(exclusions[2]), 'short_term': short_term,
+            'exclude_tickers': excluded, 'exclude_codes': listed(exclusions[2]),
+            'debt_limit': None if debt_limit is None else Decimal(debt_limit), 'cash_floor': cash_floor,
+            'short_term': short_term,
             # No default and no tax rule of this program's own: with the flag at no, neither form is read.
             'anniversary_is_short': found['Anniversary'][0][1].lower() == 'one year or less' if short_term else None,
             'leap_day': found['Leap day'][0][1].title() if short_term else None}
@@ -541,7 +568,32 @@ class RunReader:
         results = PurePosixPath(worksheet).with_suffix('.json').as_posix()
         view = worksheet_view(self.sealed_json(results, "the run's worksheet results cannot be read"))
         return {'ticker': ticker, 'cik': cik, 'rating': rating, 'rating_line': line, 'positions_count': count,
-                'purchase_size': size, 'tickers': tickers, 'sic': sic, 'entity': entity, 'worksheet': view}
+                'purchase_size': size, 'tickers': tickers, 'sic': sic, 'entity': entity, 'worksheet': view,
+                'risk': self.risk(facts)}
+
+    def risk(self, facts):
+        """The desk's own numbers behind the two risk flags, as its code saved them: long-term debt with its current
+        portion, debt to equity and free cash flow from calculated_facts.json; stockholders' equity, net income and
+        the periods of net income and cash from operations from facts.json. A number the run did not save is None,
+        and so is every number of a calculated_facts.json that the run's artifacts.json does not list."""
+        metrics = {}
+        if 'calculated_facts.json' in self.sealed:
+            saved = self.sealed_json('calculated_facts.json', "the run's calculated_facts.json cannot be read")
+            metrics = saved.get('metrics') if isinstance(saved, dict) and isinstance(saved.get('metrics'), dict) else {}
+        reported = facts.get('facts') if isinstance(facts.get('facts'), dict) else {}
+
+        def value(entry):
+            return saved_number(entry.get('value')) if isinstance(entry, dict) else None
+
+        def period(entry):
+            end = entry.get('period_end') if isinstance(entry, dict) else None
+            return end if isinstance(end, str) and DAY.fullmatch(end) else None
+
+        return {'debt': value(metrics.get('long_term_debt_with_current_portion')),
+                'ratio': value(metrics.get('debt_to_equity')), 'cash_flow': value(metrics.get('free_cash_flow')),
+                'equity': value(reported.get('stockholders_equity')), 'net_income': value(reported.get('net_income')),
+                'period': period(reported.get('net_income')),
+                'cash_period': period(reported.get('cash_from_operations'))}
 
 
 def submissions(content):
@@ -645,6 +697,56 @@ def classify(holdings, info, limits, lookup):
 
 # ----- The action table
 
+def risk_flags(risk, limits):
+    """The two risk flags: the desk's own leverage and cash numbers, as its code saved them, against the limits file.
+    Each is raised (True), not raised (False), or not used or not evaluated (None), with the line the result prints,
+    the amount it compared and what would clear it. Each compares amounts, never a ratio, so a stockholders' deficit
+    or a net loss needs no rule of its own: any debt is above a multiple of a deficit, and a floor on a loss is below
+    $0. A number the run did not save leaves its flag not evaluated, and it stops nothing."""
+    flags = []
+    limit, debt, equity = limits['debt_limit'], risk['debt'], risk['equity']
+    if limit is None:
+        flags.append({'name': 'debt to equity', 'raised': None,
+                      'line': 'Debt to equity: not used: your limits file says none.'})
+    elif debt is None or equity is None:
+        missing = 'long-term debt with its current portion' if debt is None else "stockholders' equity"
+        flags.append({'name': 'debt to equity', 'raised': None,
+                      'line': f'Debt to equity: not evaluated: the run saved no {missing}.'})
+    else:
+        most = limit * equity + 0  # + 0: a limit of 0 times a deficit is $0, never -$0
+        raised = debt > most
+        shape = (', a deficit' if equity < 0 else
+                 f", a ratio of {risk['ratio'].quantize(Decimal('0.01'), ROUND_HALF_UP)}"
+                 if equity > 0 and risk['ratio'] is not None else '')
+        flags.append({'name': 'debt to equity', 'raised': raised, 'amount': most,
+                      'clear': f'debt at or below {limit} times equity',
+                      'line': (f"Debt to equity: the desk's long-term debt with its current portion is {dollars(debt)} "
+                               f"and its stockholders' equity {dollars(equity)}{shape}. Your limit: {limit} times "
+                               f'equity, {dollars(most)}. ' + ('Raised: the debt is above it.' if raised else 'Not raised.'))})
+    floor, cash, income = limits['cash_floor'], risk['cash_flow'], risk['net_income']
+    if floor is None:
+        flags.append({'name': 'free cash flow', 'raised': None,
+                      'line': 'Free cash flow: not used: your limits file says none.'})
+    elif cash is None or income is None:
+        missing = 'free cash flow' if cash is None else 'net income'
+        flags.append({'name': 'free cash flow', 'raised': None,
+                      'line': f'Free cash flow: not evaluated: the run saved no {missing}.'})
+    elif risk['period'] is None or risk['period'] != risk['cash_period']:
+        flags.append({'name': 'free cash flow', 'raised': None,
+                      'line': "Free cash flow: not evaluated: the run's net income and free cash flow are not for one "
+                              'period.'})
+    else:
+        least = floor * income + 0
+        raised = cash < least
+        flags.append({'name': 'free cash flow', 'raised': raised, 'amount': least,
+                      'clear': f'free cash flow at or above {percent(floor)}% of net income',
+                      'line': (f"Free cash flow: the desk's free cash flow is {dollars(cash)} and net income "
+                               f"{dollars(income)}{', a loss' if income < 0 else ''}, for the period ended "
+                               f"{risk['period']}. Your floor: {percent(floor)}% of net income, {dollars(least)}. "
+                               + ('Raised: free cash flow is below it.' if raised else 'Not raised.'))})
+    return flags
+
+
 def decide(table, info, limits, holdings):
     """The action table, in order: the first row whose condition holds sets the action. Every condition uses
     unrounded Decimal values; only printing rounds, with one exception: an "about" amount that rounds down to $0
@@ -681,6 +783,10 @@ def decide(table, info, limits, holdings):
     above = held and value > limit_amount
     need = value - limit_amount
     stuck = [holding for holding in sharing if not holding['sold_in_full']]
+    flags = risk_flags(info['risk'], limits)
+    raised = [flag for flag in flags if flag['raised']]
+    capped = rating == 'Buy' and bool(raised)  # a raised flag stops a buy: rows 4 and 6 apply as to a Hold
+    flagged, clears = join(flag['name'] for flag in raised), join(flag['clear'] for flag in raised)
 
     def weight(amount):
         return percent(amount / total, limit)
@@ -689,9 +795,9 @@ def decide(table, info, limits, holdings):
         1: not held and excluded,
         2: held and not locked and (rating == 'Sell' or excluded),
         3: held and locked and (rating == 'Sell' or excluded),
-        4: not held and rating in ('Sell', 'Hold'),
+        4: not held and (rating in ('Sell', 'Hold') or capped),
         5: above and not locked,
-        6: held and rating == 'Hold',
+        6: held and (rating == 'Hold' or capped),
         7: held and rating == 'Buy' and value >= target,
         8: rating == 'Buy' and tested and sheet['buyable'] is False and buy >= size,
         9: held and rating == 'Buy' and value < target,
@@ -713,11 +819,14 @@ def decide(table, info, limits, holdings):
         if number == 3:
             return f'held at {weight(value)}% of the total, and you marked every row as one you cannot sell; {cause} (row 3)'
         if number == 4:
-            return f'not held, and the desk rates the stock {rating} (row 4)'
+            return (f'not held; the desk rates the stock Buy, but a risk flag is raised: {flagged} (row 4)' if capped
+                    else f'not held, and the desk rates the stock {rating} (row 4)')
         if number == 5:
             return f'held at {weight(value)}% of the total, above your limit of {limit_text}% (row 5)'
         if number == 6:
-            return f'held at {weight(value)}% of the total, and the desk rates the stock Hold (row 6)'
+            return (f'held at {weight(value)}% of the total; the desk rates the stock Buy, but a risk flag is raised: '
+                    f'{flagged} (row 6)' if capped else
+                    f'held at {weight(value)}% of the total, and the desk rates the stock Hold (row 6)')
         if number == 7:
             return f'held at {dollars(value)}, at or above your target of {dollars(target)} (row 7)'
         if number == 8:
@@ -761,14 +870,14 @@ def decide(table, info, limits, holdings):
     elif row == 3:
         action = 'Hold: you marked it as one you cannot sell'
     elif row == 4:
-        action = 'No action'
+        action = 'No action: a risk flag is raised' if capped else 'No action'
     elif row == 5:
         action = f'Trim to the limit: sell about {dollars(about(need, up=True, cap=unlocked))} from the unlocked rows.'
         if need > unlocked:
             details.append(f'They cannot reach the limit: after that sale the position stays at '
                            f'{weight(value - unlocked)}% of the total, above your limit of {limit_text}%.')
     elif row == 6:
-        action = 'Hold'
+        action = 'Hold: a risk flag is raised' if capped else 'Hold'
     elif row == 7:
         action = 'Hold: already at your target'
     elif row == 8:
@@ -817,13 +926,15 @@ def decide(table, info, limits, holdings):
     elif row in (2, 3):
         change = f'This changes if {no_longer}.'
     elif row == 4:
-        change = 'This changes if a later run of the desk rates the stock Buy.'
+        change = (f'This changes if a later run of the desk rates the stock Buy with no risk flag raised: {clears}.'
+                  if capped else 'This changes if a later run of the desk rates the stock Buy.')
     elif row == 5:
         change = ('This changes if your limit changes, or if a later run rates the stock Sell.' if need > unlocked else
                   f'This changes if the position is at or below your limit of {limit_text}% of the total, or if a '
                   f'later run rates the stock Sell.')
     elif row == 6:
-        change = 'This changes if a later run rates the stock Buy or Sell.' + (
+        change = (f'This changes if a later run rates the stock Buy with no risk flag raised ({clears}), or rates it '
+                  f'Sell.' if capped else 'This changes if a later run rates the stock Buy or Sell.') + (
             f' It also changes if the position grows above your limit of {limit_text}% of the total.' if unlocked else '')
     elif row == 7:
         change = (f'This changes if the position falls below your target of {dollars(target)}, or if a later run '
@@ -887,9 +998,16 @@ def decide(table, info, limits, holdings):
     amounts = {'total': total, 'cash': cash, 'holdings': total - cash, 'cash_kept_aside': aside, 'free_cash': free,
                'full_position': full, 'target': target, 'limit_amount': limit_amount, 'buy_amount': buy,
                'purchase_size': size, 'company_value': value}
+    risk = info['risk']
+    # The run's numbers behind the flags and the amounts they were compared with; None where there is none.
+    compared = {'debt': risk['debt'], 'equity': risk['equity'], 'debt_limit_amount': flags[0].get('amount'),
+                'free_cash_flow': risk['cash_flow'], 'net_income': risk['net_income'],
+                'cash_floor_amount': flags[1].get('amount')}
     return {'row': row, 'action': action, 'reasons': reasons, 'lines': lines, 'details': details, 'numbers': numbers,
-            'worksheet': worksheet, 'changes': [change] + information,
-            'values': {name: cents(amount) for name, amount in amounts.items()}}
+            'risks': [flag['line'] for flag in flags] + [RISK_CLOSING], 'worksheet': worksheet,
+            'changes': [change] + information,
+            'values': {**{name: cents(amount) for name, amount in amounts.items()},
+                       **{name: None if amount is None else cents(amount + 0) for name, amount in compared.items()}}}
 
 
 # ----- One result: computed, written as JSON and Markdown, and checked
@@ -923,7 +1041,7 @@ def compute(root, run, given, limits_bytes, lookup, now, recorded=None):
     except NotComputed as stop:
         decided, rating = {'row': 0, 'action': f'Not computed: {stop.reason}'}, None
     recorded = recorded or {}
-    return {'schema': 1, 'run': run.relative_to(root).as_posix(), 'clock': given['clock'],
+    return {'schema': 2, 'run': run.relative_to(root).as_posix(), 'clock': given['clock'],
             'as_of': table['as_of'].isoformat(), 'title': f'Portfolio check: {reader.company or run.name}',
             'subtitle': f'Run {run.name}' + (f', of {reader.run_date}' if reader.run_date else '')
                         + f". Holdings as of {table['as_of'].isoformat()}.",
@@ -945,8 +1063,8 @@ def markdown(result):
         out += [f'- {line}' for line in result['reasons'] + result['lines']] + ['']
         if result['details']:
             out += [f'- {line}' for line in result['details']] + ['']
-        for heading, key in (('The numbers behind it', 'numbers'), ('The worksheet', 'worksheet'),
-                             ('What would change this', 'changes')):
+        for heading, key in (('The numbers behind it', 'numbers'), ('Risk flags', 'risks'),
+                             ('The worksheet', 'worksheet'), ('What would change this', 'changes')):
             out += [f'## {heading}', ''] + [f'- {line}' for line in result[key]] + ['']
     out += ['## Not considered', '', NOT_CONSIDERED, '']
     out += [result['footer'][0], '', result['footer'][1], '', result['footer'][2]]

@@ -19,7 +19,11 @@ SIC = {'0000999991': '5812', '0000999992': '7372', '0000999994': '5813', '000099
 # Made up for tests, chosen only to exercise each rule: these are not the team's limits.
 LIMITS = {'level': 2, 'shared': False, 'limit': Decimal('0.2'), 'aside_kind': 'dollars', 'aside': Decimal(0),
           'cap': None, 'not_classified_count': False, 'fund_types': ['fund'], 'fund_codes': ['67'],
-          'exclude_tickers': [], 'exclude_codes': [], 'short_term': False, 'anniversary_is_short': None, 'leap_day': None}
+          'exclude_tickers': [], 'exclude_codes': [], 'debt_limit': None, 'cash_floor': None, 'short_term': False,
+          'anniversary_is_short': None, 'leap_day': None}
+# The desk's own numbers behind the two risk flags, as a run saves them; None is a number the run did not save.
+NO_RISK = {'debt': None, 'equity': None, 'ratio': None, 'cash_flow': None, 'net_income': None, 'period': None,
+           'cash_period': None}
 
 
 def sheet(buyable=True, size='125000.0'):
@@ -29,12 +33,12 @@ def sheet(buyable=True, size='125000.0'):
             'reason': 'not known' if tested else 'Reader closes and volumes are not available'}
 
 
-def decided(text, cash='0', rating='Buy', sic='5814', limits=None, worksheet=None, failed=()):
+def decided(text, cash='0', rating='Buy', sic='5814', limits=None, worksheet=None, failed=(), risk=None):
     """decide() for the made-up company ZZZZ-A (CIK 0000999999), on a made-up table as of 2026-12-01."""
     limits = {**LIMITS, **(limits or {})}
     info = {'ticker': 'ZZZZ-A', 'cik': '0000999999', 'rating': rating, 'rating_line': 3, 'positions_count': 8,
             'purchase_size': Decimal('125000'), 'tickers': TICKERS, 'sic': sic, 'entity': 'operating',
-            'worksheet': worksheet or sheet()}
+            'worksheet': worksheet or sheet(), 'risk': {**NO_RISK, **(risk or {})}}
     table = fit.read_table(text, cash, '2026-12-01', date(2026, 12, 8))
     holdings = fit.group(table['rows'], TICKERS)
 
@@ -293,6 +297,113 @@ class NumbersAndRounding(unittest.TestCase):
         tie = decided('ticker,value\nZZZB,1000\nZZZD,1000\n', '0', 'Hold')
         self.assertIn('Largest position: ZZZB and ZZZD ($1,000, 50.0% of the total). Your limit: 20.0% of the total ($400).',
                       tie['numbers'])
+
+
+# Made up for tests, chosen only to exercise each rule: these are not the team's limits, and no run saved these numbers.
+RISK_LIMITS = {'debt_limit': Decimal('1.5'), 'cash_floor': Decimal('0.7')}
+AT_THE_LIMITS = {'debt': Decimal(30000000), 'equity': Decimal(20000000), 'ratio': Decimal('1.5'),
+                 'cash_flow': Decimal(7000000), 'net_income': Decimal(10000000), 'period': '2026-06-30',
+                 'cash_period': '2026-06-30'}
+CLOSING = ('A raised flag changes the action only when the desk rates the stock Buy: the check then holds instead of '
+           "buying (rows 4 and 6). The desk's rating stays as it is.")
+
+
+class TheRiskFlags(unittest.TestCase):
+    """The desk's own leverage and cash numbers against the limits file. A raised flag stops a buy: rows 4 and 6 then
+    apply to a stock the desk rates Buy, as they do to one it rates Hold."""
+
+    def assertRow(self, result, row, action, reasons, change):
+        self.assertEqual((result['row'], result['action']), (row, action))
+        self.assertEqual(result['reasons'], reasons)
+        self.assertEqual(result['changes'][0], change)
+
+    def test_a_number_at_a_limit_raises_no_flag(self):
+        result = decided('ticker,value\nZZZB,10000\n', '90000', limits=RISK_LIMITS, risk=AT_THE_LIMITS)
+        self.assertEqual((result['row'], result['action']), (13, 'Buy about $12,500, the target'))
+        self.assertEqual(result['risks'], [
+            "Debt to equity: the desk's long-term debt with its current portion is $30,000,000 and its stockholders' "
+            'equity $20,000,000, a ratio of 1.50. Your limit: 1.5 times equity, $30,000,000. Not raised.',
+            "Free cash flow: the desk's free cash flow is $7,000,000 and net income $10,000,000, for the period ended "
+            '2026-06-30. Your floor: 70.0% of net income, $7,000,000. Not raised.',
+            CLOSING])
+
+    def test_a_raised_flag_stops_a_buy_not_held(self):
+        risk = {**AT_THE_LIMITS, 'debt': Decimal(30000001), 'ratio': Decimal('1.50000005')}
+        result = decided('ticker,value\nZZZB,10000\n', '90000', limits=RISK_LIMITS, risk=risk)
+        self.assertRow(result, 4, 'No action: a risk flag is raised',
+                       ['not held; the desk rates the stock Buy, but a risk flag is raised: debt to equity (row 4)'],
+                       'This changes if a later run of the desk rates the stock Buy with no risk flag raised: debt at or '
+                       'below 1.5 times equity.')
+        self.assertEqual(result['risks'][0], "Debt to equity: the desk's long-term debt with its current portion is "
+                         "$30,000,001 and its stockholders' equity $20,000,000, a ratio of 1.50. Your limit: 1.5 times "
+                         'equity, $30,000,000. Raised: the debt is above it.')
+
+    def test_a_raised_flag_stops_an_add_when_held(self):
+        risk = {**AT_THE_LIMITS, 'debt': Decimal(30000001), 'cash_flow': Decimal(6999999)}
+        result = decided('ticker,value\nZZZZ-A,5000\n', '95000', limits=RISK_LIMITS, risk=risk)
+        self.assertRow(result, 6, 'Hold: a risk flag is raised',
+                       ['held at 5.0% of the total; the desk rates the stock Buy, but a risk flag is raised: debt to '
+                        'equity and free cash flow (row 6)'],
+                       'This changes if a later run rates the stock Buy with no risk flag raised (debt at or below 1.5 '
+                       'times equity and free cash flow at or above 70.0% of net income), or rates it Sell. It also '
+                       'changes if the position grows above your limit of 20.0% of the total.')
+        self.assertTrue(result['risks'][1].endswith('Your floor: 70.0% of net income, $7,000,000. Raised: free cash '
+                                                    'flow is below it.'))
+
+    def test_a_flag_never_sells_trims_more_or_changes_a_hold(self):
+        risk = {**AT_THE_LIMITS, 'debt': Decimal(30000001)}
+        trim = decided('ticker,value\nZZZZ-A,30000\n', '70000', limits=RISK_LIMITS, risk=risk)
+        self.assertEqual((trim['row'], trim['action']), (5, 'Trim to the limit: sell about $10,000 from the unlocked rows.'))
+        held = decided('ticker,value\nZZZZ-A,10000\n', '90000', 'Hold', limits=RISK_LIMITS, risk=risk)
+        self.assertRow(held, 6, 'Hold', ['held at 10.0% of the total, and the desk rates the stock Hold (row 6)'],
+                       'This changes if a later run rates the stock Buy or Sell. It also changes if the position grows '
+                       'above your limit of 20.0% of the total.')
+        self.assertTrue(held['risks'][0].endswith('Raised: the debt is above it.'))
+        not_held = decided('ticker,value\nZZZB,10000\n', '90000', 'Sell', limits=RISK_LIMITS, risk=risk)
+        self.assertEqual((not_held['row'], not_held['action']), (4, 'No action'))
+        excluded = decided('ticker,value\nZZZB,10000\n', '90000', limits={**RISK_LIMITS, 'exclude_codes': ['58']}, risk=risk)
+        self.assertEqual((excluded['row'], excluded['action']), (1, 'Not for this account'))
+
+    def test_a_deficit_and_a_loss_need_no_rule_of_their_own(self):
+        deficit = {**AT_THE_LIMITS, 'debt': Decimal(5000000), 'equity': Decimal(-2000000), 'ratio': Decimal('-2.5')}
+        self.assertEqual(decided('', '100000', limits=RISK_LIMITS, risk=deficit)['risks'][0],
+                         "Debt to equity: the desk's long-term debt with its current portion is $5,000,000 and its "
+                         "stockholders' equity -$2,000,000, a deficit. Your limit: 1.5 times equity, -$3,000,000. "
+                         'Raised: the debt is above it.')
+        no_debt = decided('', '100000', limits=RISK_LIMITS, risk={**deficit, 'debt': Decimal(0), 'ratio': Decimal(0)})
+        self.assertTrue(no_debt['risks'][0].endswith('Raised: the debt is above it.'))
+        loss = {**AT_THE_LIMITS, 'cash_flow': Decimal(-9000000), 'net_income': Decimal(-10000000)}
+        self.assertEqual(decided('', '100000', limits=RISK_LIMITS, risk=loss)['risks'][1],
+                         "Free cash flow: the desk's free cash flow is -$9,000,000 and net income -$10,000,000, a loss, "
+                         'for the period ended 2026-06-30. Your floor: 70.0% of net income, -$7,000,000. Raised: free '
+                         'cash flow is below it.')
+        cash_despite_a_loss = decided('', '100000', limits=RISK_LIMITS, risk={**loss, 'cash_flow': Decimal(1000000)})
+        self.assertTrue(cash_despite_a_loss['risks'][1].endswith('Not raised.'))
+
+    def test_a_number_the_run_did_not_save_is_not_evaluated_and_stops_nothing(self):
+        cases = (
+            (NO_RISK, ['Debt to equity: not evaluated: the run saved no long-term debt with its current portion.',
+                       'Free cash flow: not evaluated: the run saved no free cash flow.']),
+            ({**AT_THE_LIMITS, 'equity': None, 'net_income': None},
+             ["Debt to equity: not evaluated: the run saved no stockholders' equity.",
+              'Free cash flow: not evaluated: the run saved no net income.']),
+            ({**AT_THE_LIMITS, 'debt': Decimal(30000001), 'equity': None, 'cash_period': '2025-06-30'},
+             ["Debt to equity: not evaluated: the run saved no stockholders' equity.",
+              "Free cash flow: not evaluated: the run's net income and free cash flow are not for one period."]),
+            ({**AT_THE_LIMITS, 'equity': None, 'period': None, 'cash_period': None},
+             ["Debt to equity: not evaluated: the run saved no stockholders' equity.",
+              "Free cash flow: not evaluated: the run's net income and free cash flow are not for one period."]),
+        )
+        for risk, lines in cases:
+            with self.subTest(lines=lines):
+                result = decided('ticker,value\nZZZB,10000\n', '90000', limits=RISK_LIMITS, risk=risk)
+                self.assertEqual((result['row'], result['risks']), (13, lines + [CLOSING]))
+
+    def test_a_limit_of_none_is_not_used(self):
+        result = decided('ticker,value\nZZZB,10000\n', '90000', risk={**AT_THE_LIMITS, 'debt': Decimal(10 ** 12)})
+        self.assertEqual((result['row'], result['risks']), (13, [
+            'Debt to equity: not used: your limits file says none.',
+            'Free cash flow: not used: your limits file says none.', CLOSING]))
 
 
 if __name__ == '__main__':

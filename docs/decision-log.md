@@ -1,5 +1,43 @@
 # Decision log
 
+## 2026-12-09: the portfolio check weighs leverage and cash from the desk's own numbers; a raised flag stops a buy
+
+- **What changed.** A member asked that the portfolio check take some of the risks in a risk-aware analyst prompt
+  into account. That prompt scores eighteen risks, builds scenarios, sets a hurdle rate, and caps a rating at Hold
+  when leverage or accounting quality raises a red flag. The check is code only and reads what a run saved, so Claude
+  Code took the two risks that this cap names and that a run already holds numbers for: long-term debt with its
+  current portion against stockholders' equity, and free cash flow against net income, as the desk's code saved them
+  in `calculated_facts.json` and `facts.json`. Two limits fields, `Debt to equity limit` and `Free cash flow floor`,
+  hold the limits, which a member writes. A raised flag stops a buy: rows 4 and 6 then apply to a stock rated Buy as
+  they do to one rated Hold, so no row number changes. A flag never sells or trims, and the desk's rating does not
+  change. Each result now has a "Risk flags" section, and "Not considered" names the prompt's other risks.
+- **What the AI got wrong.** Its report of the end-to-end desk run, earlier the same day, said that all six parts
+  passed and that the run was complete, and missed that the run had no market data. The worktree has no
+  `.venv-lseg`, so the LSEG reader's worker could not start, and the run saved no price and no daily closes: its P/E,
+  the worksheet's view and its liquidity test were "not available" or "not computed", as the desk's rules say.
+- **How it was caught.** By reading that run's saved numbers to test the new reader: its P/E formula read
+  `None / 7.8`. The run's `market_price.json` and `closes_diagnostics.jsonl` ("The system cannot find the file
+  specified") named the cause, and `closes_reader.py` showed where it looks for its worker's interpreter.
+- **What changed after it.** The earlier entry's sentence on that run now says so. A rerun from a worktree can give
+  the LSEG reader the main checkout's interpreter through `LSEG_PYTHON`, which `closes_reader.py` reads from the
+  environment as well as from `.env`.
+- **Decided by an AI, for the members to confirm.** (a) The two risks, and a cap at Hold rather than a smaller
+  target or a sale. (b) Each flag compares amounts, never a ratio, so a stockholders' deficit raises the leverage flag
+  unless the limit is 0 and there is no debt, and a net loss makes the floor negative. (c) A number the run did not
+  save leaves its flag not evaluated, which stops nothing; a member may prefer that it stops a buy. (d) Net income is
+  the consolidated `net_income` fact for the period of cash from operations, not the parent's share that the desk's
+  return on equity uses. (e) The floor's form stops at 100% of net income. The fields' forms allow `none`, and no AI
+  writes a value.
+- **How we checked.** New tests on made-up numbers and limits: each field's forms; a number at a limit and above
+  it; a deficit, a loss, a number the run did not save, different periods and a limit of `none`; the cap for a stock
+  held and not held, and that a flag never sells, trims more, or changes a Hold or an exclusion; the saved result,
+  its values and `--check`. `check_all.py` passed. The new reader ran, read only, on the worktree's two complete live
+  runs and on the end-to-end run, and read each run's numbers; each run's files hashed the same before and after. No
+  limits file exists, so no real result has raised or cleared a flag.
+- **Not done.** No member has reviewed or adopted the risk flags, and the two fields have no values until a member
+  writes `portfolio-limits.md`. The end-to-end desk run was not repeated with market data.
+- **What we will not delegate again.** (the team writes this)
+
 ## 2026-12-09: a portfolio check beside the desk's rating, and what the AI got wrong building it
 
 - **What the AI got wrong.** Claude Code wrote the portfolio check (`portfolio_fit.py`, the page's "Your portfolio"
@@ -64,7 +102,9 @@
   README's "one complete run in four" was counted on 2026-12-09 by reading the runs' `desk_run.json` and
   `verified_report.md` only: 4 of 15 complete group-desk runs have no single rating line that the check can read.
   On 2026-12-09 the desk ran end to end on this branch's code, on the same company as the tracked live run above:
-  all six parts passed in about 11 minutes, and the run is complete. Outside its folder only the desk's
+  all six parts passed in about 11 minutes, and the run is complete, but it had no market data. The worktree has no
+  `.venv-lseg`, so the LSEG reader could not start, and the run's P/E, the worksheet's view and its liquidity test
+  are "not available" or "not computed" (the entry above, on the risk flags). Outside its folder only the desk's
   `closes_diagnostics.jsonl` changed, which `.gitignore` lists; the main checkout stayed clean, and its
   `runs/practice` still holds 26 folders.
 - **Not done.** The specification's manual check, with a member's test list of real tickers and SEC lookups, waits

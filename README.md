@@ -287,6 +287,18 @@ file, and applies a fixed table in code; no model is called. The run's `view.jso
 the hit rate never count it. The check is not a part of the desk: it runs after a run, from the page or from its own
 command, `portfolio_fit.py`.
 
+**The risks it weighs.** The check weighs the risks that code can measure from what a run saved, against limits that
+people set:
+- position size: `Limit per position` (row 5 trims; the target caps a buy);
+- industry overlap: `Industry level` and `Shared industries` (row 10);
+- the client's exclusions (rows 1 to 3);
+- liquidity: the worksheet's "Can you buy it", at its own size (row 8);
+- leverage and cash: two risk flags compare the desk's own numbers with `Debt to equity limit` and `Free cash flow
+  floor`. A raised flag stops a buy (rows 4 and 6). It never sells or trims, and the desk's rating stays as it is.
+
+Every result lists the risks it does not weigh under "Not considered": a run saves no price history, no peers'
+multiples and no ownership data, and no model's judgment sets a number in this check.
+
 **From the page.** Open a complete group-desk run with "Open a saved report", under "Final report", and the "Your
 portfolio" panel appears below the report. Paste the holdings, give the cash and the date the values are as of, and
 press Check. Each check that is not refused is saved, and "Saved checks of this run" lists them, newest first, so that a client can
@@ -365,6 +377,8 @@ is "not computed" when:
 | `Not-classified holdings count as positions` | `yes` or `no` |
 | `Fund rule` | `none`, or `entity types <list>; SIC codes <list>`, where each list may be `none`: what marks a holding as a fund |
 | `Exclusions` | `none`, or `tickers <list>; SIC codes <list>`, where each list may be `none`: what the client will not own |
+| `Debt to equity limit` | a number from 0 to 999.99, with at most two decimals, or `none`: the most long-term debt, with its current portion, per dollar of stockholders' equity before a risk flag stops a buy |
+| `Free cash flow floor` | a percent from 0 to 100, with at most one decimal, then `% of net income`; or `none`: the least free cash flow, as a share of net income for the same period, before a risk flag stops a buy |
 | `Short-term flag` | `no` or `yes`: whether a sale of a gain held one year or less is flagged. With `yes`, the next two fields follow |
 | `Anniversary` | `a sale on the anniversary of the bought date is held one year or less`, or `a sale on the anniversary of the bought date is held more than one year` |
 | `Leap day` | `the anniversary of February 29 is February 28`, or `the anniversary of February 29 is March 1` |
@@ -378,6 +392,9 @@ with it. The code holds no default and no tax rule of its own.
 An AI drafted this table on 2026-12-08; Gregory Kotsiviras reviewed and adopted it on 2026-12-09. It becomes the
 team's decision only when the other two members accept the PR.
 
+An AI drafted the risk flags on 2026-12-09, at the same member's request: the `Debt to equity limit` and `Free cash
+flow floor` fields and the risk-flag cases of rows 4 and 6. No member has reviewed or adopted them yet.
+
 The member who asked for the check delegated its open questions to the AI, which answered each by following the
 table's text literally, with no new row or threshold. The reason lines and the "what would change this" lines are the
 AI's drafts too, and the PR lists them.
@@ -390,9 +407,9 @@ Code applies the rows in order, and the first row that matches sets the action.
 | 1 | Not held; excluded | Not for this account |
 | 2 | Held; not locked; rated Sell, or excluded | Sell the unlocked rows: ${X}, their value. When the position is partly locked, say that the locked rows stay |
 | 3 | Held; locked; rated Sell, or excluded | Hold: you marked it as one you cannot sell |
-| 4 | Rated Sell or Hold; not held | No action |
+| 4 | Rated Sell or Hold; not held. Or rated Buy with a risk flag raised; not held | No action. With a risk flag: No action: a risk flag is raised |
 | 5 | Held above the limit; not locked | Trim to the limit: sell about ${X} from the unlocked rows. When they cannot reach the limit, say how far above it the position stays |
-| 6 | Rated Hold; held | Hold |
+| 6 | Rated Hold; held. Or rated Buy with a risk flag raised; held | Hold. With a risk flag: Hold: a risk flag is raised |
 | 7 | Rated Buy; held at the target or more | Hold: already at your target |
 | 8 | Rated Buy; the worksheet's "Can you buy it" is no at S; the buy amount is S or more | Not buyable at your size: the worksheet's liquidity test said no at ${S} |
 | 9 | Rated Buy; held below the target | Add about ${X}: the smaller of (the target − the position's value) and the free cash. Hold when that is $0 |
@@ -417,6 +434,12 @@ The terms:
   the smaller of the target and the free cash. When the free cash rounds down to $0 (it is under $100), the buy
   amount is the target − the holding's value (held) or the target (not held).
 - **S** is the size at which the worksheet tested "Can you buy it". **X** is the amount that the row names.
+- **A risk flag** is raised when the run's long-term debt with its current portion is above `Debt to equity limit` ×
+  its stockholders' equity, or when its free cash flow is below `Free cash flow floor` × its net income for the same
+  period. Both are the desk's numbers, as its code saved them in `calculated_facts.json` and `facts.json`. Both compare
+  amounts, never a ratio: a stockholders' deficit makes the most debt allowed negative, and a net loss makes the floor
+  negative. A limit of `none` is not used; a number the run did not save leaves its flag not evaluated, which stops
+  nothing.
 
 Every condition uses the unrounded amounts. An "about" amount is rounded to $100: down for a buy or an add, up for a
 trim but never above the unlocked rows' value. One that rounds down to $0 counts as $0, so row 9 says Hold and row 12
@@ -429,9 +452,9 @@ complete run is a direct child of `runs/live/` or `runs/practice/` whose `desk_r
 files match its `artifacts.json`. The check never opens `sources/licensed/`.
 
 Every other result also gives the desk's rating with its line in `verified_report.md`, the reasons (one line each,
-naming its row), the numbers behind it, the worksheet's view, conviction and "Can you buy it", what would change it,
-and what the check does not consider. The view and the conviction never change the action; "Can you buy it" changes
-it only through row 8.
+naming its row), the numbers behind it, the risk flags, the worksheet's view, conviction and "Can you buy it", what
+would change it, and what the check does not consider. The view and the conviction never change the action; "Can
+you buy it" changes it only through row 8.
 
 **What a check saves.** A check that is not refused saves its files under
 `runs/portfolio/<live|practice>/<run folder>/`, which git ignores, numbered by attempt:
@@ -461,6 +484,11 @@ running and the lock is still there, delete it.
 - A client cannot give their own limits on the page: the page always reads `portfolio-limits.md`.
 - "Can you buy it" is the worksheet's answer at its own size, S. The result says whether that answer carries over to
   the client's amount, and "not tested at your size" when it does not; the check never runs the liquidity test again.
+- The risk flags read the desk's numbers for the fiscal year of the run's 10-K, never a later quarter's. Debt to
+  equity is the course's definition: it leaves out short-term borrowings and leases, and says nothing about interest
+  coverage.
+- A result saved before the risk flags fails `--check`: the check recomputes it with today's code, which prints the
+  flags and a longer "Not considered".
 - Each check keeps the holdings it was given in `runs/portfolio/` on this computer until someone deletes them, and
   the page lists every saved result of a run, whoever entered it. Use one computer for one client, and delete
   `runs/portfolio/` to remove them.
