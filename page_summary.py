@@ -1,8 +1,9 @@
-"""The numbers the page draws above a final report: tiles, three charts and the table behind them.
+"""What the page shows above a final report: the verdict, then tiles, three charts and the table behind them.
 
 Every figure is read from the files a finished run saved (facts.json, calculated_facts.json, the timings folder,
 desk_run.json, view.json and the final report's own tables). Nothing here calls a model, a price vendor or the
 network, and nothing is estimated: a figure the run did not save is left out, and the page says "Not stated".
+The verdict is the report's own words under its "Investment Recommendation" heading, found by label.
 """
 from __future__ import annotations
 
@@ -18,6 +19,27 @@ TEXT = 160
 LONGEST = 7 * 86400.0  # seconds: a part timed longer than a week is a damaged file, not a part
 SLACK = 50_000_000  # nanoseconds: the clock that stamps a timing file is read just after the part's own timer
 MARKS = ("correct", "wrong", "unsupported", "not checked")
+PART = 2000  # characters: the most the verdict card shows of one part of the recommendation
+RATINGS = ("Buy", "Hold", "Sell")
+# The parts of the recommendation, in the order shown: the key the page reads, and the label the report prints.
+LABELS = (
+    ("rating", "Rating"),
+    ("thesis", "Thesis"),
+    ("deciding_number", "Deciding number"),
+    ("main_risk", "Main risk"),
+    ("change", "What would change the rating"),
+)
+RECOMMENDATION = re.compile(r"^#{1,6}\s*Investment Recommendation\s*#*\s*$", re.I)
+AFTER_RECOMMENDATION = re.compile(r"^#{1,6}\s*Worksheet view and evidence\b", re.I)
+# A label opens its line, plain, in bold or as a heading, and ends with a period, a colon or the line.
+# "Thesis support: mixed." is a criterion, not the thesis: after the label comes neither.
+LABEL = re.compile(r"^(?:#{1,6}\s*)?(?:\*\*|__)?\s*(" + "|".join(re.escape(label) for _, label in LABELS)
+                   + r")\s*(?:\*\*|__)?\s*(?:([.:])\s*(?:\*\*|__)?\s*(.*)|#*)$", re.I)
+# A source as the desk prints it after a figure: a saved file and line, an XBRL tag, or a saved calculation.
+SOURCE = re.compile(r"[ \t]*\[(?:XBRL tag |saved |[^\[\]\n]*:L\d+)[^\[\]\n]*\]")  # never over a line end
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"(])")
+SHORT_FORMS = ("vs.", "e.g.", "i.e.", "inc.", "corp.", "co.", "ltd.", "no.", "approx.", "mr.", "ms.", "dr.", "st.")
+INITIALS = re.compile(r"(?:[A-Za-z]\.)+")
 
 # The tiles, in the order shown: the key in calculated_facts.json's metrics, and the words on the tile.
 TILES = (
@@ -133,6 +155,70 @@ def marks(report: Path) -> dict[str, int] | None:
     return counts if any(counts.values()) else None
 
 
+def plain(text: str) -> str:
+    """The text without the sources printed after its figures and without bold marks. No other character changes."""
+    return " ".join(SOURCE.sub("", text).replace("**", "").replace("__", "").split())
+
+
+def first_sentence(text: str) -> str:
+    """The text up to its first sentence end. A decimal point, initials and a short form such as "vs." do not end one."""
+    for end in SENTENCE_END.finditer(text):
+        last = text[:end.start()].rsplit(None, 1)[-1]
+        if last.lower() not in SHORT_FORMS and not INITIALS.fullmatch(last):
+            return text[:end.start()]
+    return text
+
+
+def verdict(report: Path) -> dict[str, Any]:
+    """The rating, thesis, deciding number, main risk and rating change a final report states, in its own words.
+
+    Only the lines under the report's "Investment Recommendation" heading are read, and a part is taken only
+    from a line that opens with its label. The rating must be one word, Buy, Hold or Sell, and every Rating line
+    must agree; a rating is never taken from a sentence. A part that is not found is None.
+    """
+    made: dict[str, Any] = {"found": False, **{key: None for key, _ in LABELS}}
+    try:
+        if not report.is_file() or report.stat().st_size > FILE_LIMIT:
+            return made
+        lines = report.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return made
+    start = next((i for i, line in enumerate(lines) if RECOMMENDATION.match(line.strip())), None)
+    if start is None:
+        return made
+    made["found"] = True
+    section = []
+    for line in lines[start + 1:]:
+        if AFTER_RECOMMENDATION.match(line.strip()):
+            break
+        section.append(line.strip())
+    keys = {label.lower(): key for key, label in LABELS}
+    ratings: list[str] = []
+    for at, line in enumerate(section):
+        labelled = LABEL.match(line)
+        if not labelled:
+            # Some reports open the paragraph with these words and print no label.
+            if made["deciding_number"] is None and line.lower().startswith("the deciding number is"):
+                made["deciding_number"] = line
+            continue
+        key, said = keys[labelled.group(1).lower()], (labelled.group(3) or "").strip()
+        if not said:  # the label is alone on its line: the paragraph is the next line with words
+            below = next((text for text in section[at + 1:] if text), "")
+            said = "" if below.startswith(("#", "|")) or LABEL.match(below) else below
+        if key == "rating":
+            ratings.append(said.strip("*_. ").title())
+        elif said and made[key] is None:
+            made[key] = said
+    if ratings and ratings[0] in RATINGS and all(rating == ratings[0] for rating in ratings):
+        made["rating"] = ratings[0]
+    for key, _ in LABELS[1:]:
+        if made[key] is not None:
+            shown = plain(made[key])
+            made[key] = {"text": (first_sentence(shown) if key == "deciding_number" else shown)[:PART],
+                         "source": made[key][:PART]}
+    return made
+
+
 def stamp(path: Path) -> tuple[int, str]:
     """The number a timing file's name ends with, which is when its part ended; a name with none sorts first."""
     digits = path.stem.rsplit("_", 1)[-1]
@@ -203,4 +289,5 @@ def summary(report: Path) -> dict[str, Any]:
         "annual": annual(facts),
         "marks": marks(report),
         "timing": timing(folder / "timings"),
+        "verdict": verdict(report),
     }

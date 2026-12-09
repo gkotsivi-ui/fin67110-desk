@@ -1726,6 +1726,120 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
   `analyst_outputs` still names two of its four files beside the full list in its task.
 - **What we will not delegate again.** (the team writes this)
 
+## 2026-12-09: the page did not say what the recommendation was
+
+- **What the AI got wrong.** The page built on 2026-12-08 showed figures, the Verifier's marks and run timing
+  above a report, and no rating. In the latest live report the rating is on line 321, after a claim table of
+  about 245 rows. The AI's first plan for a card then assumed one way of printing the labels
+  ("**Rating: Hold**"). The saved reports print them five ways: bold with a period, bold with a colon, plain
+  with a colon, a label alone on its line, and a heading. Four of the fifteen saved reports have no Rating
+  line at all; their rating is only inside a sentence.
+- **How it was caught.** The course's feedback after the presentation (2026-12-09) asked that a reader see
+  "what is the recommendation and why" at first glance. The label forms were found by listing the headings and
+  labels of every saved final report before any code was written.
+- **What changed.** `page_summary.verdict` reads the lines under a report's "Investment Recommendation"
+  heading, up to the worksheet's heading, and takes the rating, thesis, deciding number, main risk and what
+  would change the rating from lines that open with those labels. The rating must be one word, Buy, Hold or
+  Sell, on a Rating line, and every Rating line must agree; it is never taken from a sentence. The page shows
+  these in a **Recommendation** card above "Report at a glance", without the sources printed after each
+  figure, and with the same words and their sources one click below. For the deciding number the card shows
+  the first sentence. A part that is not found says "Not stated". No model is called, no number is
+  recomputed, no saved report is changed, and no role instruction file changed.
+- **How we checked.** Nineteen tests on made-up reports (`tests/test_page_verdict.py`), written before the
+  reader. `python check_all.py`: 1335 tests, no failure, five skipped (Windows 11, 2026-12-09). The reader was
+  run on the fifteen saved final reports on this computer: a section was found in all, a rating in eleven, and
+  each of the other four parts in at least twelve. The card was opened in a browser on one live report (rating
+  shown) and one practice report with no Rating line ("Not stated").
+- **Not done.** The card is still below the run form and the progress card, and the report below it still
+  opens with the claim table. A report whose advisor writes the rating only in a sentence shows "Not stated";
+  nothing yet makes a run print a Rating line. No new run with a model was made. No person outside the team
+  has yet been asked what the page recommends.
+- **What we will not delegate again.** (the team writes this)
+
+## 2026-12-09: the page showed a report in the order the desk wrote it
+
+- **What the AI got wrong.** The page showed a final report top to bottom as saved: the filings line, the
+  Verifier's table of about 245 rows, the analysts' sections, and the recommendation after them. The run form
+  and the progress card stayed above every report, so the card added earlier the same day was still not the
+  first thing on the page.
+- **How it was caught.** The same course feedback: recommendation, then the line of reasoning, then the data
+  that supports it.
+- **What changed.** `page.display_parts` splits a final report at its second-level headings and `page.render`
+  shows the parts in a new order: "Investment Recommendation" up to the worksheet; the analysts' sections;
+  then three closed blocks, the core claims table, the worksheet, and the lines above the first heading (the
+  filings read and the Verifier's marks). Lines only move. A report with no "Investment Recommendation"
+  heading is shown as saved. When a report opens, the page moves the run form and progress below it, and back
+  to the top when a run starts. The saved report, the download and the desk's own writer did not change.
+- **How we checked.** Thirteen tests on made-up reports (`tests/test_page_order.py`), written first: the
+  order of the parts, every line of the report present exactly once, each heading and table row on the page
+  once, the saved file unchanged after rendering, and an older report left in its order.
+  `python check_all.py`: 1348 tests, no failure, five skipped (Windows 11, 2026-12-09).
+  In a browser, on one live report: the page ran recommendation, figures, report, run form; the report's
+  headings ran recommendation, criteria, deciding number, the four analyst sections, then the three closed
+  blocks; the core claims block opened to its table.
+- **Not done.** A figure in the text still carries its whole source in brackets. The closed blocks stay
+  closed when the page is printed. The downloaded file still opens with the Verifier's table. The move of
+  the run form at the start of a run was checked by calling it in the browser, not by a run with a model.
+- **What we will not delegate again.** (the team writes this)
+
+## 2026-12-09: a sentence on the page was mostly its sources
+
+- **What the AI got wrong.** The desk's rules make every figure carry its source, and the page printed each
+  one in full inside the sentence. A computed figure's source runs to about 300 characters (the saved
+  calculation, its formula and each input's tag, period and filing), so a reader could not follow the
+  sentence. In the test for this change the AI then asserted that no source text was left in the report's
+  body, and the test failed on the mark's own title, which names the source on purpose; the test was
+  corrected to read the text a reader sees.
+- **How it was caught.** The same course feedback, and reading the live report's recommendation on the page.
+  The wrong assertion was caught by its own first run.
+- **What changed.** `page.numbered_sources` replaces each source in the recommendation and the analysts'
+  sections with a numbered mark, in the order the page shows them; the same source has one number.
+  `page.render` shows the mark as [n] with the source as its title, and lists the sources, exactly as
+  printed, in a closed block that opens when a mark is chosen. What counts as a source is one rule,
+  `page_summary.SOURCE`, shared with the Recommendation card: a bracket that names a saved file and line, an
+  XBRL tag or a saved calculation, on one line. Any other bracket stays in the text. The evidence blocks, an
+  older report, the saved file and the download keep every source in place.
+- **How we checked.** Fourteen tests on made-up text (`tests/test_page_sources.py`), written first: the text
+  with its marks taken out equals the text with its sources taken out, so no figure or word changes; every
+  source is listed as printed; one number for one source; a source with a quote or an angle bracket is
+  escaped. `python check_all.py`: 1362 tests, no failure, five skipped (Windows 11, 2026-12-09). In a browser,
+  on one live report: 154 marks for 56 sources, no source left in the text of the two parts, and choosing a
+  mark opened the block at its source.
+- **Not done.** A source that the report prints in another form (for example words after the bracket, as
+  the worksheet does) is not numbered. A printed page shows the marks and not the list, because the block
+  stays closed. No one outside the team has read the page yet.
+- **What we will not delegate again.** (the team writes this)
+
+## 2026-12-09: a stopped run showed the reader an exit code and the desk's raw lines
+
+- **What the AI got wrong.** When a run stopped, the page built earlier printed "The run stopped (exit code
+  1)" and the last six lines of output, which name saved files, claim numbers and provider error objects.
+  Two other messages printed the name of a Python error class. Those lines are written for the team, and the
+  page gave a reader nothing else. In this change the AI first had the page's terminal note print the whole
+  Python error beside its class; an existing test injects a made-up private detail into that error to prove
+  it reaches no one, and its output showed the detail in the terminal. The note now prints the class only.
+- **How it was caught.** The course feedback asked for errors a person can read in place of code in a
+  client-facing report. The private detail was caught by reading the test run's output.
+- **What changed.** A new file, `stop_messages.py`, holds one table: for each stop it explains, the words in
+  the desk's error line that identify it, what happened and what to do next. It reads only the line the desk
+  prints as its error; a traceback or any other output gets one general explanation. It also says where the
+  run's files are kept, from "runs" down, and whether the run can be finished without running the team
+  again. The page shows this under the Run button, with the exit code and the desk's lines in a closed
+  "Technical details". "Research stopped (exit code N)" is now "Research stopped.", and the two messages
+  that named a Python class no longer do. No stop was added, removed or bypassed, and `desk.py` did not
+  change.
+- **How we checked.** The rows of the table came from the stop reasons recorded in the 28 saved runs on this
+  computer (twelve distinct reasons in thirteen stopped runs). Seventeen tests on made-up output
+  (`tests/test_stop_messages.py`), written first: one case for each row, no file name, code word or exit code
+  in any sentence, the folder shown without the path above it, and a traceback that happens to contain a
+  rule's words still getting the general explanation. `python check_all.py`: 1379 tests, no failure, five
+  skipped (Windows 11, 2026-12-09). In a browser the note was shown from a made-up explanation.
+- **Not done.** No run was stopped for real to see the note; a real stop costs model credit or sends requests
+  to SEC EDGAR. The rules for a key that was not accepted, a busy provider and SEC EDGAR come from those
+  services' usual error words, not from a saved run. The terminal commands still print the desk's own lines,
+  which is what the team needs there. The setup notice at the top of the page was not reworded.
+- **What we will not delegate again.** (the team writes this)
+
 This is a learning exercise, not financial advice.
 
 AI assistance: Claude Code and OpenAI Codex. I verified the sources myself; the judgments are mine.
