@@ -1,5 +1,68 @@
 # Decision log
 
+## 2026-12-09: a portfolio check beside the desk's rating, and what the AI got wrong building it
+
+- **What the AI got wrong.** Claude Code wrote the portfolio check (`portfolio_fit.py`, the page's "Your portfolio"
+  panel and their tests) from a member's specification, and made these mistakes on the way. (1) The holdings reader
+  refused a quoted amount after a comma and a space, as in `ZZZA, "$1,250"`: Python's `csv` keeps the space, and
+  then reads the quote as text. (2) `--check` given a relative path read it from the current folder, not from the
+  repository root, and failed. (3) The first run reader opened a file before it checked that the run's
+  `artifacts.json` listed it, so it could have read a file the run never sealed; the same order let it reach
+  `sources/licensed/`, which it must never open. (4) Six tests were wrong, not the code: one expected a total of
+  $100,000 where its own setup held $105,000; one expected a holdings file in a folder with no git to be read, which
+  the privacy rule rightly refuses; one looked for the amount 12345 in the printed output and found it in the
+  made-up run's name; one looked for the text "history." to prove that the page never touches the browser's history,
+  and found the page's own comment; one expected a blank saved-check name to be refused, but the page's query reader
+  drops a blank value, so the route rightly answered with the list; and one looked for a `name` attribute in a fixed
+  slice of text that did not hold the whole tag, so it could not fail. (5) Files were first written with Windows
+  line endings, and twice a shell command dropped a string's backslashes, which put real line breaks into code and
+  stopped it from compiling. (6) A page test asked the page for the check's status over a socket while the check's
+  own `--check` ran inside `desk_sources.no_fetch()`, which refuses every connection the process opens, so the test
+  could have failed at random. (7) The page's first version differed from the specification in three places: it
+  started the automatic check when only the cash was given, it stopped retrying after thirty refusals, and its
+  waiting message did not say "waiting for the error review". One of its functions also kept a leftover `try` that
+  did nothing. (8) To view the page, the AI started the main checkout's page instead of this branch's, because the
+  preview tool reads the main checkout's launch settings. (9) Twice in the first session the AI ended its turn
+  without working or reporting, and the member had to ask it to go on. (10) During the manual check, the AI saved a
+  scratch file of hashes in the main checkout's folder instead of its own scratch folder.
+- **How it was caught.** (1), (2), (5) and five of the tests in (4) by the tests' own runs: a refusal where a result
+  was expected, a failed `--check`, a test that failed on its own mistake, and code that did not compile. The sixth
+  test in (4), (3), (6) and the leftover `try` by reading the code against the rule it serves. (7)'s three
+  differences by comparing the page with the specification's page section, line by line. (8) by the port and the
+  missing panel on the page it opened: it was stopped at once, and nothing on it was clicked. (9) by the member.
+  (10) by reading the command's output: the file was moved at once.
+- **What changed.** The reader skips the spaces after a comma. `--check` reads a relative path from the repository
+  root. The run reader opens only a file that `artifacts.json` lists and that is not under `sources/licensed/`, and
+  records each file as it reads it. The six tests now test what they say, and their made-up amounts no longer occur
+  in the run's name. Files are written with Unix line endings, and text that holds backslashes is written with the
+  editor, not the shell. The page test waits on the job itself and asks the page only once the job has ended. The
+  page follows the specification in the three places, and the leftover `try` is gone. To view this branch's page, a
+  temporary entry went into the main checkout's git-ignored launch settings, which were then restored from a copy and
+  compared byte for byte. After (8) and (10), `git status` showed the main checkout clean and on `main`.
+- **The copied parser.** The worksheet skill's copied parser, `skills/spinoff-worksheet/scripts/markdown_rules.py`,
+  and its test were edited: `load()` returns one more key, `positions_count`, the count of positions it already
+  read, and its test shows that no other key or value changed. `docs/pipeline-import.json` was not updated.
+- **Decided by an AI, for the members to confirm.** The member who asked for the check delegated its open questions.
+  Claude Code answered 23 of the 25 questions it raised about the action table, its lines and the limits fields by
+  following the specification's text literally, with no new row or threshold, and left two to the members: a target
+  under $100 still prints "Buy about $0", and no member has been named as the one who adopts the action table, or
+  when. The reason lines and the "what would change this" lines are the AI's drafts. The PR lists each question and
+  its answer. No limits file exists, and no AI writes one, so every result is "Not computed: the limits file is
+  missing" until a member writes `portfolio-limits.md`.
+- **How we checked.** `check_all.py` passed on the content of every commit, with new tests on made-up runs, holdings
+  and limits in temporary folders and an SEC transport that never reaches the network. The page was opened in a
+  browser on a tracked live run with made-up holdings, and the command was run on the same run with made-up
+  holdings: each saved "Not computed: the limits file is missing" with no SEC request, and each saved result passed
+  `portfolio_fit.py --check`. Around the command's run, the run's files hashed the same before and after. The
+  README's "one complete run in four" was counted on 2026-12-09 by reading the runs' `desk_run.json` and
+  `verified_report.md` only: 4 of 15 complete group-desk runs have no single rating line that the check can read.
+- **Not done.** The specification's manual check, with a member's test list of real tickers and SEC lookups, waits
+  for that list and the member's yes; the full check waits for `portfolio-limits.md`. `tests/test_page_findings.py`'s
+  `/stop` test failed once in a full check with `ConnectionAbortedError` and passed five reruns in a row; a likely
+  cause, not confirmed, is that `/stop` answers without reading its request body. It predates this change and was
+  left as it is. The first run of the new page tests took 866 seconds and later runs about 10; the cause is unknown.
+- **What we will not delegate again.** (the team writes this)
+
 ## 2026-12-08: the page's new charts counted time twice and claimed more than the code guarantees
 
 - **What the AI got wrong.** The first version of the page's "Report at a glance" (written with Claude Code)
