@@ -140,6 +140,17 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("Type a ticker", json.loads(text)["error"])
 
+    def test_non_object_json_is_rejected_before_ticker_validation(self) -> None:
+        with mock.patch.object(page, "Run") as run, \
+                mock.patch.object(page, "arguments", wraps=page.arguments) as arguments:
+            for value in ([], [{"ticker": "EXM"}], None, True, 7, 1.5, "EXM"):
+                with self.subTest(value=value):
+                    status, text = self.ask("POST", "/run", json.dumps(value),
+                                            {"Content-Type": "application/json"})
+                    self.assertEqual((status, json.loads(text)), (400, {"error": "Send JSON."}))
+            arguments.assert_not_called()
+            run.assert_not_called()
+
     def test_setup_uses_local_configuration_check(self) -> None:
         done = mock.Mock(returncode=0, stdout="ok local setup\n")
         with mock.patch.object(page.subprocess, "run", return_value=done) as run:

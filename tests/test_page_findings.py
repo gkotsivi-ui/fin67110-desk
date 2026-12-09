@@ -22,6 +22,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+from contextlib import ExitStack
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -182,8 +183,12 @@ class Findings(unittest.TestCase):
                 return real(p, *a, **k)
             return wrapped
 
-        with mock.patch.object(os, "stat", guard(os.stat)), mock.patch.object(ntpath, "_getfinalpathname", guard(ntpath._getfinalpathname), create=True), \
-             mock.patch.object(ntpath, "_nt_readlink", guard(getattr(ntpath, "_nt_readlink", os.readlink)), create=True):
+        with ExitStack() as patches:
+            patches.enter_context(mock.patch.object(os, "stat", guard(os.stat)))
+            for name in ("_getfinalpathname", "_nt_readlink"):
+                helper = getattr(ntpath, name, None)
+                if helper is not None:
+                    patches.enter_context(mock.patch.object(ntpath, name, guard(helper)))
             self.assertIsNone(page.safe_report("\\\\made-up-host.invalid\\share\\output\\x.md"))
             self.assertIsNone(page.safe_report("//made-up-host.invalid/share/x.md"))
             # The registry field of the form: the audit listed it as checked, and it was not (2026-11-22).
@@ -299,8 +304,8 @@ class Findings(unittest.TestCase):
 
     # P12
     def test_json_nested_too_deep_to_read_gets_an_answer(self):
-        # Inside the length limit, so the page does read it: the reader gives up on the nesting, and the page
-        # answers. The test below is longer than the limit and never reached this (found by a review, 2026-11-22).
+        # Inside the body limit, unlike the oversized case below. Some Python builds parse this nesting;
+        # others raise RecursionError. Both must reject the request because /run requires a JSON object.
         body = b"[" * 8000 + b"]" * 8000
         with mock.patch.object(page, "Run") as run:
             for _ in range(3):

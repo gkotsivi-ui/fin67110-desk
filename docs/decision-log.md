@@ -1,5 +1,49 @@
 # Decision log
 
+## 2026-12-09: fix two Mac page-test failures
+
+- The network-path test read ntpath._getfinalpathname before installing its mock. That private Windows
+  helper is absent on this Mac, so the test raised AttributeError before checking the page. The test now
+  guards only the platform helpers that exist. Its network-path assertions still run on every platform.
+- The nested-JSON test assumed the decoder would reject its array. This Mac's Python parsed it instead.
+  The route silently replaced a non-object request with an empty dictionary and returned the ticker-field
+  error. The route now explicitly requires a JSON object and returns the existing "Send JSON." error for
+  other JSON values before field validation or run creation. Valid form requests keep the same behavior.
+- Added a made-up HTTP test for arrays, null, booleans, numbers and strings. It failed before the correction
+  with the wrong error and calls to field validation. It now passes and verifies that no run starts.
+  The existing nested-input checks also pass. Updated their comment to explain the platform difference.
+- Required check_all.py passed: 1473 tests across all four folders, with two Windows-only tests skipped
+  on this Mac. Both seeded checks, the offline live-record check and the public-file scan passed too.
+  Native Windows execution was not performed. No desk run, model request, credential change or original
+  saved-record change was made. The earlier README setup edits remain in place.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
+## 2026-12-09: document setup when Python 3.13 is missing
+
+- The readiness discussion exposed an assumption in the README: its setup commands required Python 3.13
+  and the platform's launcher to be available, but gave no next step when they were missing. An earlier
+  audit entry had mentioned uv; the current entry does not establish that uv was required for the recorded
+  PG attempt. The documentation change makes no claim about assistance during that historical run.
+- Added Python version checks to the standard Windows and Mac setup routes. Added an optional uv route,
+  including installation, reopening the terminal, installing Python 3.13, creating the same .venv-desk
+  with pip, installing the existing pinned requirements, and checking the version and dependencies.
+  uv remains a setup alternative rather than a runtime requirement. Existing standard commands remain.
+- Sources: Astral's official installation guide, Python-installation guide and command reference:
+  https://docs.astral.sh/uv/getting-started/installation/ ;
+  https://docs.astral.sh/uv/guides/install-python/ ; https://docs.astral.sh/uv/reference/cli/#uv-venv .
+- Verified the documented uv route in a temporary clean source snapshot with uv 0.13.7 on this Mac.
+  The snapshot contained no .env or existing environment. An isolated uv-managed Python 3.13 and a
+  new .venv-desk were created, all pinned requirements installed, pip check passed, and the declared
+  dependencies plus desk and page imported successfully. The temporary files were removed afterward.
+  Existing environments, credentials, run records and authored inputs were not changed. No research run
+  or model request was made. Windows commands were checked against official documentation, not executed
+  natively. This validation does not replace Elliot's fresh-clone readiness test or his help disclosure.
+- The rendered Markdown retains all four quick-start steps. Required check_all.py ran 1472 tests, with
+  two skipped. The two existing Mac page-test issues remain: the Windows-only ntpath helper and the
+  nested JSON error-message expectation. Hooks, both skills, both seeded checks, the offline live-record
+  check and the public scan passed. No new tests were added for this documentation-only change.
+- AI assistance: OpenAI Codex. No human source verification is claimed.
+
 ## 2026-12-09: the manual did not name its join, its links were pinned to an older commit, and the README's status rows were stale
 
 - **What was wrong.** A read of `main` at `a1962c2` against the course's project and grading pages found four

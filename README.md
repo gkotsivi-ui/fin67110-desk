@@ -37,11 +37,16 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    cd fin67110-desk
    ```
 
-2. **Make the environment and install the tested versions.**
+2. **Check Python 3.13, make the environment and install the tested versions.**
 
-   Windows:
+   Run these commands from the repository folder. Choose the standard Python route below if Python 3.13
+   is already installed. If its version check fails, use the optional uv route instead. You do not need
+   to activate the environment: later commands name its Python explicitly.
+
+   Windows (PowerShell):
 
    ```
+   py -3.13 --version
    py -3.13 -m venv .venv-desk
    .venv-desk\Scripts\python -m pip install -r requirements-pipeline.txt -c constraints-pipeline.txt
    ```
@@ -49,9 +54,58 @@ Prices are optional: without one, the report has no P/E and the worksheet's view
    Mac:
 
    ```
+   python3.13 --version
    python3.13 -m venv .venv-desk
    .venv-desk/bin/python -m pip install -r requirements-pipeline.txt -c constraints-pipeline.txt
    ```
+
+   **Optional uv route when Python 3.13 or its launcher is unavailable.** uv can install Python and
+   create the same `.venv-desk`; it is a setup alternative, not a desk runtime requirement. Choose one
+   environment-creation route, rather than running both. If `uv --version` already works, skip its installer.
+
+   Install uv on Windows:
+
+   ```powershell
+   winget install --id astral-sh.uv -e
+   ```
+
+   Install uv on Mac:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Close and reopen the terminal after installation, then return to the cloned repository folder.
+   If WinGet is unavailable, use the Windows installer in the
+   [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/).
+
+   On either platform:
+
+   ```
+   uv --version
+   uv python install 3.13
+   uv venv --python 3.13 --seed .venv-desk
+   ```
+
+   `--seed` installs pip in the new environment. Install the pinned desk packages on Windows:
+
+   ```powershell
+   .\.venv-desk\Scripts\python.exe -m pip install -r requirements-pipeline.txt -c constraints-pipeline.txt
+   .\.venv-desk\Scripts\python.exe --version
+   .\.venv-desk\Scripts\python.exe -m pip check
+   ```
+
+   Or on Mac:
+
+   ```bash
+   .venv-desk/bin/python -m pip install -r requirements-pipeline.txt -c constraints-pipeline.txt
+   .venv-desk/bin/python --version
+   .venv-desk/bin/python -m pip check
+   ```
+
+   The version must be Python 3.13, and pip must report no broken requirements. Continue with step 3.
+   References: [uv-managed Python](https://docs.astral.sh/uv/guides/install-python/) and
+   [virtual environments and seed packages](https://docs.astral.sh/uv/reference/cli/#uv-venv).
 
 3. **Make `.env`.** Copy `.env.example` to `.env` and fill in three lines. The key and the model must be of
    the same provider: `anthropic/`, `gemini/` or `openai/`, then a model ID your account can use.

@@ -761,14 +761,16 @@ class Page(BaseHTTPRequestHandler):
             # A small body, read whole. Until 2026-11-22 a length of -1 or of a gigabyte held the handler for good,
             # and JSON nested a hundred thousand deep ended it with no answer.
             body = json.loads(self.small_body() or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError("The request must be a JSON object.")
         except (ValueError, RecursionError):
             self.send_json({"error": "Send JSON."}, HTTPStatus.BAD_REQUEST)
             return
-        args, problem = arguments(body if isinstance(body, dict) else {})
+        args, problem = arguments(body)
         if problem:
             self.send_json({"error": problem}, HTTPStatus.BAD_REQUEST)
             return
-        review_model = body.get("review_model", True) if isinstance(body, dict) else True
+        review_model = body.get("review_model", True)
         if not isinstance(review_model, bool):
             self.send_json({"error": "Model review selection must be true or false."}, HTTPStatus.BAD_REQUEST)
             return
