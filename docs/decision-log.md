@@ -24,8 +24,9 @@
 - **How we checked.** A script resolved every relative link target of the manual (38) and of the audits (8)
   against the files of the branch; none is missing. `python check_all.py`: 1472 tests, no failure, five
   symlink tests skipped (Windows 11, 2026-12-09).
-- **Not checked.** How GitHub shows a relative link that carries `?plain=1` was not seen: the branch had not
-  been pushed when this was written.
+- **Checked after the push.** On GitHub, on the pushed branch, the manual's link to line 373 of the Salesforce
+  final report opened the file as source at that line, a link to a file whose name holds spaces and commas
+  opened it, and the diagram loaded.
 - **Left to the members who write them.** The roles paragraphs, the diagram, the audits' ready-check line and marks,
   and the base rate under the hit-rate table.
 - AI assistance: Claude Code. No human source verification is claimed.
