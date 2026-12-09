@@ -24,13 +24,17 @@
   did nothing. (8) To view the page, the AI started the main checkout's page instead of this branch's, because the
   preview tool reads the main checkout's launch settings. (9) Twice in the first session the AI ended its turn
   without working or reporting, and the member had to ask it to go on. (10) During the manual check, the AI saved a
-  scratch file of hashes in the main checkout's folder instead of its own scratch folder.
+  scratch file of hashes in the main checkout's folder instead of its own scratch folder. (11) Asked to run the desk
+  end to end, the AI first pointed `desk.py --runs-root` at its own scratch folder, outside the repository. (12) Told
+  by the member which name to write as the one who adopted the table, the AI asked again, citing `AGENTS.md` rule 1,
+  without first checking that 73 commits on `main` already carry the member's surname as their author.
 - **How it was caught.** (1), (2), (5) and five of the tests in (4) by the tests' own runs: a refusal where a result
   was expected, a failed `--check`, a test that failed on its own mistake, and code that did not compile. The sixth
   test in (4), (3), (6) and the leftover `try` by reading the code against the rule it serves. (7)'s three
   differences by comparing the page with the specification's page section, line by line. (8) by the port and the
   missing panel on the page it opened: it was stopped at once, and nothing on it was clicked. (9) by the member.
-  (10) by reading the command's output: the file was moved at once.
+  (10) by reading the command's output: the file was moved at once. (11) by `desk.py` itself, which refused the
+  folder ("must stay inside this repository") before the run began. (12) by the member, who asked why it was asking.
 - **What changed.** The reader skips the spaces after a comma. `--check` reads a relative path from the repository
   root. The run reader opens only a file that `artifacts.json` lists and that is not under `sources/licensed/`, and
   records each file as it reads it. The six tests now test what they say, and their made-up amounts no longer occur
@@ -38,7 +42,10 @@
   editor, not the shell. The page test waits on the job itself and asks the page only once the job has ended. The
   page follows the specification in the three places, and the leftover `try` is gone. To view this branch's page, a
   temporary entry went into the main checkout's git-ignored launch settings, which were then restored from a copy and
-  compared byte for byte. After (8) and (10), `git status` showed the main checkout clean and on `main`.
+  compared byte for byte. After (8) and (10), `git status` showed the main checkout clean and on `main`. After (11),
+  the run went to `_fx-desk-runs/`, a folder in this branch's worktree that this clone's `.git/info/exclude` hides
+  from git, since no AI creates anything in `runs/live` or `runs/practice`. After (12), the name is written as the
+  member gave it.
 - **The copied parser.** The worksheet skill's copied parser, `skills/spinoff-worksheet/scripts/markdown_rules.py`,
   and its test were edited: `load()` returns one more key, `positions_count`, the count of positions it already
   read, and its test shows that no other key or value changed. `docs/pipeline-import.json` was not updated.
@@ -56,11 +63,17 @@
   `portfolio_fit.py --check`. Around the command's run, the run's files hashed the same before and after. The
   README's "one complete run in four" was counted on 2026-12-09 by reading the runs' `desk_run.json` and
   `verified_report.md` only: 4 of 15 complete group-desk runs have no single rating line that the check can read.
+  On 2026-12-09 the desk ran end to end on this branch's code, on the same company as the tracked live run above:
+  all six parts passed in about 11 minutes, and the run is complete. Outside its folder only the desk's
+  `closes_diagnostics.jsonl` changed, which `.gitignore` lists; the main checkout stayed clean, and its
+  `runs/practice` still holds 26 folders.
 - **Not done.** The specification's manual check, with a member's test list of real tickers and SEC lookups, waits
   for that list and the member's yes; the full check waits for `portfolio-limits.md`. `tests/test_page_findings.py`'s
   `/stop` test failed once in a full check with `ConnectionAbortedError` and passed five reruns in a row; a likely
   cause, not confirmed, is that `/stop` answers without reading its request body. It predates this change and was
   left as it is. The first run of the new page tests took 866 seconds and later runs about 10; the cause is unknown.
+  The portfolio check on that fresh desk run is not done: the check reads only a direct child of `runs/live` or
+  `runs/practice`, where no AI creates anything, so a member runs it from the page.
 - **What we will not delegate again.** (the team writes this)
 
 ## 2026-12-08: the page's new charts counted time twice and claimed more than the code guarantees
