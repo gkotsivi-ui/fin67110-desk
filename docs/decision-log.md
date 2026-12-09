@@ -1,5 +1,35 @@
 # Decision log
 
+## 2026-12-09: the manual did not name its join, its links were pinned to an older commit, and the README's status rows were stale
+
+- **What was wrong.** A read of `main` at `a1962c2` against the course's project and grading pages found four
+  things in the documents. (1) The manual never said which join the desk uses where, which the project page
+  asks for; the README and the Checkpoint 3 page said it. (2) All 38 file links in the manual were pinned to
+  commit `ccab001` of 2026-12-06, so "Run the desk" opened the README of that day, not the current one.
+  (3) Seven links to a line of a Markdown file, five in the manual and two in the audits, had no `?plain=1`;
+  GitHub shows such a file rendered and ignores the line. (4) The README's table of what works said that a
+  whole run from the page was still to be checked and that no whole run had been made since 2026-12-03, while
+  this log, the saved error reviews and the line at the top of the audits record later runs; its test count was
+  1245. The manual's footer also broke the course's three lines in other places, and the audits file still
+  said "This checkpoint".
+- **How it was caught.** By reading the published requirements beside the files of a fresh clone. No test
+  reads the manual for the parts the project page lists.
+- **What changed.** The manual states the join in the words of the Checkpoint 3 page, and says under the
+  three-column table that the join changed nothing there, so it is a pipeline. Its file links are relative:
+  they open the files of the commit that the reader's link to the manual names. The four commit links of the
+  live record and the SEC links are unchanged. Links to a line of a Markdown file carry `?plain=1`; the audits'
+  link to this log stays pinned to `ccab001`, where line 1210 is the line it cites. The README's rows cite the
+  later runs that the repository records and say that their folders are not committed. No mark, count or
+  figure in the audits or the manual changed.
+- **How we checked.** A script resolved every relative link target of the manual (38) and of the audits (8)
+  against the files of the branch; none is missing. `python check_all.py`: 1472 tests, no failure, five
+  symlink tests skipped (Windows 11, 2026-12-09).
+- **Not checked.** How GitHub shows a relative link that carries `?plain=1` was not seen: the branch had not
+  been pushed when this was written.
+- **Left to the members who write them.** The roles paragraphs, the diagram, the audits' ready-check line and marks,
+  and the base rate under the hit-rate table.
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-09: use port 8766 as the UI default
 
 - The user saw the updated UI at port 8766 while the README and earlier guidance pointed to 8765.
