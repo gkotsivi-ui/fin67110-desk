@@ -44,10 +44,10 @@
   read, and its test shows that no other key or value changed. `docs/pipeline-import.json` was not updated.
 - **Decided by an AI, for the members to confirm.** The member who asked for the check delegated its open questions.
   Claude Code answered 23 of the 25 questions it raised about the action table, its lines and the limits fields by
-  following the specification's text literally, with no new row or threshold, and left two to the members: a target
-  under $100 still prints "Buy about $0", and no member has been named as the one who adopts the action table, or
-  when. The reason lines and the "what would change this" lines are the AI's drafts. The PR lists each question and
-  its answer. No limits file exists, and no AI writes one, so every result is "Not computed: the limits file is
+  following the specification's text literally, with no new row or threshold. Gregory Kotsiviras answered one more
+  on 2026-12-09 by reviewing and adopting the action table, and one is still open: a target under $100 prints "Buy
+  about $0". The reason lines and the "what would change this" lines are the AI's drafts. The PR lists each question
+  and its answer. No limits file exists, and no AI writes one, so every result is "Not computed: the limits file is
   missing" until a member writes `portfolio-limits.md`.
 - **How we checked.** `check_all.py` passed on the content of every commit, with new tests on made-up runs, holdings
   and limits in temporary folders and an SEC transport that never reaches the network. The page was opened in a

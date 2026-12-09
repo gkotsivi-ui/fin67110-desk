@@ -375,13 +375,12 @@ with it. The code holds no default and no tax rule of its own.
 
 **The action table.**
 
-An AI drafted this table on 2026-12-08; [member] reviewed and adopted it on [date]. It becomes the team's decision
-only when the other two members accept the PR.
+An AI drafted this table on 2026-12-08; Gregory Kotsiviras reviewed and adopted it on 2026-12-09. It becomes the
+team's decision only when the other two members accept the PR.
 
-No member has reviewed and adopted it yet, so the brackets above wait for that member's name and date. The member
-who asked for the check delegated its open questions to the AI, which answered each by following the table's text
-literally, with no new row or threshold. The reason lines and the "what would change this" lines are the AI's drafts
-too. No member has reviewed those answers or lines yet, and the PR lists them.
+The member who asked for the check delegated its open questions to the AI, which answered each by following the
+table's text literally, with no new row or threshold. The reason lines and the "what would change this" lines are the
+AI's drafts too, and the PR lists them.
 
 Code applies the rows in order, and the first row that matches sets the action.
 
