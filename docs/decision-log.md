@@ -1,5 +1,63 @@
 # Decision log
 
+## 2026-12-10: the first WRDS run, and why the base rate reads Compustat's file
+
+- **What happened.** A member's WRDS account was approved, and `base_rate.py COST --reference
+  0000909832-26-000084 --check` ran against WRDS for the first time. The login and the CRSP query worked. The
+  check printed FAIL: 12 of 16 closes, 6 of 8 reactions, no median.
+- **What the AI got wrong.** The command read CRSP only. The entry below said that whether CRSP holds the two
+  releases of 2026 was not known, and the command had no answer for the case that it does not.
+- **How it was caught.** By the check's counts. A second query, from a scratch script that is not in the
+  repository and prints found or missing and row counts only, showed that the two releases without a close are
+  the two of 2026 (accepted 2026-03-05 and 2026-05-28), that `crsp.dsf_v2` has no row for the ticker dated 2026,
+  and that the account lists `crsp_a_stock` and no other CRSP stock library. Compustat's daily security file,
+  `comp.secd`, has a close on all 16 days, under one security.
+- **What changed.** The tests changed first. Each source's query names its columns `security`, `day` and
+  `close`, so one rule reads both. `--closes compustat` reads Compustat's file. `--compare` counts the days both
+  files hold and the days on which their closes are equal to the cent. The counts and the source line name the
+  file that was read. CRSP stays the default, because the course names it.
+- **How we checked.** In `.venv-wrds` on Windows 11, in counts only: `--check` found 12 of 16 closes, FAIL;
+  `--check --closes compustat` found 16 of 16 and computed 8 of 8 reactions, PASS; `--compare` found 318 days in
+  CRSP, 420 in Compustat and 318 in both, with the closes equal to the cent on 318 of 318, PASS. The command's
+  32 tests pass in both environments. `python check_all.py` in `.venv-desk`, with the manual's new
+  paragraph in place: 1505 tests, no failure, five skipped.
+- **How the median reached the manual.** The member ran the command without `--check` in their own terminal
+  and recomputed one row by hand; it matched. A one-time helper window, opened by the AI and run by the
+  member's click, ran the same command again, showed the member the median, and on their yes copied it into the
+  blank that the manual's paragraph had, so nobody retyped it. The helper is a scratch script that is not in the
+  repository, and it reported only that it had saved. This session saw counts and PASS or FAIL only: no close,
+  no reaction and no median.
+- **Not done.** The course's Week 5 page names CRSP and does not say what to do when CRSP lacks a release, so
+  reading Compustat for all eight is the team's choice; the manual says so. Nothing was run on macOS. That the
+  team's Costco run read the release of 2026-09-24 is still an inference, and the manual says that too.
+- AI assistance: Claude Code. No human source verification is claimed.
+
+## 2026-12-10: the base rate's command, and why the median is not in the manual yet
+
+- **What this adds.** `base_rate.py` and its tests on made-up data: the median absolute price reaction to a
+  company's eight earnings releases before a reference release, with closes from CRSP on WRDS. Because WRDS
+  forbids its data in AI tools, the command has a mode that prints counts and PASS or FAIL only, and the mode
+  that prints closes is for a team member's own terminal.
+- **What the AI got wrong.** The command's setup line said to install the `wrds` package with pip in the desk's
+  environment. In `.venv-desk`, with the desk's pins, pip chose wrds 3.1.2, a release of 2022; without the pins,
+  wrds 3.5.0 would have replaced the desk's pandas 3.1.1 with 2.2.3. The AI also wrote the CRSP query without
+  confirming its table and column names, and said so in a comment instead of checking.
+- **How it was caught.** The install was tried in a separate environment first, and a dry run without the pins
+  listed the pandas it would install. The desk's environment was not changed.
+- **What changed.** The command has its own environment, `.venv-wrds`, made from `requirements-wrds.txt`.
+  `.gitignore` names the folder, `.env.example` names the two WRDS settings, and the README's hit-rate section
+  describes the command. The script's first lines and its stop message say the same.
+- **How we checked.** In `.venv-wrds` on Windows 11: the command's 25 tests pass, and `--releases` lists the
+  eight Costco releases before the 8-K `0000909832-26-000084` of 2026-09-24, each with its "Accepted" time from
+  its EDGAR index page. `python check_all.py` in `.venv-desk`: 1498 tests, no failure, five skipped. It was not
+  run on macOS, and `requirements-wrds.txt` was not installed there.
+- **Not done.** No WRDS query has been run. The member at this computer has a WRDS account that is pending
+  approval, so `--check` stops at "the WRDS login". The CRSP table and column names are still unconfirmed, and
+  whether CRSP holds closes for the two releases of 2026 is not known. The median is not in the manual. That
+  the team's Costco run read the release of 2026-09-24 is inferred from the run's date, 2026-11-19, when that
+  release was the newest; the run folder is not on this computer.
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-09: the checks on Windows after the Mac fixes, and two line links without `?plain=1`
 
 - **What was wrong.** The README's tests row still gave the count from before the two Mac page-test fixes

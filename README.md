@@ -363,6 +363,42 @@ Agreement means the view's direction matches the sign of the reaction (zero mean
 line counts agreements over runs with a reaction, excluding `after` rows and views `not computed`.
 Missing or invalid evidence is excluded and never counted as a correct prediction.
 
+### The base rate from WRDS
+
+`base_rate.py` computes the number that the course puts under this table: the median absolute price reaction
+to a company's eight earnings releases (8-K, Item 2.02) before a reference release. The window is this
+table's own. The releases and their "Accepted" times come from SEC EDGAR. The closes come from WRDS: from
+CRSP's daily stock file, the course's source, or from Compustat's daily security file with `--closes compustat`.
+
+WRDS forbids its data in AI tools, so the command has four ways to run:
+
+- `base_rate.py TICKER --releases` prints the eight releases and their windows from SEC EDGAR. It does not
+  ask WRDS.
+- `base_rate.py TICKER --check` asks WRDS and prints counts and PASS or FAIL, never a value. An AI session
+  may run this one.
+- `base_rate.py TICKER --compare` asks WRDS for both files and prints how many days both hold, and on how
+  many of them the two closes are equal to the cent, with PASS or FAIL, never a value. An AI session may run
+  this one too.
+- `base_rate.py TICKER` prints one row per release with its two closes, and the median. A team member runs
+  it in their own terminal and recomputes one row by hand before the median goes in the manual.
+
+`--reference ACCESSION` names the release that the team's run read; without it the newest release is the
+reference.
+
+`--closes compustat` is for releases that CRSP does not hold yet. Seen on 2026-12-10, in counts only, for
+Costco's eight releases before the 8-K `0000909832-26-000084`: the CRSP file on the member's WRDS account held
+no day of 2026, so `--check` found 12 of the 16 closes and computed no median. With `--closes compustat` it
+found 16 of 16. `--compare` found the two files' closes equal to the cent on all 318 days that both hold from
+the first release's window to the last one's.
+
+The command runs in its own environment, `.venv-wrds`, made from `requirements-wrds.txt`, because the `wrds`
+package needs an older pandas than the desk pins. The first lines of `base_rate.py` give the commands for
+Windows and Mac. A member whose WRDS account is approved types `WRDS_USERNAME` and `WRDS_PASSWORD` into `.env`.
+
+Done on 2026-12-10: a team member ran the command with `--closes compustat` in their own terminal and
+recomputed one row by hand, and the median is in the manual under the hit-rate table. Not done: nothing here
+was run on macOS.
+
 ## Checking a portfolio
 
 The desk rates a stock the same way for every client. A client who already holds stocks also asks what that rating
@@ -593,7 +629,7 @@ Checked on Windows 11 between 2026-11-19 and 2026-12-09; each row gives its own 
 | The live record | four reports inside their 24-hour windows: Week 4 (Cisco) and Week 5 (NVIDIA), written by the legacy desk below; Week 6 (Workday, 2026-11-25), the first written by `desk.py --live`, whose worksheet stopped on a hook refusal and was finished with `desk.py --resume` (the run folder keeps the failed attempt); and Week 7 (Salesforce, 2026-12-03), which ran without a stop |
 | The hit-rate table | runs, and scores none yet (0 of 0 on 2026-12-06): the Cisco and NVIDIA reports predate the worksheet; Workday's view in its live report is "not computed" (the reader did not then read a cover that gives a count for each class); Salesforce's is "not computed" too (its worksheet lists after-tax earnings, depreciation and amortization, and capital spending as not known) |
 | The intelligent error review | built; reads the run folders of both desks (since 2026-11-25 the group desk's final report, Verifier checks and hook records too); a review of each live report is saved beside it |
-| Tests | `check_all.py`: 1473 tests in four folders, no failure (2026-12-09). On Windows 11, five symlink tests are skipped. On macOS, two Windows-only tests are skipped, as the decision log's entry of that day on the two Mac page tests records |
+| Tests | `check_all.py` on Windows 11: 1505 tests in four folders, no failure, five symlink tests skipped (2026-12-10). On macOS it was last run before the base rate's 32 tests were added: 1473 tests, no failure, two Windows-only tests skipped (2026-12-09, as the decision log's entry of that day on the two Mac page tests records) |
 
 Known limits are listed under [What can go wrong](#what-can-go-wrong). Read them before you trust a number.
 
