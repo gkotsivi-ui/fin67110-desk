@@ -1,6 +1,6 @@
 # The base rate's own environment, .venv-wrds: Python 3.13, for base_rate.py only.
 # It is kept apart from .venv-desk because wrds 3.5.0 needs an older pandas than the desk pins.
-# Versions installed on Windows 11 on 2026-12-10. Not installed on macOS. No WRDS query was run with them.
+# Versions installed on Windows 11 on 2026-12-10. Not installed on macOS. base_rate.py's queries ran with them on 2026-12-10.
 asttokens==3.0.2
 certifi==2026.10.23
 charset-normalizer==3.5.2

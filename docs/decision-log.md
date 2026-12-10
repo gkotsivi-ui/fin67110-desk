@@ -1,5 +1,37 @@
 # Decision log
 
+## 2026-12-10: the first WRDS run, and why the base rate reads Compustat's file
+
+- **What happened.** A member's WRDS account was approved, and `base_rate.py COST --reference
+  0000909832-26-000084 --check` ran against WRDS for the first time. The login and the CRSP query worked. The
+  check printed FAIL: 12 of 16 closes, 6 of 8 reactions, no median.
+- **What the AI got wrong.** The command read CRSP only. The entry below said that whether CRSP holds the two
+  releases of 2026 was not known, and the command had no answer for the case that it does not.
+- **How it was caught.** By the check's counts. A second query, from a scratch script that is not in the
+  repository and prints found or missing and row counts only, showed that the two releases without a close are
+  the two of 2026 (accepted 2026-03-05 and 2026-05-28), that `crsp.dsf_v2` has no row for the ticker dated 2026,
+  and that the account lists `crsp_a_stock` and no other CRSP stock library. Compustat's daily security file,
+  `comp.secd`, has a close on all 16 days, under one security.
+- **What changed.** The tests changed first. Each source's query names its columns `security`, `day` and
+  `close`, so one rule reads both. `--closes compustat` reads Compustat's file. `--compare` counts the days both
+  files hold and the days on which their closes are equal to the cent. The counts and the source line name the
+  file that was read. CRSP stays the default, because the course names it.
+- **How we checked.** In `.venv-wrds` on Windows 11, in counts only: `--check` found 12 of 16 closes, FAIL;
+  `--check --closes compustat` found 16 of 16 and computed 8 of 8 reactions, PASS; `--compare` found 318 days in
+  CRSP, 420 in Compustat and 318 in both, with the closes equal to the cent on 318 of 318, PASS. The command's
+  32 tests pass in both environments. `python check_all.py` in `.venv-desk`, with the manual's new
+  paragraph in place: 1505 tests, no failure, five skipped.
+- **How the median reached the manual.** The member ran the command without `--check` in their own terminal
+  and recomputed one row by hand; it matched. A one-time helper window, opened by the AI and run by the
+  member's click, ran the same command again, showed the member the median, and on their yes copied it into the
+  blank that the manual's paragraph had, so nobody retyped it. The helper is a scratch script that is not in the
+  repository, and it reported only that it had saved. This session saw counts and PASS or FAIL only: no close,
+  no reaction and no median.
+- **Not done.** The course's Week 5 page names CRSP and does not say what to do when CRSP lacks a release, so
+  reading Compustat for all eight is the team's choice; the manual says so. Nothing was run on macOS. That the
+  team's Costco run read the release of 2026-09-24 is still an inference, and the manual says that too.
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-10: the base rate's command, and why the median is not in the manual yet
 
 - **What this adds.** `base_rate.py` and its tests on made-up data: the median absolute price reaction to a

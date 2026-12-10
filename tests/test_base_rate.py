@@ -9,7 +9,8 @@ from datetime import date
 from unittest.mock import patch
 
 import base_rate
-from base_rate import Stop, closes_from, counts, median_absolute, pick, reaction, values_table, window_days, with_reactions
+from base_rate import (SOURCES, Stop, agreement, closes_from, compared, counts, median_absolute, pick, reaction,
+                       values_table, window_days, with_reactions)
 
 
 def release(number, day):
@@ -90,23 +91,49 @@ class TheArithmetic(unittest.TestCase):
         self.assertIsNone(median_absolute(rows_with([(100, 101)] * 7)))
 
 
-class CrspRows(unittest.TestCase):
+class WrdsRows(unittest.TestCase):
+    """Each source's query names its columns security, day and close, so one rule reads both."""
     def test_a_negative_price_is_a_bid_ask_middle_and_its_size_is_kept(self):
-        self.assertEqual(closes_from([{"permno": 1, "dlycaldt": date(2026, 3, 4), "dlyprc": -50.25}]), {date(2026, 3, 4): 50.25})
+        self.assertEqual(closes_from([{"security": 1, "day": date(2026, 3, 4), "close": -50.25}]), {date(2026, 3, 4): 50.25})
 
     def test_a_missing_or_zero_price_is_left_out(self):
-        records = [{"permno": 1, "dlycaldt": "2026-03-04", "dlyprc": None}, {"permno": 1, "dlycaldt": "2026-03-05", "dlyprc": 0},
-                   {"permno": 1, "dlycaldt": "2026-03-06", "dlyprc": float("nan")}, {"permno": 1, "dlycaldt": "2026-03-09", "dlyprc": 10}]
+        records = [{"security": 1, "day": "2026-03-04", "close": None}, {"security": 1, "day": "2026-03-05", "close": 0},
+                   {"security": 1, "day": "2026-03-06", "close": float("nan")}, {"security": 1, "day": "2026-03-09", "close": 10}]
         self.assertEqual(closes_from(records), {date(2026, 3, 9): 10.0})
 
     def test_a_day_with_two_prices_is_left_out(self):
-        records = [{"permno": 1, "dlycaldt": "2026-03-04", "dlyprc": 10}, {"permno": 1, "dlycaldt": "2026-03-04", "dlyprc": 11}]
+        records = [{"security": 1, "day": "2026-03-04", "close": 10}, {"security": 1, "day": "2026-03-04", "close": 11}]
         self.assertEqual(closes_from(records), {})
 
     def test_two_securities_under_one_ticker_stop_the_run(self):
-        records = [{"permno": 1, "dlycaldt": "2026-03-04", "dlyprc": 10}, {"permno": 2, "dlycaldt": "2026-03-04", "dlyprc": 30}]
+        records = [{"security": "000001-01", "day": "2026-03-04", "close": 10}, {"security": "000001-02", "day": "2026-03-04", "close": 30}]
         with self.assertRaisesRegex(Stop, "2 securities"):
             closes_from(records)
+
+    def test_every_source_asks_for_the_same_three_columns_and_takes_the_same_three_values(self):
+        self.assertEqual(sorted(SOURCES), ["compustat", "crsp"])
+        for source in SOURCES.values():
+            for words in (" as security", " as day", " as close", "%(ticker)s", "%(start)s", "%(end)s"):
+                self.assertIn(words, source["sql"])
+
+
+class TwoSources(unittest.TestCase):
+    def test_agreement_counts_the_days_both_have_and_those_equal_to_the_cent(self):
+        first = {date(2026, 3, 4): 10.00, date(2026, 3, 5): 20.00, date(2026, 3, 6): 30.00}
+        second = {date(2026, 3, 4): 10.004, date(2026, 3, 5): 20.02, date(2026, 3, 9): 30.00}
+        self.assertEqual(agreement(first, second), (2, 1))
+
+    def test_compared_passes_only_when_every_shared_day_agrees(self):
+        same = {date(2026, 3, 4): 733.77, date(2026, 3, 5): 755.33}
+        text, passed = compared(same, {**same, date(2026, 3, 6): 5.0})
+        self.assertTrue(passed)
+        self.assertIn("days with a close: CRSP 2, Compustat 3, both 2", text)
+        self.assertIn("closes equal to the cent on the days both have: 2 of 2", text)
+        self.assertNotRegex(text, r"\d\.\d")
+        self.assertFalse(compared(same, {date(2026, 3, 4): 733.78, date(2026, 3, 5): 755.33})[1])
+
+    def test_no_shared_day_is_a_fail_not_a_pass(self):
+        self.assertFalse(compared({date(2026, 3, 4): 10.0}, {date(2026, 3, 5): 10.0})[1])
 
 
 class WhatIsPrinted(unittest.TestCase):
@@ -123,7 +150,7 @@ class WhatIsPrinted(unittest.TestCase):
         with patch("base_rate.setting", lambda name: settings.get(name, "")), \
                 patch("base_rate.earlier_releases", lambda *a, **k: []), \
                 patch("base_rate.with_windows", lambda desk, releases: windows), \
-                patch("base_rate.wrds_closes", lambda *a, **k: closes), \
+                patch("base_rate.wrds_closes", lambda *a, **k: closes if not callable(closes) else closes(*a, **k)), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = base_rate.main(["ZZZZ", *arguments])
         return code, out.getvalue(), err.getvalue()
@@ -144,6 +171,38 @@ class WhatIsPrinted(unittest.TestCase):
         self.assertIn("closes found in CRSP: 1 of 16", out)
         self.assertIn("median absolute reaction: not computed", out)
         self.assertNotIn("733", out + err)
+
+    def test_the_closes_option_names_compustat_in_the_counts_and_in_the_source_line(self):
+        asked = []
+        closes = {**{date(2026, 1, n + 1): 733.77 for n in range(8)}, **{date(2026, 2, n + 1): 755.33 for n in range(8)}}
+
+        def reader(ticker, start, end, source="crsp"):
+            asked.append(source)
+            return closes
+
+        code, out, _ = self.run_main("--check", "--closes", "compustat", closes=reader)
+        self.assertEqual((code, asked), (0, ["compustat"]))
+        self.assertIn("closes found in Compustat: 16 of 16", out)
+        self.assertNotIn("CRSP", out)
+        _, out, _ = self.run_main("--closes", "compustat", closes=reader)
+        self.assertIn("Source: Compustat daily security file (WRDS), official closes", out)
+        _, out, _ = self.run_main(closes=reader)
+        self.assertEqual(asked[-1], "crsp")
+        self.assertIn("Source: CRSP daily stock file (WRDS), official closes", out)
+
+    def test_compare_asks_both_sources_and_prints_counts_and_no_value(self):
+        asked = []
+
+        def reader(ticker, start, end, source="crsp"):
+            asked.append(source)
+            return {date(2026, 1, 1): 733.77, date(2026, 2, 1): 755.33}
+
+        code, out, err = self.run_main("--compare", closes=reader)
+        self.assertEqual((code, sorted(asked)), (0, ["compustat", "crsp"]))
+        self.assertIn("closes equal to the cent on the days both have: 2 of 2", out)
+        self.assertEqual(out.strip().splitlines()[-1], "PASS")
+        for leak in ("733", "755", "%"):
+            self.assertNotIn(leak, out + err)
 
     def test_releases_does_not_ask_wrds(self):
         with patch("base_rate.wrds_closes", side_effect=AssertionError("WRDS was asked")):
@@ -166,7 +225,8 @@ class WhatIsPrinted(unittest.TestCase):
 
     def test_the_values_table_says_why_there_is_no_median(self):
         text = values_table(rows_with([(100, 101)] * 7 + [(None, 101)]))
-        self.assertIn("not computed. 7 of 8 releases have both closes", text)
+        self.assertIn("not computed. 7 of 8 releases have both closes in CRSP", text)
+        self.assertIn("7 of 8 releases have both closes in Compustat", values_table(rows_with([(100, 101)] * 7 + [(None, 101)]), source="compustat"))
         self.assertIn("not available", text)
 
 
@@ -175,6 +235,11 @@ class TheLogin(unittest.TestCase):
         with patch("base_rate.setting", lambda name: ""):
             with self.assertRaisesRegex(Stop, "WRDS_USERNAME and WRDS_PASSWORD"):
                 base_rate.wrds_closes("ZZZZ", date(2026, 1, 1), date(2026, 2, 1))
+
+    def test_a_source_the_command_does_not_know_stops_the_run(self):
+        with patch("base_rate.setting", lambda name: "made-up"):
+            with self.assertRaisesRegex(Stop, "the closes' source"):
+                base_rate.wrds_closes("ZZZZ", date(2026, 1, 1), date(2026, 2, 1), "somewhere")
 
     def test_an_error_never_repeats_the_login(self):
         self.assertEqual(base_rate.scrub("login failed for someone with a-secret-word", ("someone", "a-secret-word")),

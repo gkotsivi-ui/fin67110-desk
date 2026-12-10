@@ -4,19 +4,27 @@
 The course asks for it under the hit-rate table of the product manual. For the eight earnings releases (8-K,
 Item 2.02) before a reference release, the reaction is the change from the last official close at or before the
 EDGAR "Accepted" time to the first official close after it. The window is the hit-rate table's own
-(view_record.close_window), so the two numbers are measured the same way. The closes come from CRSP on WRDS.
+(view_record.close_window), so the two numbers are measured the same way.
 
-WRDS forbids its data in AI tools (AGENTS.md, rule 2), so the command has three ways to run:
+The closes come from WRDS: from CRSP's daily stock file, the course's source, unless --closes compustat names
+Compustat's daily security file. That one is for releases CRSP does not hold yet: a school's CRSP file can end
+with the last calendar year (seen 2026-12-10: it held no day of 2026). --compare says whether the two agree.
+
+WRDS forbids its data in AI tools (AGENTS.md, rule 2), so the command has four ways to run:
 
   python base_rate.py TICKER --releases   the eight releases and their windows, from SEC EDGAR only. No WRDS.
   python base_rate.py TICKER --check      asks WRDS too, and prints counts and PASS or FAIL. No close, no
                                           reaction and no median is printed. This is the one an AI session may run.
+  python base_rate.py TICKER --compare    asks WRDS for both files, and prints how many days both hold and on how
+                                          many of them the two closes are equal to the cent, with PASS or FAIL.
+                                          No value is printed, so an AI session may run this one too.
   python base_rate.py TICKER              one row per release with its two closes, and the median absolute
                                           reaction. A team member runs this one, in their own terminal, and
                                           recomputes one row by hand before the median goes in the manual.
 
 The reference release is the newest one unless --reference gives another 8-K's accession number: give the one
-the team's run read. Nothing is saved: the closes are printed for the hand check and kept nowhere.
+the team's run read. --closes compustat goes with --check or with the last way. Nothing is saved: the closes
+are printed for the hand check and kept nowhere.
 
 Setup, once, by a team member whose WRDS account is approved. The wrds package goes in its own environment,
 .venv-wrds, and "python" above is that environment's Python. Do not install it in .venv-desk: wrds 3.5.0 needs
@@ -51,10 +59,18 @@ COUNT = 8  # the course's number of earlier releases
 PAUSE = 0.3  # seconds between requests to SEC EDGAR, well under its limit of 10 a second
 ACCESSION = r"\d{10}-\d{2}-\d{6}"
 STAMP = "%Y-%m-%d %H:%M:%S"
-# CRSP's daily stock file in its current (CIZ) form. The table and column names were not confirmed against
-# WRDS's documentation when this was written (2026-12-09): a wrong name stops the run at "the WRDS query".
-CLOSES_SQL = ("select permno, dlycaldt, dlyprc from crsp.dsf_v2 "
-              "where ticker = %(ticker)s and dlycaldt between %(start)s and %(end)s")
+# Where the closes come from on WRDS. Each query names its three columns the same way, so one rule reads both.
+# CRSP's daily stock file, in its current (CIZ) form, is the course's source. Compustat's daily security file is
+# for days CRSP does not hold yet. Both queries ran against WRDS on 2026-12-10; a table or column WRDS renames
+# later stops the run at "the WRDS query".
+SOURCES = {
+    "crsp": {"name": "CRSP", "file": "CRSP daily stock file (WRDS)",
+             "sql": "select permno as security, dlycaldt as day, dlyprc as close from crsp.dsf_v2 "
+                    "where ticker = %(ticker)s and dlycaldt between %(start)s and %(end)s"},
+    "compustat": {"name": "Compustat", "file": "Compustat daily security file (WRDS)",
+                  "sql": "select gvkey || '-' || iid as security, datadate as day, prccd as close from comp.secd "
+                         "where tic = %(ticker)s and datadate between %(start)s and %(end)s"},
+}
 
 
 class Stop(Exception):
@@ -152,9 +168,11 @@ def scrub(text: Any, secrets: tuple[str, ...]) -> str:
     return words[:500]
 
 
-def wrds_closes(ticker: str, start: date, end: date) -> dict[date, float]:
-    """The official daily closes from CRSP on WRDS, by day. CRSP writes a day without a trade as a negative price,
-    the middle of the bid and the ask; its size is kept, as CRSP's users do. One ticker must be one security."""
+def wrds_closes(ticker: str, start: date, end: date, source: str = "crsp") -> dict[date, float]:
+    """The official daily closes from one of SOURCES on WRDS, by day. CRSP writes a day without a trade as a negative
+    price, the middle of the bid and the ask; its size is kept, as CRSP's users do. One ticker must be one security."""
+    if source not in SOURCES:
+        raise Stop("the closes' source", f"{source} is not one of: {', '.join(sorted(SOURCES))}")
     user, password = setting("WRDS_USERNAME"), setting("WRDS_PASSWORD")
     if not user or not password:
         raise Stop("the WRDS login", "WRDS_USERNAME and WRDS_PASSWORD are not both in .env. A team member adds them; "
@@ -170,7 +188,7 @@ def wrds_closes(ticker: str, start: date, end: date) -> dict[date, float]:
         raise Stop("the WRDS connection", f"{type(error).__name__}: {scrub(error, (user, password))}. "
                                           "WRDS may also want a Duo approval the first time from a new computer") from None
     try:
-        frame = connection.raw_sql(CLOSES_SQL, params={"ticker": ticker, "start": start, "end": end})
+        frame = connection.raw_sql(SOURCES[source]["sql"], params={"ticker": ticker, "start": start, "end": end})
     except Exception as error:
         raise Stop("the WRDS query", f"{type(error).__name__}: {scrub(error, (user, password))}") from None
     finally:
@@ -182,17 +200,17 @@ def wrds_closes(ticker: str, start: date, end: date) -> dict[date, float]:
 
 
 def closes_from(records: list[dict[str, Any]]) -> dict[date, float]:
-    """{day: close} from CRSP's rows. Rows of two securities under one ticker stop the run; a price that is
-    missing, zero or not a number is left out, and so is a day CRSP gives twice with two prices."""
-    securities = {record["permno"] for record in records}
+    """{day: close} from a source's rows. Rows of two securities under one ticker stop the run; a price that is
+    missing, zero or not a number is left out, and so is a day the source gives twice with two prices."""
+    securities = {record["security"] for record in records}
     if len(securities) > 1:
-        raise Stop("the WRDS query", f"the ticker names {len(securities)} securities in CRSP over these dates, not one")
+        raise Stop("the WRDS query", f"the ticker names {len(securities)} securities in the source over these dates, not one")
     closes: dict[date, float] = {}
     twice = set()
     for record in records:
         try:
-            day = date.fromisoformat(str(record["dlycaldt"])[:10])
-            close = abs(float(record["dlyprc"]))
+            day = date.fromisoformat(str(record["day"])[:10])
+            close = abs(float(record["close"]))
         except (KeyError, TypeError, ValueError):
             continue
         if not math.isfinite(close) or close <= 0:
@@ -211,7 +229,7 @@ def reaction(before_close: float, after_close: float) -> float:
 
 
 def with_reactions(rows: list[dict[str, Any]], closes: dict[date, float]) -> list[dict[str, Any]]:
-    """Each row with its two closes and its reaction; None for a close CRSP does not have, and then no reaction."""
+    """Each row with its two closes and its reaction; None for a close the source does not have, and then no reaction."""
     done = []
     for row in rows:
         first, last = closes.get(row["before"]), closes.get(row["after"])
@@ -227,6 +245,12 @@ def median_absolute(rows: list[dict[str, Any]], count: int = COUNT) -> float | N
     return statistics.median(sizes) if len(sizes) == count == len(rows) else None
 
 
+def agreement(first: dict[date, float], second: dict[date, float]) -> tuple[int, int]:
+    """How many days both sources hold, and on how many of those their closes are equal to the cent."""
+    both = set(first) & set(second)
+    return len(both), sum(abs(first[day] - second[day]) < 0.005 for day in both)
+
+
 # ----- what is printed -----
 
 def releases_table(rows: list[dict[str, Any]]) -> str:
@@ -236,20 +260,31 @@ def releases_table(rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def counts(rows: list[dict[str, Any]], count: int = COUNT) -> tuple[str, bool]:
+def counts(rows: list[dict[str, Any]], count: int = COUNT, source: str = "crsp") -> tuple[str, bool]:
     """Counts and PASS or FAIL: what an AI session may see of a WRDS run."""
     found = sum(r[k] is not None for r in rows for k in ("before_close", "after_close"))
     reactions = sum(r["reaction"] is not None for r in rows)
     passed = len(rows) == count and reactions == count and median_absolute(rows, count) is not None
     lines = [f"releases with an Accepted time: {len(rows)} of {count}",
-             f"closes found in CRSP: {found} of {2 * len(rows)}",
+             f"closes found in {SOURCES[source]['name']}: {found} of {2 * len(rows)}",
              f"reactions computed: {reactions} of {count}",
              "median absolute reaction: " + ("computed, not printed" if passed else "not computed"),
              "PASS" if passed else "FAIL"]
     return "\n".join(lines), passed
 
 
-def values_table(rows: list[dict[str, Any]], count: int = COUNT) -> str:
+def compared(crsp: dict[date, float], compustat: dict[date, float]) -> tuple[str, bool]:
+    """Counts and PASS or FAIL for the two sources' closes: what an AI session may see of the comparison.
+    No day in common is a FAIL: nothing was compared."""
+    both, same = agreement(crsp, compustat)
+    passed = both > 0 and same == both
+    lines = [f"days with a close: CRSP {len(crsp)}, Compustat {len(compustat)}, both {both}",
+             f"closes equal to the cent on the days both have: {same} of {both}",
+             "PASS" if passed else "FAIL"]
+    return "\n".join(lines), passed
+
+
+def values_table(rows: list[dict[str, Any]], count: int = COUNT, source: str = "crsp") -> str:
     """One row per release with its closes, and the median. Licensed values: a team member's terminal only."""
     def money(value: float | None) -> str:
         return "not available" if value is None else f"{value:.2f}"
@@ -262,20 +297,23 @@ def values_table(rows: list[dict[str, Any]], count: int = COUNT) -> str:
     reactions = sum(r["reaction"] is not None for r in rows)
     lines.append("")
     lines.append(f"Median absolute reaction over {count} releases: {median:.4f}%" if median is not None else
-                 f"Median absolute reaction: not computed. {reactions} of {count} releases have both closes in CRSP.")
-    lines.append("Source: CRSP daily stock file (WRDS), official closes; SEC EDGAR for the Accepted times.")
+                 f"Median absolute reaction: not computed. {reactions} of {count} releases have both closes in {SOURCES[source]['name']}.")
+    lines.append(f"Source: {SOURCES[source]['file']}, official closes; SEC EDGAR for the Accepted times.")
     lines.append("Recompute one row by hand before the median goes in the manual. Do not paste this table anywhere: "
                  "the closes are licensed. The median alone goes under the hit-rate table.")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="The median absolute price reaction to a company's eight earlier earnings releases, with closes from CRSP on WRDS.")
+    parser = argparse.ArgumentParser(description="The median absolute price reaction to a company's eight earlier earnings releases, with closes from WRDS.")
     parser.add_argument("ticker", help="The ticker, as EDGAR gives it")
     parser.add_argument("--reference", help="Accession number of the 8-K the team's run read; the eight releases before it are used. Default: the newest release")
+    parser.add_argument("--closes", choices=sorted(SOURCES), default="crsp",
+                        help="The WRDS file the closes come from. Default: crsp, the course's source; compustat is for days CRSP does not hold yet")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--releases", action="store_true", help="Print the releases and their windows from SEC EDGAR; do not ask WRDS")
     mode.add_argument("--check", action="store_true", help="Ask WRDS, and print counts and PASS or FAIL only, never a value")
+    mode.add_argument("--compare", action="store_true", help="Ask WRDS for both files, and print how many days both hold and on how many their closes agree; never a value")
     args = parser.parse_args(argv)
     if args.reference and not re.fullmatch(ACCESSION, args.reference):
         parser.error("--reference is an accession number, as in 0000000000-26-000000")
@@ -297,18 +335,25 @@ def main(argv: list[str] | None = None) -> int:
             print(releases_table(rows))
             print(f"\n{len(rows)} earnings releases before " + (args.reference or "the newest one") + ", from SEC EDGAR. WRDS was not asked.")
             return 0
-        closes = wrds_closes(ticker, min(r["before"] for r in rows) - timedelta(days=1), max(r["after"] for r in rows) + timedelta(days=1))
-        rows = with_reactions(rows, closes)
+        start, end = min(r["before"] for r in rows) - timedelta(days=1), max(r["after"] for r in rows) + timedelta(days=1)
+        if args.compare:
+            found = {name: wrds_closes(ticker, start, end, name) for name in SOURCES}
+        else:
+            rows = with_reactions(rows, wrds_closes(ticker, start, end, args.closes))
     except Stop as stop:
         print(f"Stopped at {stop}", file=sys.stderr)
-        if args.check:
+        if args.check or args.compare:
             print("FAIL")
         return 1
-    if args.check:
-        text, passed = counts(rows)
+    if args.compare:
+        text, passed = compared(found["crsp"], found["compustat"])
         print(text)
         return 0 if passed else 1
-    print(values_table(rows))
+    if args.check:
+        text, passed = counts(rows, source=args.closes)
+        print(text)
+        return 0 if passed else 1
+    print(values_table(rows, source=args.closes))
     # The course's three-line footer, last.
     print("\nThis is a learning exercise, not financial advice.\n\n"
           f"AI assistance: {setting('AI_TOOLS') or 'Claude Code'}. I verified the sources myself; the judgments are mine.\n\n"
