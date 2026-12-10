@@ -43,6 +43,7 @@ __pycache__/
 .venv/
 .venv-desk/
 .venv-lseg/
+.venv-wrds/
 /spinoff_output/
 /equity_research_output/
 .sec_rate_gate

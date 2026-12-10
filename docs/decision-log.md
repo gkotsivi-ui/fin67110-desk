@@ -1,5 +1,31 @@
 # Decision log
 
+## 2026-12-10: the base rate's command, and why the median is not in the manual yet
+
+- **What this adds.** `base_rate.py` and its tests on made-up data: the median absolute price reaction to a
+  company's eight earnings releases before a reference release, with closes from CRSP on WRDS. Because WRDS
+  forbids its data in AI tools, the command has a mode that prints counts and PASS or FAIL only, and the mode
+  that prints closes is for a team member's own terminal.
+- **What the AI got wrong.** The command's setup line said to install the `wrds` package with pip in the desk's
+  environment. In `.venv-desk`, with the desk's pins, pip chose wrds 3.1.2, a release of 2022; without the pins,
+  wrds 3.5.0 would have replaced the desk's pandas 3.1.1 with 2.2.3. The AI also wrote the CRSP query without
+  confirming its table and column names, and said so in a comment instead of checking.
+- **How it was caught.** The install was tried in a separate environment first, and a dry run without the pins
+  listed the pandas it would install. The desk's environment was not changed.
+- **What changed.** The command has its own environment, `.venv-wrds`, made from `requirements-wrds.txt`.
+  `.gitignore` names the folder, `.env.example` names the two WRDS settings, and the README's hit-rate section
+  describes the command. The script's first lines and its stop message say the same.
+- **How we checked.** In `.venv-wrds` on Windows 11: the command's 25 tests pass, and `--releases` lists the
+  eight Costco releases before the 8-K `0000909832-26-000084` of 2026-09-24, each with its "Accepted" time from
+  its EDGAR index page. `python check_all.py` in `.venv-desk`: 1498 tests, no failure, five skipped. It was not
+  run on macOS, and `requirements-wrds.txt` was not installed there.
+- **Not done.** No WRDS query has been run. The member at this computer has a WRDS account that is pending
+  approval, so `--check` stops at "the WRDS login". The CRSP table and column names are still unconfirmed, and
+  whether CRSP holds closes for the two releases of 2026 is not known. The median is not in the manual. That
+  the team's Costco run read the release of 2026-09-24 is inferred from the run's date, 2026-11-19, when that
+  release was the newest; the run folder is not on this computer.
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-09: the checks on Windows after the Mac fixes, and two line links without `?plain=1`
 
 - **What was wrong.** The README's tests row still gave the count from before the two Mac page-test fixes
