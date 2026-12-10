@@ -1,5 +1,22 @@
 # Decision log
 
+## 2026-12-09: the checks on Windows after the Mac fixes, and two line links without `?plain=1`
+
+- **What was wrong.** The README's tests row still gave the count from before the two Mac page-test fixes
+  (1472) and said that the macOS run was to be redone. Two links added that day point at a line of `audits.md`
+  at an older commit without `?plain=1`, so GitHub opens the rendered file and ignores the line.
+- **How it was caught.** A teammate's note listed the checks on Windows as still to run. Reading the day's
+  commits beside the manual's link fix of the same day found the two links.
+- **What changed.** The tests row gives the count on both systems. The two links carry `?plain=1`: the one in
+  the Cisco table's price row, and the one in the entry on the Walmart and PG runs. No mark, count or sentence
+  of the audits changed.
+- **How we checked.** `python check_all.py` on Windows 11 at `df05326` on 2026-12-09, before this change, and
+  again with it (that run ended on 2026-12-10): 1473 tests, no failure, five skipped. Line 72 of `audits.md` at `9c1802a` is the price row that the first
+  link cites, and line 2 at `e27d563` is the ready-check line that the second cites.
+- **Not checked.** The macOS figures in the tests row are those of the entry below; they were not rerun here.
+  The README's optional uv route was not run on Windows.
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-09: fix two Mac page-test failures
 
 - The network-path test read ntpath._getfinalpathname before installing its mock. That private Windows
@@ -1936,7 +1953,7 @@ The draft's headline counted nine unsupported entries, but its table put the PP&
 
 - On November 21 the full Walmart run `WMT_2026-11-21_14-18-33.908072` saved a verified team report. Its run record marks the worksheet FAIL and records the rejected `max_tokens` parameter. The separate local run `WMT_worksheet_check_2026-11-21_14-25-19.011088` exercised the worksheet alone. Its 10-K, 10-Q, earnings release and calculated facts were byte-identical to the first run's copies. It saved a model judgment and view. Both hook records (worksheet model input and worksheet output) say PASS. This supports the scope of [Elliot's original account](https://github.com/gkotsivi-ui/fin67110-desk/commit/bfaee4f328c85ec2cccf132d1d07516bca690d83).
 - The [December 6 shared fix](https://github.com/gkotsivi-ui/fin67110-desk/commit/17eb8c29c40a533be09284e4877015de407ba948) corrected the reply-limit setting on the team branch. The December 6 entry describes testing on the fix author's computer that day.
-- On December 7 Elliot ran PG from a fresh clone of [`6416de5`](https://github.com/gkotsivi-ui/fin67110-desk/commit/6416de5485f51fad083e88f9abfa8a2be2c24e00), which includes that fix. His local run record identifies `openai/gpt-4.1`, all six stages PASS, and overall status `complete`. The saved report has SHA-256 `70e6078ea6257948ac478d94c0097c82036e7c3bcab8352c939d3c1b43817525`. The [ready-check entry](https://github.com/gkotsivi-ui/fin67110-desk/blob/e27d56354fb3b42638803d178e05efb140d74461/audits.md#L2) records the command and setup assistance. The practice artifacts are local. This run establishes end-to-end completion on the named revision.
+- On December 7 Elliot ran PG from a fresh clone of [`6416de5`](https://github.com/gkotsivi-ui/fin67110-desk/commit/6416de5485f51fad083e88f9abfa8a2be2c24e00), which includes that fix. His local run record identifies `openai/gpt-4.1`, all six stages PASS, and overall status `complete`. The saved report has SHA-256 `70e6078ea6257948ac478d94c0097c82036e7c3bcab8352c939d3c1b43817525`. The [ready-check entry](https://github.com/gkotsivi-ui/fin67110-desk/blob/e27d56354fb3b42638803d178e05efb140d74461/audits.md?plain=1#L2) records the command and setup assistance. The practice artifacts are local. This run establishes end-to-end completion on the named revision.
 
 This is a learning exercise, not financial advice.
 
