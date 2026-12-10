@@ -204,6 +204,16 @@ class ManagerReadListTests(unittest.TestCase):
         self.assertEqual(desk_files.reply_with_required_reads(store,request),'reply')
         self.assertIn('report.md',feedback[1]);self.assertNotIn('already recorded',feedback[1])
 
+    def test_only_the_advisor_is_told_to_put_the_rating_on_a_line_of_its_own(self):
+        # A practice run of 2026-12-10 ended its thesis paragraph with "Rating: Hold." The page and the portfolio
+        # check read a rating only from a line that opens with "Rating", so both found none.
+        asked="Write the rating on a line of its own, exactly as 'Rating: Buy', 'Rating: Hold' or 'Rating: Sell'"
+        everything=lambda store,packet:[store.read(f) for f in store.files]
+        self.assertIn(asked,self.role_call('Investment Advisor','investment_advisor.md',everything)['packets'][0]['task'])
+        for role,file_name in (('Strategy Manager','strategy_manager.md'),('Verifier','verifier.md')):
+            with self.subTest(role=role):
+                self.assertNotIn('Rating:',self.role_call(role,file_name,everything)['packets'][0]['task'])
+
     def test_one_table_names_the_readers(self):
         self.assertEqual(READS,{'Investment Advisor':AUTHORS[:2],'Strategy Manager':AUTHORS,'Verifier':AUTHORS})
 

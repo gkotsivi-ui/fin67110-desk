@@ -230,6 +230,10 @@ class Runtime:
                 instruction=' Select published claim targets by role and claim ID. Return checks, not a draft. Use checked placeholders for any amounts in reasons or corrections.'
             else:
                 instruction=' Record every reported number as a checked claim and write it in the draft only as its {cN} placeholder. A filing quote must come from its cited line and its complete value must be copied exactly.'
+                if contract_role=='Investment Advisor':
+                    # The page and the portfolio check read a rating only from a line that opens with "Rating".
+                    # A practice run of 2026-12-10 put it at the end of the thesis paragraph, and both found none.
+                    instruction+=" Write the rating on a line of its own, exactly as 'Rating: Buy', 'Rating: Hold' or 'Rating: Sell', with no other words on that line."
             envelope={**envelope,"task":envelope["task"]+
                       instruction,
                       "expected_output":(manager_contract(self.output_dir) if contract_role=='Strategy Manager' else
