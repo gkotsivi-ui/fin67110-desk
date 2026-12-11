@@ -21,11 +21,13 @@ runs too: its spinoff parts say "not applicable".
 
 **What you need.** Python 3.13 (CrewAI 1.15 needs 3.10 to 3.13), git, your name and email for SEC EDGAR
 (no account), and one model key with a model of the same provider that your account can use. Anthropic has
-been run end to end; Google AI Studio and OpenAI keys go through the same CrewAI calls but have not been run end
-to end yet. On an OpenAI key, a member's run finished the team's verified report and then stopped in the
-worksheet: OpenAI refused the setting that limits a reply's length, under the name the desk gave it (the member's
-note in `manual.md`). Since 2026-12-06 the worksheet and the preflight give that setting the name OpenAI takes.
-Tests cover it on CrewAI's own client; no run on an OpenAI key has been made on that code. A run costs a few
+been run end to end, and so has OpenAI: on 2026-12-07 a member's run on PG with `openai/gpt-4.1`, from a fresh
+clone of `6416de5`, passed all six parts (the decision log's entry of 2026-12-09 on the Walmart and PG runs; that
+run's folder is on the member's computer, not in this repository). An earlier run on an OpenAI key, on Walmart on
+2026-11-21, finished the team's verified report and then stopped in the worksheet: OpenAI refused the setting
+that limits a reply's length, under the name the desk gave it. Since 2026-12-06 the worksheet and the preflight
+give that setting the name OpenAI takes, and tests cover it on CrewAI's own client. A Google AI Studio key goes
+through the same CrewAI calls; no end-to-end run on one is recorded in this repository. A run costs a few
 dollars of model use. Fifteen whole runs between 2026-11-22 and 2026-12-03, all with Claude Opus 5.5, took from
 about 6 to 14 minutes each, and five of them took more than 10.
 Prices are optional: without one, the report has no P/E and the worksheet's view says "not computed".
@@ -891,7 +893,7 @@ It runs the four test folders (`tests`, `hooks/tests`, `skills/spinoff-worksheet
 the offline live record, and `check_public.py`. Each prints one line; the last line gives the count. To run one
 folder alone: `.venv-desk\Scripts\python -m unittest discover -s hooks/tests`.
 
-On Windows 11 on 2026-12-07 it ran 1245 tests with no failure. Five tests that create a symlink were
+On Windows 11 on 2026-12-10 it ran 1508 tests with no failure. Five tests that create a symlink were
 skipped: Windows lets an account create one only with administrator rights or Developer Mode. Python needs no
 `-X utf8` for them any more: every file is read and written as UTF-8 by name.
 
