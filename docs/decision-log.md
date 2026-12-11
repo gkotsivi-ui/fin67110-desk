@@ -100,15 +100,6 @@
 
 ---
 
-## Overall human verification and lessons learned
-
-A team member reviewed and verified the findings, supporting source evidence, and recorded test results documented in these entries. AI tools assisted with implementation, debugging, analysis, testing, and documentation, while the team retained responsibility for evaluating the evidence and accepting the conclusions.
-
-Throughout the project, we learned that successful automated execution is not necessarily evidence of financial correctness, complete data coverage, or readiness for client adoption. Several issues became apparent only when we examined the underlying financial data, reviewed the actual application behavior, or compared the documentation against the instructor's requirements.
-
-Going forward, we would continue to delegate routine implementation, test generation, debugging assistance, and mechanical calculations to AI. However, we would retain human responsibility for financial methodology, source selection, verification of material financial claims, investment decision rules, interpretation of missing data, and final assessment of project compliance.
-
-Human verification of this decision log does not imply that previously outstanding tests were subsequently performed, that missing data became available, or that proposed investment policies were formally adopted. Those limitations remain explicitly documented.
 ## 2026-12-09: the portfolio check weighs leverage and cash from the desk's own numbers; a raised flag stops a buy
 
 - **What changed.** A member asked that the portfolio check take some of the risks in a risk-aware analyst prompt
