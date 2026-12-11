@@ -1,5 +1,7 @@
 # Audits
-Ready check (FINAL)— 2026-12-10. Elliot Lee ran `.venv-desk\Scripts\python desk.py PG` from a fresh clone of `bb21a3373a5cdcad45dd9636faa270cdcdb1f3ae` on his laptop and opened `runs/practice/PG_2026-12-10_08-52-01.790425/final_report.md`. Help needed: no
+Ready check (Rerun after edits) — 2026-12-11. Elliot Lee ran .venv-desk\Scripts\python desk.py PG from a fresh clone of dcfe65aa8829fad59a9b6a5fe18e159ffb96e4a6 on his laptop. The run stopped at the worksheet and was resumed twice using the README’s .venv-desk\Scripts\python desk.py --resume runs\practice\PG_2026-12-11_01-08-15.042378 command. The second resume completed the run and produced runs/practice/PG_2026-12-11_01-08-15.042378/final_report.md. Help received: No
+
+Ready check — 2026-12-10. Elliot Lee ran `.venv-desk\Scripts\python desk.py PG` from a fresh clone of `bb21a3373a5cdcad45dd9636faa270cdcdb1f3ae` on his laptop and opened `runs/practice/PG_2026-12-10_08-52-01.790425/final_report.md`. Help needed: no
 
 Ready check (Rehearsal) — 2026-12-07. Elliot Lee ran `.\.venv-desk\Scripts\python.exe desk.py PG` from a fresh clone of [`6416de5`](https://github.com/gkotsivi-ui/fin67110-desk/commit/6416de5485f51fad083e88f9abfa8a2be2c24e00) on his laptop and opened `runs/practice/PG_2026-12-07_21-02-19.175530/final_report.md`. Help received: Codex helped troubleshoot an earlier rehearsal. I entered the commands, identified a uv setup command, and verified this report as part of the rehearsal.
 
