@@ -1,5 +1,27 @@
 # Decision log
 
+## 2026-12-10: free cash flow from a line that holds intangibles, found again in the pre-submission review
+
+- **What happened.** A review of the repository against the course site (`docs/final-review.md`) read the group
+  desk's tag list for claim 8. `equity_research_desk.CONCEPTS` read additions to property and equipment from
+  `PaymentsToAcquirePropertyPlantAndEquipment`, or else from `PaymentsToAcquireProductiveAssets` or
+  `PaymentsForProceedsFromProductiveAssets`. The last two can hold purchases of intangible assets too.
+- **What the AI got wrong.** AI sessions fixed many reader rules after the audits, but they kept this fallback
+  after the Week 5 audit. (Who first wrote the fallback is not recorded here.) That audit marked
+  NVIDIA's free cash flow unsupported because the line subtracted held intangibles too (`audits.md`, claim 8, nine
+  unsupported entries). The audit was recorded, but the rule that produced the figure was not changed. Any filer
+  that tags only combined purchases would get the same unsupported claim.
+- **How it was caught.** By reading the code beside the audit's marks during the review, not by a test or a run.
+- **What changed.** The test changed first: `tests/test_group_formulas.py` now has a made-up filer with only a
+  combined tag, and it failed (free cash flow 90). Step 5 now computes free cash flow only from the property and
+  equipment tag. Otherwise it leaves the claim out and saves a note saying why. The combined amount is still read
+  as a fact. A second test checks that the property and equipment tag wins when both are filed.
+- **Not changed.** The base desk (`lab02_desk.py`) keeps its own list for the historical records. No live run
+  was rerun, and no live file or audit was edited. Whether a later live company would have been affected is not
+  known.
+- **How we checked.** `python check_all.py` in `.venv-desk` on Windows 11: 1508 tests in 4 folders, five skipped, every check passed (1506 before the two new tests).
+- AI assistance: Claude Code. No human source verification is claimed.
+
 ## 2026-12-10: the first WRDS run, and why the base rate reads Compustat's file
 
 - **What happened.** A member's WRDS account was approved, and `base_rate.py COST --reference

@@ -106,6 +106,22 @@ class GroupDeskFormulas(unittest.TestCase):
     def test_free_cash_flow_subtracts_capital_spending(self):
         self.assertAlmostEqual(metrics(company())["free_cash_flow"], 90)             # 120 - 30
 
+    def test_free_cash_flow_is_left_out_when_only_combined_purchases_are_filed(self):
+        # The course subtracts additions to property and equipment alone. A filer that tags only its purchases of
+        # productive assets (property and equipment with intangibles) gives no such amount, so the claim is omitted
+        # and says why. The Week 5 audit marked such a free cash flow unsupported (audits.md, claim 8).
+        for combined in ("PaymentsToAcquireProductiveAssets", "PaymentsForProceedsFromProductiveAssets"):
+            saved = step5(company(PaymentsToAcquirePropertyPlantAndEquipment=None, **{combined: year(30, 25)}))
+            self.assertIsNone(saved["free_cash_flow"]["value"], combined)
+            note = saved["free_cash_flow"]["note"]
+            self.assertIn("property and equipment alone", note)
+            self.assertNotRegex(note, r"\d")
+
+    def test_the_property_and_equipment_tag_wins_over_combined_purchases(self):
+        saved = step5(company(PaymentsToAcquireProductiveAssets=year(40, 35)))
+        self.assertAlmostEqual(saved["free_cash_flow"]["value"], 90)                  # 120 - 30, not 120 - 40
+        self.assertNotIn("note", saved["free_cash_flow"])
+
     def test_price_to_earnings_uses_diluted_earnings_per_share(self):
         self.assertAlmostEqual(metrics(company())["pe"], 12.5)                       # 50 / 4.0
 

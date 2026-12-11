@@ -71,6 +71,13 @@ DEBT_PRINCIPAL, DEBT_COSTS = "DebtInstrumentCarryingAmount", "DebtInstrumentUnam
 NEGATIVE_EQUITY_ROE = ("average stockholders' equity is negative (a deficit), so the sign is reversed: a loss gives a positive "
                        "figure and a profit a negative figure; it is not a return on the owners' capital")
 NEGATIVE_EQUITY_DEBT = "stockholders' equity is negative (a deficit), so the ratio is negative; it does not measure leverage"
+# Free cash flow subtracts additions to property and equipment alone (the course's audit checklist). The two
+# productive-asset tags can hold intangible assets too: on 2026-11-18 the Week 5 live report subtracted such a line,
+# and its audit marked the free cash flow unsupported. Those tags are still read as facts; no free cash flow is
+# computed from them (2026-12-10).
+PPE_ONLY_TAG = "PaymentsToAcquirePropertyPlantAndEquipment"
+COMBINED_CAPEX = ("not computed: the filing tags its purchases of productive assets, which can include intangible "
+                  "assets, and no additions to property and equipment alone")
 # The lines of cost of revenue a 10-K can file. Gross profit plus one of them is the revenue the filer computes its
 # gross profit from: the proof by which Desk.total_revenue tells a filer's total revenue from a part of it.
 REVENUE_COST_TAGS = ("CostOfRevenue", "CostOfGoodsAndServicesSold")
@@ -1272,7 +1279,8 @@ class Desk:
         roe = ratio(parent_net, avg_equity) if parent_net_sourced and equity_sourced and prior_equity_sourced else None
         total_debt = sum(item["value"] for item in debt_components) if debt_inputs_sourced and all(item.get("value") is not None for item in debt_components) else None
         debt_equity = ratio(total_debt, eq) if debt_inputs_sourced and equity_sourced else None
-        fcf = cfo - capex if cfo_sourced and capex_sourced and cfo is not None and capex is not None else None
+        capex_is_ppe = str(f["additions_to_property_and_equipment"].get("tag") or "").startswith(PPE_ONLY_TAG)
+        fcf = cfo - capex if cfo_sourced and capex_sourced and capex_is_ppe and cfo is not None and capex is not None else None
         diluted_eps = f["diluted_eps"]["value"]
         pe = ratio(self.price, diluted_eps) if self.price is not None and eps_sourced else None
         self.computed_metrics = {
@@ -1292,6 +1300,8 @@ class Desk:
             self.computed_metrics["return_on_average_equity"]["note"] = NEGATIVE_EQUITY_ROE
         if debt_equity is not None and eq is not None and eq < 0:
             self.computed_metrics["debt_to_equity"]["note"] = NEGATIVE_EQUITY_DEBT
+        if capex_sourced and not capex_is_ppe:
+            self.computed_metrics["free_cash_flow"]["note"] = COMBINED_CAPEX
         print("  Calculator (amounts in USD; ratios shown as percentages where stated).")
         print(f"  Computed revenue growth = ({self.input_value(f['revenue'])} - {self.input_value(f['revenue'], prior=True)}) / {self.input_value(f['revenue'], prior=True)} = {self.number(growth * 100 if growth is not None else None)}% | inputs: revenue [{self.fact_source(f['revenue'])}]; prior revenue [{self.fact_source(f['revenue'], prior=True)}]")
         if op_margin is not None:
@@ -1301,7 +1311,7 @@ class Desk:
         else:
             print(f"  Computed operating margin = n/a | inputs: operating income [{self.fact_source(f['operating_income'])}]; revenue [{self.fact_source(f['revenue'])}]")
         print(f"  Computed ROE (program method: reported net income fact / simple average of current and prior year-end stockholders' equity; equity may include preferred stock, so this may differ from reported average common ROE) = {self.input_value(f['net_income_attributable_to_parent'])} / (({self.input_value(f['stockholders_equity'])} + {self.input_value(f['stockholders_equity'], prior=True)}) / 2) = {self.number(roe * 100 if roe is not None else None)}% | inputs: reported net income fact [{self.fact_source(f['net_income_attributable_to_parent'])}]; stockholders' equity [{self.fact_source(f['stockholders_equity'])}]; prior stockholders' equity [{self.fact_source(f['stockholders_equity'], prior=True)}]")
-        for name in ("return_on_average_equity", "debt_to_equity"):
+        for name in ("return_on_average_equity", "debt_to_equity", "free_cash_flow"):
             if self.computed_metrics[name].get("note"):
                 print(f"  Note on {name.replace('_', ' ')}: {self.computed_metrics[name]['note']}")
         debt_formula = " + ".join(self.input_value(item) for item in debt_components) if debt_components else "n/a"
