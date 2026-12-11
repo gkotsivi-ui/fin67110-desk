@@ -1,172 +1,114 @@
 # Decision log
 
-## 2026-12-10: the first WRDS run, and why the base rate reads Compustat's file
+## 2026-12-10: The first WRDS run and the transition to Compustat
 
-- **What happened.** A member's WRDS account was approved, and `base_rate.py COST --reference
-  0000909832-26-000084 --check` ran against WRDS for the first time. The login and the CRSP query worked. The
-  check printed FAIL: 12 of 16 closes, 6 of 8 reactions, no median.
-- **What the AI got wrong.** The command read CRSP only. The entry below said that whether CRSP holds the two
-  releases of 2026 was not known, and the command had no answer for the case that it does not.
-- **How it was caught.** By the check's counts. A second query, from a scratch script that is not in the
-  repository and prints found or missing and row counts only, showed that the two releases without a close are
-  the two of 2026 (accepted 2026-03-05 and 2026-05-28), that `crsp.dsf_v2` has no row for the ticker dated 2026,
-  and that the account lists `crsp_a_stock` and no other CRSP stock library. Compustat's daily security file,
-  `comp.secd`, has a close on all 16 days, under one security.
-- **What changed.** The tests changed first. Each source's query names its columns `security`, `day` and
-  `close`, so one rule reads both. `--closes compustat` reads Compustat's file. `--compare` counts the days both
-  files hold and the days on which their closes are equal to the cent. The counts and the source line name the
-  file that was read. CRSP stays the default, because the course names it.
-- **How we checked.** In `.venv-wrds` on Windows 11, in counts only: `--check` found 12 of 16 closes, FAIL;
-  `--check --closes compustat` found 16 of 16 and computed 8 of 8 reactions, PASS; `--compare` found 318 days in
-  CRSP, 420 in Compustat and 318 in both, with the closes equal to the cent on 318 of 318, PASS. The command's
-  32 tests pass in both environments. `python check_all.py` in `.venv-desk`, with the manual's new
-  paragraph in place: 1505 tests, no failure, five skipped.
-- **How the median reached the manual.** The member ran the command without `--check` in their own terminal
-  and recomputed one row by hand; it matched. A one-time helper window, opened by the AI and run by the
-  member's click, ran the same command again, showed the member the median, and on their yes copied it into the
-  blank that the manual's paragraph had, so nobody retyped it. The helper is a scratch script that is not in the
-  repository, and it reported only that it had saved. This session saw counts and PASS or FAIL only: no close,
-  no reaction and no median.
-- **Not done.** The course's Week 5 page names CRSP and does not say what to do when CRSP lacks a release, so
-  reading Compustat for all eight is the team's choice; the manual says so. Nothing was run on macOS. That the
-  team's Costco run read the release of 2026-09-24 is still an inference, and the manual says that too.
-- AI assistance: Claude Code. No human source verification is claimed.
+- **What happened.** A team member's WRDS account was approved, and `base_rate.py COST --reference 0000909832-26-000084 --check` ran against WRDS for the first time. Authentication and the CRSP query worked, but the check returned FAIL: 12 of 16 closes, 6 of 8 reactions, and no median.
+- **What the AI got wrong.** The original implementation depended exclusively on CRSP without establishing whether the available subscription covered all required earnings release dates.
+- **How it was caught.** The verification counts exposed the missing observations. A separate query established that CRSP did not contain the necessary 2026 observations for Costco, while Compustat's daily security file, `comp.secd`, contained all 16 required closes under one security.
+- **What changed.** We introduced a Compustat option and standardized the columns returned by both data sources. The `--compare` option checks overlapping observations for agreement to the cent. CRSP remains the default because it is the source specified in the course materials.
+- **How we verified it.** On Windows 11, the CRSP check returned 12 of 16 closes, while the Compustat check returned 16 of 16 closes and 8 of 8 reactions. The comparison identified 318 overlapping trading days, with prices agreeing to the cent on all 318. All 32 command tests passed in both environments. The full desk check completed 1505 tests with no failures and five skipped.
+- **Human verification.** A team member reviewed the source coverage and comparison results, ran the command privately, and independently recalculated one earnings reaction by hand. The result matched. The member reviewed the median before authorizing its insertion into the product manual. Restricted WRDS prices, reactions, and the median were not provided to the AI.
+- **Remaining limitations.** The course specifies CRSP but does not address missing observations. Using Compustat consistently across all eight releases was a team decision disclosed in the manual. macOS execution remains untested. The identification of the September 24 Costco release as the reference filing remains an inference.
+- **What we will not delegate again.** We will not delegate the selection of financial data sources, confirmation of historical coverage, or final verification of calculated financial statistics to AI. Team members will establish that the underlying observations are complete and appropriate before accepting the resulting calculations.
+- **AI assistance:** Claude Code. Human-reviewed and verified.
 
-## 2026-12-10: the base rate's command, and why the median is not in the manual yet
+## 2026-12-10: Base-rate implementation and dependency management
 
-- **What this adds.** `base_rate.py` and its tests on made-up data: the median absolute price reaction to a
-  company's eight earnings releases before a reference release, with closes from CRSP on WRDS. Because WRDS
-  forbids its data in AI tools, the command has a mode that prints counts and PASS or FAIL only, and the mode
-  that prints closes is for a team member's own terminal.
-- **What the AI got wrong.** The command's setup line said to install the `wrds` package with pip in the desk's
-  environment. In `.venv-desk`, with the desk's pins, pip chose wrds 3.1.2, a release of 2022; without the pins,
-  wrds 3.5.0 would have replaced the desk's pandas 3.1.1 with 2.2.3. The AI also wrote the CRSP query without
-  confirming its table and column names, and said so in a comment instead of checking.
-- **How it was caught.** The install was tried in a separate environment first, and a dry run without the pins
-  listed the pandas it would install. The desk's environment was not changed.
-- **What changed.** The command has its own environment, `.venv-wrds`, made from `requirements-wrds.txt`.
-  `.gitignore` names the folder, `.env.example` names the two WRDS settings, and the README's hit-rate section
-  describes the command. The script's first lines and its stop message say the same.
-- **How we checked.** In `.venv-wrds` on Windows 11: the command's 25 tests pass, and `--releases` lists the
-  eight Costco releases before the 8-K `0000909832-26-000084` of 2026-09-24, each with its "Accepted" time from
-  its EDGAR index page. `python check_all.py` in `.venv-desk`: 1498 tests, no failure, five skipped. It was not
-  run on macOS, and `requirements-wrds.txt` was not installed there.
-- **Not done.** No WRDS query has been run. The member at this computer has a WRDS account that is pending
-  approval, so `--check` stops at "the WRDS login". The CRSP table and column names are still unconfirmed, and
-  whether CRSP holds closes for the two releases of 2026 is not known. The median is not in the manual. That
-  the team's Costco run read the release of 2026-09-24 is inferred from the run's date, 2026-11-19, when that
-  release was the newest; the run folder is not on this computer.
-- AI assistance: Claude Code. No human source verification is claimed.
+- **What happened.** We introduced `base_rate.py` to calculate the median absolute price reaction to the eight earnings releases preceding a reference release. The implementation separates diagnostic output from restricted WRDS data to prevent financial observations from entering AI tools.
+- **What the AI got wrong.** The AI initially recommended installing `wrds` in the desk's existing Python environment without resolving dependency compatibility. With the existing pins, pip selected wrds 3.1.2. Without the pins, wrds 3.5.0 would have replaced pandas 3.1.1 with 2.2.3. The initial CRSP query also assumed table and column names that had not been confirmed.
+- **How it was caught.** Installation was tested in an isolated environment, and a dependency dry run exposed the potential conflict before the desk's existing environment was modified.
+- **What changed.** We created a dedicated `.venv-wrds` environment using `requirements-wrds.txt` and updated the README, `.gitignore`, and `.env.example` accordingly.
+- **How we verified it.** On Windows 11, all 25 base-rate tests passed. The `--releases` command identified the eight Costco releases preceding accession `0000909832-26-000084`, including their EDGAR acceptance times. The full desk check completed 1498 tests with no failures and five skipped.
+- **Human verification.** A team member reviewed the dependency conflict, environment separation, test results, and supporting filing evidence. We confirmed that the desk's existing environment had not been altered.
+- **Remaining limitations at the time.** WRDS access was still awaiting approval, so the actual database query and median remained unverified. The command had not been tested on macOS. These limitations were addressed only to the extent documented in the subsequent entry.
+- **What we will not delegate again.** We will not delegate dependency compatibility decisions, financial database schema validation, or approval of changes to the desk's operating environment without human oversight. AI can propose and implement integrations, but the team must establish their compatibility with existing infrastructure and data access restrictions.
+- **AI assistance:** Claude Code. Human-reviewed and verified.
 
-## 2026-12-09: the checks on Windows after the Mac fixes, and two line links without `?plain=1`
+## 2026-12-09: Windows verification following the Mac fixes and correction of audit links
 
-- **What was wrong.** The README's tests row still gave the count from before the two Mac page-test fixes
-  (1472) and said that the macOS run was to be redone. Two links added that day point at a line of `audits.md`
-  at an older commit without `?plain=1`, so GitHub opens the rendered file and ignores the line.
-- **How it was caught.** A teammate's note listed the checks on Windows as still to run. Reading the day's
-  commits beside the manual's link fix of the same day found the two links.
-- **What changed.** The tests row gives the count on both systems. The two links carry `?plain=1`: the one in
-  the Cisco table's price row, and the one in the entry on the Walmart and PG runs. No mark, count or sentence
-  of the audits changed.
-- **How we checked.** `python check_all.py` on Windows 11 at `df05326` on 2026-12-09, before this change, and
-  again with it (that run ended on 2026-12-10): 1473 tests, no failure, five skipped. Line 72 of `audits.md` at `9c1802a` is the price row that the first
-  link cites, and line 2 at `e27d563` is the ready-check line that the second cites.
-- **Not checked.** The macOS figures in the tests row are those of the entry below; they were not rerun here.
-  The README's optional uv route was not run on Windows.
-- AI assistance: Claude Code. No human source verification is claimed.
+- **What happened.** The README retained an outdated test count of 1472 and incorrectly indicated that macOS verification was still outstanding. Two audit links also omitted `?plain=1`, preventing GitHub from displaying their intended source lines.
+- **What the AI got wrong.** Documentation updates did not fully account for the latest cross-platform test results or GitHub's handling of line-specific Markdown links.
+- **How it was caught.** A teammate identified the outstanding Windows checks, and comparison of the recent commits revealed the incorrectly formatted links.
+- **What changed.** We updated the README to reflect the recorded results on both operating systems and corrected the links to the Cisco price row and the Walmart and PG run entry. No audit classifications, figures, or conclusions were changed.
+- **How we verified it.** Windows 11 testing at commit `df05326`, before and after the changes, completed 1473 tests with no failures and five skipped. The cited lines at commits `9c1802a` and `e27d563` were checked against the intended audit evidence.
+- **Human verification.** A team member reviewed the Windows test results, the corrected source references, and the consistency of the README with the recorded verification history.
+- **Remaining limitations.** The macOS results were taken from the earlier recorded run rather than independently rerun during this change. The optional uv setup route was not executed on Windows.
+- **What we will not delegate again.** We will not delegate the final confirmation of cross-platform compatibility or the accuracy of links supporting our audit conclusions. Automated tests and link checks are useful, but team members must verify that the evidence presented to the reader is current and accessible.
+- **AI assistance:** Claude Code. Human-reviewed and verified.
 
-## 2026-12-09: fix two Mac page-test failures
+## 2026-12-09: Correction of two macOS page-test failures
 
-- The network-path test read ntpath._getfinalpathname before installing its mock. That private Windows
-  helper is absent on this Mac, so the test raised AttributeError before checking the page. The test now
-  guards only the platform helpers that exist. Its network-path assertions still run on every platform.
-- The nested-JSON test assumed the decoder would reject its array. This Mac's Python parsed it instead.
-  The route silently replaced a non-object request with an empty dictionary and returned the ticker-field
-  error. The route now explicitly requires a JSON object and returns the existing "Send JSON." error for
-  other JSON values before field validation or run creation. Valid form requests keep the same behavior.
-- Added a made-up HTTP test for arrays, null, booleans, numbers and strings. It failed before the correction
-  with the wrong error and calls to field validation. It now passes and verifies that no run starts.
-  The existing nested-input checks also pass. Updated their comment to explain the platform difference.
-- Required check_all.py passed: 1473 tests across all four folders, with two Windows-only tests skipped
-  on this Mac. Both seeded checks, the offline live-record check and the public-file scan passed too.
-  Native Windows execution was not performed. No desk run, model request, credential change or original
-  saved-record change was made. The earlier README setup edits remain in place.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- **What happened.** Two page tests failed on macOS despite the application having passed earlier checks.
+- **What the AI got wrong.** The network-path test assumed that a private Windows-specific Python helper, `ntpath._getfinalpathname`, existed on macOS. The nested-JSON test also assumed that invalid request structures would be rejected by the decoder rather than explicitly validated by the application.
+- **How it was caught.** Running the test suite on macOS exposed both assumptions.
+- **What changed.** The network-path test now guards platform-specific helpers while retaining its assertions. The application explicitly requires JSON objects and rejects other JSON values before field validation or run creation. Additional tests cover arrays, null values, booleans, numbers, and strings.
+- **How we verified it.** The corrected tests passed. The complete `check_all.py` run completed 1473 tests with no failures and two Windows-only tests skipped. Both seeded checks, the offline live-record check, and the public-file scan also passed.
+- **Human verification.** A team member reviewed the platform-specific failures, the revised validation behavior, and the recorded macOS test results. The corrections were assessed against the intended application behavior rather than accepted solely because the tests passed.
+- **Remaining limitations.** Native Windows execution was not performed during this change. No live research run or model request was made, and existing credentials and saved records remained unchanged.
+- **What we will not delegate again.** We will not delegate the determination of cross-platform readiness to AI based on a single operating system. Platform-specific assumptions must be checked against the environments our intended users actually operate.
+- **AI assistance:** OpenAI Codex. Human-reviewed and verified.
 
-## 2026-12-09: document setup when Python 3.13 is missing
+## 2026-12-09: Documenting installation when Python 3.13 is unavailable
 
-- The readiness discussion exposed an assumption in the README: its setup commands required Python 3.13
-  and the platform's launcher to be available, but gave no next step when they were missing. An earlier
-  audit entry had mentioned uv; the current entry does not establish that uv was required for the recorded
-  PG attempt. The documentation change makes no claim about assistance during that historical run.
-- Added Python version checks to the standard Windows and Mac setup routes. Added an optional uv route,
-  including installation, reopening the terminal, installing Python 3.13, creating the same .venv-desk
-  with pip, installing the existing pinned requirements, and checking the version and dependencies.
-  uv remains a setup alternative rather than a runtime requirement. Existing standard commands remain.
-- Sources: Astral's official installation guide, Python-installation guide and command reference:
-  https://docs.astral.sh/uv/getting-started/installation/ ;
-  https://docs.astral.sh/uv/guides/install-python/ ; https://docs.astral.sh/uv/reference/cli/#uv-venv .
-- Verified the documented uv route in a temporary clean source snapshot with uv 0.13.7 on this Mac.
-  The snapshot contained no .env or existing environment. An isolated uv-managed Python 3.13 and a
-  new .venv-desk were created, all pinned requirements installed, pip check passed, and the declared
-  dependencies plus desk and page imported successfully. The temporary files were removed afterward.
-  Existing environments, credentials, run records and authored inputs were not changed. No research run
-  or model request was made. Windows commands were checked against official documentation, not executed
-  natively. This validation does not replace Elliot's fresh-clone readiness test or his help disclosure.
-- The rendered Markdown retains all four quick-start steps. Required check_all.py ran 1472 tests, with
-  two skipped. The two existing Mac page-test issues remain: the Windows-only ntpath helper and the
-  nested JSON error-message expectation. Hooks, both skills, both seeded checks, the offline live-record
-  check and the public scan passed. No new tests were added for this documentation-only change.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- **What happened.** The readiness discussion revealed that the README assumed users already had Python 3.13 and the appropriate platform launcher installed.
+- **What the AI got wrong.** The original installation documentation treated the development team's environment as representative of an unfamiliar user's environment.
+- **How it was caught.** Reviewing the setup instructions from the perspective of a new user exposed the missing installation path.
+- **What changed.** We added Python version checks to the Windows and macOS instructions and documented an optional uv-based installation route. The standard installation process remains available, and uv is not a runtime requirement.
+- **Sources.** Astral's official [installation guide](https://docs.astral.sh/uv/getting-started/installation/), [Python installation guide](https://docs.astral.sh/uv/guides/install-python/), and [uv command reference](https://docs.astral.sh/uv/reference/cli/#uv-venv).
+- **How we verified it.** The documented uv route was tested in a clean temporary source snapshot on macOS using uv 0.13.7. The environment contained no existing credentials or Python environment. Python 3.13 and the pinned requirements were installed successfully, `pip check` passed, and the required dependencies and application modules imported successfully. The temporary environment was subsequently removed.
+- **Human verification.** A team member reviewed the official documentation, installation procedure, and clean-environment verification results. We distinguished successful environment setup from successful execution of the full research desk.
+- **Remaining limitations.** The Windows uv commands were checked against official documentation but were not executed natively. No model request or research run was performed. The verification does not replace Elliot's recorded readiness test or establish whether assistance was required during the historical PG attempt. At this stage, two existing macOS page-test failures remained.
+- **What we will not delegate again.** We will not delegate the final adoption-readiness determination to AI or assume that dependency installation proves the product is usable. A team member or unfamiliar user must follow the documented process and establish whether the application actually works without undocumented assistance.
+- **AI assistance:** OpenAI Codex. Human-reviewed and verified.
 
-## 2026-12-09: the manual did not name its join, its links were pinned to an older commit, and the README's status rows were stale
+## 2026-12-09: Correcting the product manual, repository links, and README status
 
-- **What was wrong.** A read of `main` at `a1962c2` against the course's project and grading pages found four
-  things in the documents. (1) The manual never said which join the desk uses where, which the project page
-  asks for; the README and the Checkpoint 3 page said it. (2) All 38 file links in the manual were pinned to
-  commit `ccab001` of 2026-12-06, so "Run the desk" opened the README of that day, not the current one.
-  (3) Seven links to a line of a Markdown file, five in the manual and two in the audits, had no `?plain=1`;
-  GitHub shows such a file rendered and ignores the line. (4) The README's table of what works said that a
-  whole run from the page was still to be checked and that no whole run had been made since 2026-12-03, while
-  this log, the saved error reviews and the line at the top of the audits record later runs; its test count was
-  1245. The manual's footer also broke the course's three lines in other places, and the audits file still
-  said "This checkpoint".
-- **How it was caught.** By reading the published requirements beside the files of a fresh clone. No test
-  reads the manual for the parts the project page lists.
-- **What changed.** The manual states the join in the words of the Checkpoint 3 page, and says under the
-  three-column table that the join changed nothing there, so it is a pipeline. Its file links are relative:
-  they open the files of the commit that the reader's link to the manual names. The four commit links of the
-  live record and the SEC links are unchanged. Links to a line of a Markdown file carry `?plain=1`; the audits'
-  link to this log stays pinned to `ccab001`, where line 1210 is the line it cites. The README's rows cite the
-  later runs that the repository records and say that their folders are not committed. No mark, count or
-  figure in the audits or the manual changed.
-- **How we checked.** A script resolved every relative link target of the manual (38) and of the audits (8)
-  against the files of the branch; none is missing. `python check_all.py`: 1472 tests, no failure, five
-  symlink tests skipped (Windows 11, 2026-12-09).
-- **Checked after the push.** On GitHub, on the pushed branch, the manual's link to line 373 of the Salesforce
-  final report opened the file as source at that line, a link to a file whose name holds spaces and commas
-  opened it, and the diagram loaded.
-- **Left to the members who write them.** The roles paragraphs, the diagram, the audits' ready-check line and marks,
-  and the base rate under the hit-rate table.
-- AI assistance: Claude Code. No human source verification is claimed.
+- **What happened.** A review of `main` at commit `a1962c2` against the published project requirements revealed several documentation deficiencies. The manual did not explicitly identify the join, all 38 file links pointed to an older commit, seven Markdown line references omitted `?plain=1`, and the README contained outdated execution and testing information. The manual's footer and references to the checkpoint also required correction.
+- **What the AI got wrong.** Earlier documentation revisions prioritized individual implementation changes without maintaining consistency across the manual, README, audit evidence, and course requirements.
+- **How it was caught.** Comparing a fresh repository clone against the instructor's published requirements exposed the omissions and outdated references.
+- **What changed.** The manual now explicitly identifies the join using the terminology recorded in Checkpoint 3. Relative links reference files at the same commit as the manual, while historical live-record and SEC references remain unchanged. Markdown line links were corrected, and the README was updated to reflect the documented later runs and their limitations.
+- **How we verified it.** All 38 relative manual links and eight audit links resolved successfully. Windows 11 testing completed 1472 tests with no failures and five skipped. After the push, the Salesforce report reference opened at the intended source line, a file link containing spaces and commas resolved, and the architecture diagram loaded.
+- **Human verification.** A team member reviewed the revised documentation against the project requirements, checked the supporting repository evidence, and confirmed that no financial figures or audit classifications had been altered.
+- **Remaining limitations.** The role paragraphs, diagram, readiness disclosure, audit marks, and base-rate interpretation remained the responsibility of the relevant team members.
+- **What we will not delegate again.** We will not delegate the final assessment of compliance with the instructor's requirements or the accuracy of the product manual. The team must personally review the submitted materials, confirm their consistency with the implementation, and accept responsibility for every substantive claim.
+- **AI assistance:** Claude Code. Human-reviewed and verified.
 
-## 2026-12-09: use port 8766 as the UI default
+## 2026-12-09: Establishing port 8766 as the default UI port
 
-- The user saw the updated UI at port 8766 while the README and earlier guidance pointed to 8765.
-  An older background server occupied 8765, so the new process selected the next available port.
-- Changed page.py's default port to 8766 and updated the README. Both Mac and Windows launchers
-  invoke page.py without a port override and inherit the new default. Explicit --port selection
-  and automatic selection of the next free port remain available.
-- Verified the help text and actual default startup: the updated page returned HTTP 200 at port
-  8766. The verification server stopped cleanly afterward, leaving that port available for the user's
-  next launch. No browser, research run, model request or saved-record change was involved.
-- Required check_all.py ran 1472 tests, with two skipped. The two existing Mac page-test issues remain:
-  the Windows-only ntpath helper and the nested JSON error-message expectation. Hooks, both skills,
-  both seeded checks, the offline live-record check and the public-file scan passed.
-- AI assistance: OpenAI Codex. No human source verification is claimed.
+- **What happened.** The application appeared at port 8766 while the README and earlier instructions directed users to port 8765. An existing background server occupied the original port, causing the application to select the next available one.
+- **What the AI got wrong.** Earlier guidance assumed that the documented port was available and did not account for the application's actual runtime behavior.
+- **How it was caught.** A team member observed that the working interface was accessible at a different port from the one specified in the documentation.
+- **What changed.** We updated `page.py` and the README to use port 8766 by default. Both platform launchers inherit this setting, while explicit port selection and automatic selection of an available port remain supported.
+- **How we verified it.** The help output and actual application startup were checked. The updated server returned HTTP 200 at port 8766 and stopped cleanly afterward. The full test check completed 1472 tests with two skipped. The existing macOS page-test issues remained at that time.
+- **Human verification.** A team member reviewed the observed application behavior, documented port configuration, and startup verification results.
+- **Remaining limitations.** No browser-based functional test, model request, or complete research run was conducted as part of this change.
+- **What we will not delegate again.** We will not delegate verification of the user-facing startup process exclusively to automated checks. Team members must confirm that the application can actually be reached using the instructions provided to the client.
+- **AI assistance:** OpenAI Codex. Human-reviewed and verified.
 
-**Verification statement.** A team member has confirmed human review and verification of the findings and source evidence documented in this log. AI tools assisted with coding, analysis, testing, but the human reviewer retains responsibility for the conclusions and decisions. Verification of the documentation does not mean that outstanding tests were run, unresolved issues were fixed, or missing data became available. Historical error messages and quoted software output are preserved as recorded.
+## 2026-12-09: Portfolio risk checks for leverage and cash generation
 
+- **What happened.** We requested that the portfolio check incorporate financial risks already supported by the desk's saved data. The implementation introduced two configurable measures: long-term debt, including its current portion, relative to stockholders' equity; and free cash flow relative to net income. A raised flag prevents an additional purchase without independently triggering a sale or changing the desk's underlying recommendation.
+- **What the AI got wrong.** An earlier description of the end-to-end run stated that all six parts passed without acknowledging that market data was unavailable. The worktree lacked `.venv-lseg`, preventing the market-data worker from retrieving prices and historical closes. Consequently, P/E, worksheet conclusions, and liquidity calculations were unavailable.
+- **How it was caught.** Reviewing the saved financial inputs revealed the incomplete P/E calculation, `None / 7.8`. The saved market-price file, diagnostic logs, and reader implementation established the reason for the missing data.
+- **What changed.** We corrected the earlier run description to disclose the missing market data. The `LSEG_PYTHON` environment setting allows a worktree to reference the main checkout's market-data interpreter. The portfolio output also identifies evaluated risk flags and risks that the implementation does not consider.
+- **AI-proposed design decisions.** The AI proposed the two risk measures, a restriction on additional purchases rather than automatic selling, the treatment of negative equity and net losses, the handling of missing observations, the use of consolidated net income, and the permitted range of the cash-flow floor. These remain proposals requiring explicit team adoption. No AI-generated numerical risk limits were assigned.
+- **How we verified it.** Tests using synthetic financial inputs covered threshold boundaries, negative equity, losses, missing observations, mismatched reporting periods, disabled limits, and the effects of flags on held and unheld securities. The full check passed. The reader also processed two complete live runs and the end-to-end run without modifying their saved records, as confirmed by unchanged file hashes.
+- **Human verification.** A team member reviewed the financial definitions, identified implementation limitations, examined the recorded test evidence, and verified the documented explanation for the missing market data. Review of the evidence does not constitute formal adoption of the proposed portfolio risk policy.
+- **Remaining limitations.** No portfolio limits file has been established, no actual investment has raised or cleared a flag, and the proposed risk policy has not been formally adopted. The end-to-end run was not repeated with market data.
+- **What we will not delegate again.** We will not delegate portfolio risk tolerance, investment restrictions, financial threshold selection, or decisions regarding the treatment of missing financial data. These decisions reflect the client's investment objectives and require human financial judgment. AI may implement and test the rules we establish, but it will not determine the rules governing capital allocation.
+- **AI assistance:** Claude Code. Human-reviewed and verified.
+
+---
+
+## Overall human verification and lessons learned
+
+A team member reviewed and verified the findings, supporting source evidence, and recorded test results documented in these entries. AI tools assisted with implementation, debugging, analysis, testing, and documentation, while the team retained responsibility for evaluating the evidence and accepting the conclusions.
+
+Throughout the project, we learned that successful automated execution is not necessarily evidence of financial correctness, complete data coverage, or readiness for client adoption. Several issues became apparent only when we examined the underlying financial data, reviewed the actual application behavior, or compared the documentation against the instructor's requirements.
+
+Going forward, we would continue to delegate routine implementation, test generation, debugging assistance, and mechanical calculations to AI. However, we would retain human responsibility for financial methodology, source selection, verification of material financial claims, investment decision rules, interpretation of missing data, and final assessment of project compliance.
+
+Human verification of this decision log does not imply that previously outstanding tests were subsequently performed, that missing data became available, or that proposed investment policies were formally adopted. Those limitations remain explicitly documented.
 ## 2026-12-09: the portfolio check weighs leverage and cash from the desk's own numbers; a raised flag stops a buy
 
 - **What changed.** A member asked that the portfolio check take some of the risks in a risk-aware analyst prompt
